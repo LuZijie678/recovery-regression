@@ -1,0 +1,250 @@
+"""B's integration checks. Build the locked tools once before running this file."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+
+from analyze_changes import M1, ROOT, method_id
+from change_set import digest
+from dependence import Graph
+
+FIX = M1 / 'fixtures'
+JAVA = Path(
+    os.environ.get('JAVA_HOME', Path(os.environ.get('RECOVERY_ASSETS', ROOT / '.assets')) / 'tools/jdk17')
+)
+
+
+class AnalysisTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+
+    def compile(self, source, name, debug=True):
+        out = self.tmp / (name + ' classes')
+        out.mkdir()
+        subprocess.run(
+            [JAVA / 'bin/javac', '--release', '8', '-g' if debug else '-g:none', '-d', out, source], check=True
+        )
+        jar = self.tmp / (name + '.jar')
+        with zipfile.ZipFile(jar, 'w') as archive:
+            for f in out.rglob('*.class'):
+                archive.write(f, f.relative_to(out))
+        return jar
+
+    def analyze(self, old, new, *args, expect=0):
+        out = self.tmp / 'report.json'
+        cmd = [
+            sys.executable,
+            M1 / 'analyze_changes.py',
+            '--old-jar',
+            old,
+            '--new-jar',
+            new,
+            '--output',
+            out,
+            *args,
+        ]
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(expect, p.returncode, p.stderr)
+        return json.loads(out.read_text(encoding='utf-8'))
+
+    def test_a_fixture_overload_missing_side_and_evidence(self):
+        base = FIX / 'change-set-minimal'
+        jars = [self.compile(next((base / s).rglob('*.java')), s) for s in ('old', 'new')]
+        r = self.analyze(*jars, '--change-set', base / 'change_set.json')
+        self.assertEqual('PARTIAL', r['status'])
+        c1, c2, c3, c4 = r['changes']
+        self.assertFalse(c1['old_jimple'] or c2['new_jimple'] or c4['new_jimple'])
+        for row, side in [(c1, 'new'), (c2, 'old'), (c3, 'old'), (c3, 'new'), (c4, 'old')]:
+            loc = row[side + '_location']
+            candidates = [r['graphs'][side]['nodes'][u] for u in row[side + '_jimple']]
+            self.assertTrue(candidates)
+            self.assertTrue(all((n['method'], n['line']) == (method_id(loc), loc['line']) for n in candidates))
+        self.assertTrue(r['statement_mappings'][0]['old_jimple'])
+        self.assertTrue(any(d.get('change_id') == 'c4' for d in r['diagnostics']))
+
+    def test_real_a_to_b_outer_guard_exception_and_context(self):
+        base = FIX / 'b-guard'
+        source = (base / 'Retry.java').read_text()
+        paths, jars = [], []
+        for side, delta in [('old', '1'), ('new', '2')]:
+            folder = self.tmp / side
+            folder.mkdir()
+            f = folder / 'Retry.java'
+            f.write_text(source.replace('n + 1', 'n + ' + delta), encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(f, side))
+        r = self.analyze(
+            *jars,
+            '--old',
+            paths[0],
+            '--new',
+            paths[1],
+            '--old-hooks',
+            base / 'retry.hooks',
+            '--new-hooks',
+            base / 'retry.hooks'
+        )
+        for side in ('old', 'new'):
+            graph = r['graphs'][side]
+            ns = graph['nodes']
+            site = next(c['site'] for c in graph['calls'] if '#send(' in c['declared'])
+            other = next(c['site'] for c in graph['calls'] if '#fallback(' in c['declared'])
+            hits = {a['anchor']: a for a in r['affected_calls'] if a['side'] == side.upper()}
+            self.assertNotIn(other, hits)
+            hit = hits[site]
+            self.assertIn(9, [ns[u].get('line') for u in hit['guards']])
+            guard = next(u for u in hit['guards'] if ns[u].get('line') == 9)
+            self.assertEqual({'TRUE', 'FALSE'}, {label for u, _, label in graph['branches'] if u == guard})
+            self.assertTrue(any(e[2] == 'EXCEPTION' for e in graph['cfg_edges']))
+            self.assertTrue(any(e[2] == 'CAUGHT_VALUE' for e in graph['pdg_edges']))
+            self.assertTrue(any(a['kind'] == 'EXCEPTION_EXIT' and a['id'] in hits for a in ns))
+            self.assertTrue(any(e[2] == 'ACTUAL_FORMAL' for e in graph['pdg_edges']))
+            w = next(iter(hit['forward_evidence'].values()))
+            current = w['seed']
+            kinds = []
+            for idx in w['edges']:
+                edge = graph['pdg_edges'][idx]
+                self.assertEqual(current, edge[0])
+                current = edge[1]
+                kinds.append(edge[2])
+            self.assertEqual(site, current)
+            self.assertIn('RETURN', kinds)
+            self.assertIn('DATA_LOCAL', kinds)
+            self.assertTrue(
+                any(
+                    s['stage'] == 'SEND_REQ' and site in s['affected_anchors']
+                    for s in r['stage_candidates']
+                    if s['side'] == side.upper()
+                )
+            )
+        self.assertTrue(any(s['status'] == 'NO_CORRESPONDENCE' for s in r['stage_comparison']))
+
+    def test_wrong_artifact_and_no_line_table(self):
+        base = FIX / 'change-set-minimal'
+        old = self.compile(next((base / 'old').rglob('*.java')), 'old')
+        new = self.compile(next((base / 'new').rglob('*.java')), 'new', False)
+        raw = json.loads((base / 'change_set.json').read_text())
+        for side, jar in [('old', old), ('new', new)]:
+            raw[side + '_version']['jar_sha256'] = digest(jar)
+        raw['changes'].append(
+            dict(
+                id='comment',
+                kind='ADD',
+                scope='COMMENT',
+                old_location=None,
+                new_location=raw['changes'][0]['new_location'],
+            )
+        )
+        path = self.tmp / 'input.json'
+        path.write_text(json.dumps(raw))
+        r = self.analyze(new, new, '--change-set', path, '--depth', '0')
+        self.assertEqual('FAILED', r['graphs']['old']['status'])
+        self.assertEqual('PARTIAL', r['graphs']['new']['status'])
+        self.assertTrue(
+            {'ARTIFACT_HASH_MISMATCH', 'SOURCE_LINE_UNMAPPED'} <= {d['code'] for d in r['diagnostics']}
+        )
+        self.assertFalse(r['changes'][-1]['new_jimple'])
+        self.assertFalse(r['affected_calls'])
+        r = self.analyze(new, old, '--change-set', path, expect=1)
+        self.assertEqual('FAILED', r['status'])
+
+    def test_field_write_reaches_callee_read(self):
+        old = 'final class Box {\n int value;\n int run(int n) {\n  value = n + 1;\n  return read();\n }\n int read() { return use(value); }\n int use(int n) { return n; }\n}\n'
+        paths, jars = [], []
+        for side, source in [('old', old), ('new', old.replace('n + 1', 'n + 2'))]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / 'Box.java'
+            path.write_text(source)
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        r = self.analyze(*jars, '--old', paths[0], '--new', paths[1])
+        for side in ('old', 'new'):
+            graph = r['graphs'][side]
+            target = next(c['site'] for c in graph['calls'] if c['declared'] == 'Box#use(I)I')
+            hit = next(a for a in r['affected_calls'] if a['side'] == side.upper() and a['anchor'] == target)
+            self.assertTrue(
+                any(
+                    graph['pdg_edges'][i][2] == 'HEAP_IN'
+                    for path in hit['forward_evidence'].values()
+                    for i in path['edges']
+                )
+            )
+
+    def test_complete_empty_scope_from_verified_commits(self):
+        repo = self.tmp / 'history'
+        repo.mkdir()
+
+        def git(*args):
+            return subprocess.check_output(['git', '-C', repo, *args], text=True).strip()
+
+        git('init', '-q')
+        git('config', 'user.name', 'M1 fixture')
+        git('config', 'user.email', 'm1@example.invalid')
+        ids, jars, manifests = [], [], []
+        source = repo / 'Leaf.java'
+        rules = self.tmp / 'leaf.hooks'
+        rules.write_text('LEAF|enter|Leaf|score|(I)I\n')
+        for side, value in [('old', 1), ('new', 2)]:
+            source.write_text('interface Leaf {\n static int score(int n) {\n  return n + %d;\n }\n}\n' % value)
+            git('add', 'Leaf.java')
+            git('commit', '-qm', side)
+            commit = git('rev-parse', 'HEAD')
+            jar = self.compile(source, side)
+            manifest = self.tmp / (side + '.manifest.json')
+            manifest.write_text(
+                json.dumps(
+                    dict(
+                        commit_sha=commit,
+                        jar_sha256=digest(jar),
+                        jdk=subprocess.check_output([JAVA / 'bin/javac', '-version'], text=True).strip(),
+                        build_source='test fixture: javac --release 8 -g; package generated Leaf.class',
+                        adaptation=[],
+                    )
+                )
+            )
+            ids.append(commit)
+            jars.append(jar)
+            manifests.append(manifest)
+        r = self.analyze(
+            *jars,
+            '--repo',
+            repo,
+            '--old',
+            ids[0],
+            '--new',
+            ids[1],
+            '--old-manifest',
+            manifests[0],
+            '--new-manifest',
+            manifests[1],
+            '--old-hooks',
+            rules,
+            '--new-hooks',
+            rules
+        )
+        self.assertEqual('OK', r['status'], r['diagnostics'])
+        self.assertTrue(r['changes'] and all(c['old_jimple'] and c['new_jimple'] for c in r['changes']))
+        self.assertEqual([], r['affected_calls'])
+
+    def test_matching_call_site_and_depth(self):
+        g = Graph({'methods': []}, lambda *args, **kwargs: None)
+        g.edge(0, 1, 'CALL_ENTER', 0)
+        g.edge(1, 2, 'DATA_LOCAL')
+        g.edge(2, 3, 'RETURN', 0)
+        g.edge(2, 4, 'RETURN', 9)
+        self.assertEqual({0, 1, 2, 3}, set(g.walk([0], 1)[0]))
+        self.assertEqual({0, 1, 2, 3}, set(g.walk([3], 1, True)[0]))
+        first, _, cuts, used = g.walk([0], 0)
+        self.assertEqual(({0}, [0], 0), (set(first), cuts, used))
+
+
+if __name__ == '__main__':
+    unittest.main()
