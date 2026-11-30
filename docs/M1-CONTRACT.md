@@ -2,6 +2,8 @@
 
 本草案供 A、B 联调评审。结果采用 UTF-8 JSON，初始 `schema_version` 为 `1`。内部 Java 表示由实现决定。
 
+[最小联调样例](../work/m1/fixtures/change-set-minimal/README.md)给出了本草案的一份具体 JSON 表示。
+
 ## A 交给 B 的 change_set
 
 | 字段 | 内容 |

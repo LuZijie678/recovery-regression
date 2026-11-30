@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "old_version": {
+    "commit_sha": null,
+    "jar_sha256": null,
+    "build_source": "Handwritten fixture under old/",
+    "jdk": null,
+    "adaptation": []
+  },
+  "new_version": {
+    "commit_sha": null,
+    "jar_sha256": null,
+    "build_source": "Handwritten fixture under new/",
+    "jdk": null,
+    "adaptation": []
+  },
+  "changes": [
+    {
+      "id": "c1",
+      "kind": "ADD",
+      "scope": "CODE",
+      "old_location": null,
+      "new_location": {
+        "path": "src/example/RecoveryPolicy.java",
+        "binary_class_name": "example.RecoveryPolicy",
+        "method_name": "adjust",
+        "method_descriptor": "(I)I",
+        "line": 5
+      },
+      "match_basis": "MANUAL_SOURCE_REVIEW"
+    },
+    {
+      "id": "c2",
+      "kind": "DELETE",
+      "scope": "CODE",
+      "old_location": {
+        "path": "src/example/RecoveryPolicy.java",
+        "binary_class_name": "example.RecoveryPolicy",
+        "method_name": "adjust",
+        "method_descriptor": "(Ljava/lang/String;)I",
+        "line": 10
+      },
+      "new_location": null,
+      "match_basis": "MANUAL_SOURCE_REVIEW"
+    },
+    {
+      "id": "c3",
+      "kind": "UPDATE",
+      "scope": "CODE",
+      "old_location": {
+        "path": "src/example/RecoveryPolicy.java",
+        "binary_class_name": "example.RecoveryPolicy",
+        "method_name": "adjust",
+        "method_descriptor": "(I)I",
+        "line": 5
+      },
+      "new_location": {
+        "path": "src/example/RecoveryPolicy.java",
+        "binary_class_name": "example.RecoveryPolicy",
+        "method_name": "adjust",
+        "method_descriptor": "(I)I",
+        "line": 6
+      },
+      "match_basis": "MANUAL_SOURCE_REVIEW"
+    },
+    {
+      "id": "c4",
+      "kind": "UPDATE",
+      "scope": "CODE",
+      "old_location": {
+        "path": "src/example/RecoveryPolicy.java",
+        "binary_class_name": "example.RecoveryPolicy",
+        "method_name": "limit",
+        "method_descriptor": "(ZI)I",
+        "line": 15
+      },
+      "new_location": null,
+      "match_basis": null
+    }
+  ],
+  "statement_mappings": [
+    {
+      "old_location": {
+        "path": "src/example/RecoveryPolicy.java",
+        "binary_class_name": "example.RecoveryPolicy",
+        "method_name": "adjust",
+        "method_descriptor": "(I)I",
+        "line": 6
+      },
+      "new_location": {
+        "path": "src/example/RecoveryPolicy.java",
+        "binary_class_name": "example.RecoveryPolicy",
+        "method_name": "adjust",
+        "method_descriptor": "(I)I",
+        "line": 7
+      },
+      "match_basis": "IDENTICAL_STATEMENT_TEXT"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "VERSION_PROVENANCE_UNAVAILABLE",
+      "side": "OLD",
+      "message": "The fixture provides source only; commit SHA, JAR SHA-256, and build JDK are unavailable."
+    },
+    {
+      "code": "VERSION_PROVENANCE_UNAVAILABLE",
+      "side": "NEW",
+      "message": "The fixture provides source only; commit SHA, JAR SHA-256, and build JDK are unavailable."
+    },
+    {
+      "code": "STATEMENT_MAPPING_UNRESOLVED",
+      "side": "NEW",
+      "change_id": "c4",
+      "message": "The old conditional return corresponds to multiple new statements; no unique new location was selected."
+    }
+  ]
+}
