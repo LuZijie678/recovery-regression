@@ -1,0 +1,223 @@
+"""Integration checks for the schema v1 handoff. Run tools/m1.ps1 -Action Build first."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+
+from change_set import OUT, ROOT
+
+
+FIXTURE = ROOT / 'work/m1/fixtures/change-set-minimal'
+ENTRY = ROOT / 'work/m1/change_set.py'
+BUILD = ROOT / 'work/m1/build_okhttp_snapshot.py'
+
+
+class ChangeSetTests(unittest.TestCase):
+    def setUp(self):
+        OUT.mkdir(parents=True, exist_ok=True)
+        directory = tempfile.TemporaryDirectory(dir=OUT)
+        self.addCleanup(directory.cleanup)
+        self.work = Path(directory.name)
+        self.result = self.work / 'change_set.json'
+
+    def run_changes(self, old, new, *extra, check=True):
+        process = subprocess.run([sys.executable, ENTRY, '--old', str(old), '--new', str(new),
+                                  '--output', self.result, *extra], check=check, capture_output=True, text=True)
+        return json.loads(self.result.read_text(encoding='utf-8')) if check else process
+
+    def run_sources(self, before, after):
+        old, new = self.work / 'old', self.work / 'new'
+        for directory, source in [(old, before), (new, after)]:
+            directory.mkdir()
+            (directory / 'C.java').write_text(source, encoding='utf-8')
+        return self.run_changes(old, new)
+
+    def test_reused_overload_descriptor_is_unresolved(self):
+        result = self.run_sources(
+            'class C {\n  int f(int x) { return 11; }\n  int f(String x) { return 22; }\n}\n',
+            'class C {\n  int f(int x, boolean y) { return 11; }\n  int f(int x) { return 22; }\n}\n')
+        self.assertFalse(result['method_mappings'])
+        self.assertFalse(result['statement_mappings'])
+        self.assertTrue(any(item['code'] == 'METHOD_MAPPING_UNRESOLVED'
+                            and item['location']['method_descriptor'] == '(I)I' for item in result['diagnostics']))
+
+    def test_changed_return_stays_under_matching_guard(self):
+        result = self.run_sources(
+            'class C {\n  boolean f(int kind, boolean timeout) {\n'
+            '    if (kind == 1) {\n      return false;\n    }\n'
+            '    return true;\n  }\n}\n',
+            'class C {\n  boolean f(int kind, boolean timeout) {\n'
+            '    if (kind == 1) {\n      return timeout;\n    }\n'
+            '    if (kind == 2) {\n      if (timeout) {\n        return false;\n      }\n    }\n'
+            '    return true;\n  }\n}\n')
+        destinations = [pair['new_location']['line'] for pair in result['statement_mappings']
+                        if pair['old_location']['line'] == 4]
+        self.assertEqual([4], destinations)
+        self.assertTrue(any(edit['kind'] == 'UPDATE' and edit['old_location']['line'] == 4
+                            and edit['new_location']['line'] == 4 for edit in result['changes']))
+        self.assertFalse(any(edit['kind'] == 'MOVE' and edit['old_location']['line'] in (3, 4)
+                             and edit['new_location']['line'] >= 6 for edit in result['changes']))
+
+    def test_unsupported_syntax_reports_both_files(self):
+        result = self.run_sources('record C(int x) { int f() { return x + 1; } }',
+                                  'record C(int x) { int f() { return x + 2; } }')
+        diagnostics = [item for item in result['diagnostics'] if item['code'] == 'SOURCE_PARSE_FAILED']
+        self.assertEqual({'OLD', 'NEW'}, {item['side'] for item in diagnostics})
+        self.assertTrue(all(item['location']['path'] == 'C.java' and item['location']['line'] == 1 for item in diagnostics))
+
+    def test_renamed_method_with_unchanged_body_has_move_diagnostic(self):
+        source = 'class C {\n  boolean retry() {\n    return allow(1);\n  }\n  boolean allow(int n) { return true; }\n}\n'
+        result = self.run_sources(source, source.replace('retry()', 'tryAgain()'))
+        self.assertTrue(any(item['code'] == 'MOVE_MAPPING_UNRESOLVED' and item['location']['method_name'] == 'retry'
+                            and 'tryAgain:2' in item['message'] for item in result['diagnostics']))
+
+    def test_initializers_use_jvm_methods_when_unique(self):
+        source = ('class C {\n  static int x = 1;\n  static { x += 1; }\n  { x += 1; }\n'
+                  '  static final int CONSTANT = 1;\n  C() { this(0); }\n  C(int n) {}\n}\n'
+                  'class Multiple { static int x;\n  { x += 1; }\n  Multiple() {}\n  Multiple(int n) {}\n}\n')
+        result = self.run_sources(source, source.replace('= 1;', '= 2;'))
+        anchors = {item['new_location']['line']: (item['new_location']['method_name'],
+                                                 item['new_location']['method_descriptor'])
+                   for item in result['changes'] if item['new_location']}
+        self.assertEqual(('<clinit>', '()V'), anchors[2])
+        self.assertEqual(('<clinit>', '()V'), anchors[3])
+        self.assertEqual(('<init>', '(I)V'), anchors[4])
+        self.assertEqual((None, None), anchors[5])
+        self.assertEqual(('<init>', None), anchors[10])
+        self.assertTrue(any(item['code'] == 'JVM_LOCATION_UNRESOLVED' and item['location']['line'] == 10
+                            for item in result['diagnostics']))
+
+    def test_okhttp_build_manifest_from_exact_git_commit(self):
+        repo = self.work / 'repo'
+        template = repo / 'okhttp/src/main/java-templates/okhttp3/internal/Version.java'
+        template.parent.mkdir(parents=True)
+        template.write_text('package okhttp3.internal; class Version { String v = "${project.version}"; }', encoding='utf-8')
+        (repo / 'pom.xml').write_text('<project xmlns="http://maven.apache.org/POM/4.0.0"><version>test</version></project>',
+                                      encoding='utf-8')
+        source = repo / 'okhttp/src/main/java/C.java'
+        source.parent.mkdir(parents=True)
+        source.write_text('public class C { public int run() { return 1; } }', encoding='utf-8')
+
+        def git(*args):
+            return subprocess.check_output(['git', '-C', repo, *args], text=True).strip()
+
+        git('init', '-q')
+        git('config', 'user.name', 'M1 Test')
+        git('config', 'user.email', 'm1-test@example.invalid')
+        git('add', '.')
+        git('commit', '-qm', 'build source')
+        source.write_text('invalid uncommitted Java source', encoding='utf-8')
+        okio = self.work / 'empty-dependency.jar'
+        with zipfile.ZipFile(okio, 'w'):
+            pass
+        assets = Path(os.environ.get('RECOVERY_ASSETS', ROOT / '.assets'))
+        jdk = os.environ.get('JAVA_HOME', assets / 'tools/jdk17')
+        jar = self.work / 'output.jar'
+        subprocess.run([sys.executable, BUILD, '--repo', repo, '--ref', 'HEAD', '--okio', okio,
+                        '--jdk', jdk, '--output', jar], check=True, capture_output=True, text=True)
+        manifest = jar.with_suffix('.manifest.json')
+        result = self.run_changes('HEAD', 'HEAD', '--repo', repo, '--old-jar', jar, '--old-manifest', manifest)
+        self.assertEqual(git('rev-parse', 'HEAD'), result['old_version']['commit_sha'])
+        self.assertTrue(any(item['code'] == 'ARTIFACT_PROVENANCE_DECLARED' and item['side'] == 'OLD'
+                            for item in result['diagnostics']))
+
+    def test_fixture_positions_and_ambiguous_return(self):
+        old, new = FIXTURE / 'old', FIXTURE / 'new'
+        result = self.run_changes(old, new)
+        self.assertEqual(1, result['schema_version'])
+        edits = [edit for edit in result['changes'] if edit['scope'] == 'CODE']
+
+        def has(kind, descriptor, before, after):
+            return any(edit['kind'] == kind and all(
+                ((edit[side + '_location'] or {}).get('line'), (edit[side + '_location'] or {}).get('method_descriptor'))
+                == (line, descriptor if line is not None else None)
+                for side, line in [('old', before), ('new', after)]) for edit in edits)
+
+        self.assertTrue(has('ADD', '(I)I', None, 5))
+        self.assertTrue(has('UPDATE', '(I)I', 5, 6))
+        self.assertTrue(has('DELETE', '(Ljava/lang/String;)I', 10, None))
+        self.assertTrue(has('UPDATE', '(ZI)I', 15, None))
+        self.assertTrue(any(mapping['old_location']['line'] == 6 and mapping['new_location']['line'] == 7
+                            and mapping['match_basis'] == 'IDENTICAL_STATEMENT_TEXT'
+                            for mapping in result['statement_mappings']))
+        reverse = self.run_changes(new, old)
+        self.assertTrue(any(item['code'] == 'STATEMENT_MAPPING_UNRESOLVED' and item['side'] == 'OLD'
+                            for item in reverse['diagnostics']))
+
+    def test_git_ref_rename_comment_and_manifest(self):
+        repo = self.work / 'repo'
+        shutil.copytree(FIXTURE / 'old', repo)
+
+        def git(*args):
+            return subprocess.run(['git', '-C', str(repo), *args], check=True,
+                                  capture_output=True, text=True).stdout.strip()
+
+        git('init', '-q')
+        git('config', 'user.name', 'M1 Test')
+        git('config', 'user.email', 'm1-test@example.invalid')
+        git('config', 'core.autocrlf', 'false')
+        git('add', '.')
+        git('commit', '-qm', 'old')
+        git('tag', '-a', 'before', '-m', 'old snapshot')
+        source = repo / 'src/example/RecoveryPolicy.java'
+        source.write_text(source.read_text().replace('        int offset', '        // explain offset\n        int offset'),
+                          encoding='utf-8')
+        git('mv', 'src/example/RecoveryPolicy.java', 'src/example/Renamed.java')
+        git('commit', '-qam', 'new')
+        # Confirm extraction uses the named Git object despite an uncommitted worktree edit.
+        (source.parent / 'Renamed.java').write_text('this worktree file must not be read', encoding='utf-8')
+
+        jar = self.work / 'old.jar'
+        # This archive is intentionally a stand-in to exercise manifest agreement, not compilation.
+        with zipfile.ZipFile(jar, 'w') as archive:
+            archive.writestr('example/RecoveryPolicy.class', b'fixture')
+        manifest = self.work / 'old.manifest.json'
+        declared = dict(commit_sha=git('rev-parse', 'before^{commit}'), jar_sha256=hashlib.sha256(jar.read_bytes()).hexdigest(),
+                        build_source='Manifest validation fixture', jdk='test', adaptation=[])
+        manifest.write_text(json.dumps(declared), encoding='utf-8')
+        args = ('--repo', repo, '--old-jar', jar, '--old-manifest', manifest)
+        report = self.run_changes('before', 'HEAD', *args)
+        self.assertEqual(declared['commit_sha'], report['old_version']['commit_sha'])
+        self.assertEqual(git('rev-parse', 'HEAD'), report['new_version']['commit_sha'])
+        self.assertEqual(declared['jar_sha256'], report['old_version']['jar_sha256'])
+        self.assertEqual('GIT_RENAME', report['file_mappings'][0]['match_basis'])
+        self.assertEqual([('CODE', 'MOVE'), ('COMMENT', 'ADD')],
+                         [(item['scope'], item['kind']) for item in report['changes']])
+
+        original_result = self.result.read_bytes()
+        declared['jar_sha256'] = '0' * 64
+        manifest.write_text(json.dumps(declared), encoding='utf-8')
+        rejected = self.run_changes('before', 'HEAD', *args, check=False)
+        self.assertNotEqual(0, rejected.returncode)
+        self.assertIn('manifest disagrees', rejected.stderr)
+        self.assertEqual(original_result, self.result.read_bytes())
+
+    def test_overload_conflict_and_two_sided_invocation_edit(self):
+        old, new = self.work / 'old', self.work / 'new'
+        old.mkdir()
+        new.mkdir()
+        (old / 'C.java').write_text('class C {\n'
+                                   '  static int value(int x) { return 0; }\n'
+                                   '  static int value(boolean x) { return 0; }\n'
+                                   '  int run() { return value(1); }\n}\n', encoding='utf-8')
+        (new / 'C.java').write_text('class C {\n'
+                                   '  static int value(int x, boolean y) { return 0; }\n'
+                                   '  int run() { return value(1, true); }\n}\n', encoding='utf-8')
+        result = self.run_changes(old, new)
+        unresolved = [item for item in result['diagnostics'] if item['code'] == 'METHOD_MAPPING_UNRESOLVED']
+        self.assertEqual({'(I)I', '(Z)I'}, {item['location']['method_descriptor'] for item in unresolved})
+        self.assertEqual(['run'], [mapping['old_location']['method_name'] for mapping in result['method_mappings']])
+        self.assertTrue(any(edit['kind'] == 'UPDATE' and edit['old_location']['line'] == 4
+                            and edit['new_location']['line'] == 3
+                            and edit['match_basis'] == 'GUMTREE_MAPPED_STATEMENT_EDIT' for edit in result['changes']))
+
+
+if __name__ == '__main__':
+    unittest.main()

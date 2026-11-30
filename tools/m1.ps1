@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('Build', 'GumTree', 'Soot')]
+    [ValidateSet('Build', 'GumTree', 'Soot', 'ChangeSet')]
     [string] $Action,
     [string] $OldSource,
     [string] $NewSource,
@@ -10,6 +10,7 @@ param(
     [string[]] $TargetClassPath,
     [string] $ClassName,
     [string] $Method,
+    [string] $Request,
     [string] $Report
 )
 
@@ -46,8 +47,10 @@ function Invoke-Jdk([string] $tool, [string[]] $arguments) {
 
 if ($Action -eq 'Build') {
     New-Item -ItemType Directory -Path $classes -Force | Out-Null
-    Invoke-Jdk 'javac' @('-encoding', 'UTF-8', '-d', $classes, '-cp', (Get-ToolClasspath 'GumTree'),
-        (Join-Path $m1 'src/cn/wu/m1/gt/GumTreeMin.java'))
+    $sources = @(Get-ChildItem -LiteralPath (Join-Path $m1 'src/cn/wu/m1/gt') -Filter '*.java' -File |
+        ForEach-Object FullName)
+    Invoke-Jdk 'javac' (@('--release', '17', '-proc:none', '-encoding', 'UTF-8', '-d', $classes,
+        '-cp', (Get-ToolClasspath 'GumTree')) + $sources)
     Invoke-Jdk 'javac' @('-encoding', 'UTF-8', '-d', $classes, '-cp', (Get-ToolClasspath 'Soot'),
         (Join-Path $m1 'src/cn/wu/m1/soot/SootMin.java'))
     return
@@ -62,6 +65,9 @@ if ($Action -eq 'GumTree') {
     if (-not $OldSource -or -not $NewSource) { throw 'GumTree requires -OldSource and -NewSource.' }
     $javaArgs += @('cn.wu.m1.gt.GumTreeMin', (Resolve-Path -LiteralPath $OldSource).ProviderPath,
         (Resolve-Path -LiteralPath $NewSource).ProviderPath) + $Focus
+} elseif ($Action -eq 'ChangeSet') {
+    if (-not $Request) { throw 'ChangeSet requires -Request.' }
+    $javaArgs += @('cn.wu.m1.gt.ChangeSet', (Resolve-Path -LiteralPath $Request).ProviderPath, $reportPath)
 } else {
     if (-not $TargetClassPath -or -not $ClassName -or -not $Method) {
         throw 'Soot requires -TargetClassPath, -ClassName and -Method.'
