@@ -1,0 +1,3 @@
+# Test-only stand-ins for harness hooks.
+SEND_REQ|enter|example/Retry|send|(I)I
+CONNECT|enter|example/Retry|missing|()V
