@@ -3,7 +3,7 @@
 param([string] $AssetsRoot = $env:RECOVERY_ASSETS)
 
 $ErrorActionPreference = 'Stop'
-if (-not $AssetsRoot) { $AssetsRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
+if (-not $AssetsRoot) { $AssetsRoot = Join-Path (Split-Path -Parent $PSScriptRoot) '.assets' }
 $assets = (Resolve-Path -LiteralPath $AssetsRoot).ProviderPath
 $dependencies = Import-Csv -LiteralPath (Join-Path $PSScriptRoot 'dependency-lock.csv')
 $issues = foreach ($dependency in $dependencies) {

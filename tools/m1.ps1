@@ -15,7 +15,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$assets = if ($env:RECOVERY_ASSETS) { $env:RECOVERY_ASSETS } else { Split-Path -Parent $repo }
+$assets = if ($env:RECOVERY_ASSETS) { $env:RECOVERY_ASSETS } else { Join-Path $repo '.assets' }
 $assets = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($assets)
 $jdk = if ($env:JAVA_HOME) { $env:JAVA_HOME } else { Join-Path $assets 'tools/jdk17' }
 $bin = Join-Path $jdk 'bin'

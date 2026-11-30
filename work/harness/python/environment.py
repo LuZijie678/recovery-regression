@@ -5,7 +5,7 @@ from pathlib import Path
 
 HARNESS = Path(__file__).resolve().parent.parent
 REPO = HARNESS.parent.parent
-ASSETS = Path(os.environ.get("RECOVERY_ASSETS") or REPO.parent).resolve()
+ASSETS = Path(os.environ.get("RECOVERY_ASSETS") or REPO / ".assets").resolve()
 JDK = Path(os.environ.get("JAVA_HOME") or ASSETS / "tools" / "jdk17").resolve()
 JARS = ASSETS / "work" / "jars"
 LIB = ASSETS / "work" / "harness" / "lib"

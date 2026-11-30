@@ -18,10 +18,10 @@
 | [docs/evidence/](docs/evidence/) | 已归档的验收记录与实验材料索引 |
 | [tools/](tools/) | 运行入口和 JAR 的 SHA-256 清单 |
 
-JDK、依赖 JAR 和第三方源码快照由外部资产目录提供。当前布局下脚本默认读取主仓的父目录。主仓单独克隆后，可用 `RECOVERY_ASSETS` 指向具备下列目录结构的资产目录，并用 `JAVA_HOME` 指定 JDK 17。完整 JAR 路径和校验值见 [依赖清单](tools/dependency-lock.csv)，源码来源见 [上游材料索引](docs/evidence/upstream-index.md)。
+脚本默认从仓库内的 `.assets/` 读取 JDK、依赖 JAR 和第三方源码快照。Git 忽略此目录，其他机器克隆后需准备同样的目录结构，或用 `RECOVERY_ASSETS` 指向已有资产。若环境设置了 `JAVA_HOME`，它会覆盖资产中的 JDK，运行基线时请使用 JDK 17。完整 JAR 路径和校验值见 [依赖清单](tools/dependency-lock.csv)，源码来源见 [上游材料索引](docs/evidence/upstream-index.md)。
 
 ```text
-资产目录/
+.assets/
   tools/jdk17/          # 可用 JAVA_HOME 覆盖
   work/m1/tools/lib/    # GumTree、Soot 及依赖
   work/jars/            # OkHttp 2.7.5 / 3.2.0、Okio
@@ -37,7 +37,7 @@ JDK、依赖 JAR 和第三方源码快照由外部资产目录提供。当前布
 ./tools/verify-assets.ps1
 ./tools/m1.ps1 -Action Build
 
-$assets = if ($env:RECOVERY_ASSETS) { $env:RECOVERY_ASSETS } else { '..' }
+$assets = if ($env:RECOVERY_ASSETS) { $env:RECOVERY_ASSETS } else { '.assets' }
 $source = 'okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java'
 ./tools/m1.ps1 -Action GumTree `
   -OldSource "$assets/work/upstream/okhttp-BEFORE-c9ad163/$source" `
