@@ -1,0 +1,72 @@
+#Requires -Version 7.0
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)]
+    [ValidateSet('Build', 'GumTree', 'Soot')]
+    [string] $Action,
+    [string] $OldSource,
+    [string] $NewSource,
+    [string[]] $Focus = @(),
+    [string[]] $TargetClassPath,
+    [string] $ClassName,
+    [string] $Method,
+    [string] $Report
+)
+
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path -Parent $PSScriptRoot
+$assets = if ($env:RECOVERY_ASSETS) { $env:RECOVERY_ASSETS } else { Split-Path -Parent $repo }
+$assets = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($assets)
+$jdk = if ($env:JAVA_HOME) { $env:JAVA_HOME } else { Join-Path $assets 'tools/jdk17' }
+$bin = Join-Path $jdk 'bin'
+$m1 = Join-Path $repo 'work/m1'
+$classes = Join-Path $m1 'out/classes'
+$sootJar = 'work/m1/tools/lib/soot-4.5.0-all.jar'
+
+function Get-ToolClasspath([string] $tool) {
+    $dependencies = (Import-Csv -LiteralPath (Join-Path $PSScriptRoot 'dependency-lock.csv')).path
+    $paths = foreach ($relativePath in $dependencies) {
+        if ($relativePath -like 'work/m1/tools/lib/*' -and
+            (($relativePath -eq $sootJar) -eq ($tool -eq 'Soot'))) {
+            $path = Join-Path $assets $relativePath
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing dependency: $path" }
+            $path
+        }
+    }
+    $paths -join [IO.Path]::PathSeparator
+}
+
+function Invoke-Jdk([string] $tool, [string[]] $arguments) {
+    $command = Join-Path $bin $tool
+    if ($IsWindows) { $command += '.exe' }
+    if (-not (Test-Path -LiteralPath $command -PathType Leaf)) { throw "Missing JDK executable: $command" }
+    & $command @arguments
+    if ($LASTEXITCODE -ne 0) { throw "$tool exited with code $LASTEXITCODE" }
+}
+
+if ($Action -eq 'Build') {
+    New-Item -ItemType Directory -Path $classes -Force | Out-Null
+    Invoke-Jdk 'javac' @('-encoding', 'UTF-8', '-d', $classes, '-cp', (Get-ToolClasspath 'GumTree'),
+        (Join-Path $m1 'src/cn/wu/m1/gt/GumTreeMin.java'))
+    Invoke-Jdk 'javac' @('-encoding', 'UTF-8', '-d', $classes, '-cp', (Get-ToolClasspath 'Soot'),
+        (Join-Path $m1 'src/cn/wu/m1/soot/SootMin.java'))
+    return
+}
+
+if (-not (Test-Path -LiteralPath $classes -PathType Container)) { throw 'Run -Action Build first.' }
+if (-not $Report) { $Report = Join-Path $m1 "out/reports/$Action.txt" }
+$reportPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Report)
+$classpath = @($classes, (Get-ToolClasspath $Action)) -join [IO.Path]::PathSeparator
+$javaArgs = @('-cp', $classpath, "-Dm1.report=$reportPath")
+if ($Action -eq 'GumTree') {
+    if (-not $OldSource -or -not $NewSource) { throw 'GumTree requires -OldSource and -NewSource.' }
+    $javaArgs += @('cn.wu.m1.gt.GumTreeMin', (Resolve-Path -LiteralPath $OldSource).ProviderPath,
+        (Resolve-Path -LiteralPath $NewSource).ProviderPath) + $Focus
+} else {
+    if (-not $TargetClassPath -or -not $ClassName -or -not $Method) {
+        throw 'Soot requires -TargetClassPath, -ClassName and -Method.'
+    }
+    $targetPaths = foreach ($entry in $TargetClassPath) { (Resolve-Path -LiteralPath $entry).ProviderPath }
+    $javaArgs += @('cn.wu.m1.soot.SootMin', ($targetPaths -join [IO.Path]::PathSeparator), $ClassName, $Method)
+}
+Invoke-Jdk 'java' $javaArgs

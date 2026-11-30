@@ -1,0 +1,6 @@
+{"t":1795777945362,"src":"server","run":"C1-3.2.0-normal","ev":"server_listening","port":55853,"plan_entries":2}
+{"t":1795777946244,"src":"server","run":"C1-3.2.0-normal","ev":"request","conn":1,"seq":1,"logical":"L0","attempt":1,"method":"POST","path":"/upload","body_len":4,"body_md5":"ac101b32dda4448cf13a93fe283dddd8","plan_action":"normal(200)","request_body_read":true}
+{"t":1795777946255,"src":"server","run":"C1-3.2.0-normal","ev":"response_sent","conn":1,"seq":1,"status":200,"body_len":20}
+{"t":1795777946266,"src":"server","run":"C1-3.2.0-normal","ev":"request","conn":1,"seq":2,"logical":"L1","attempt":1,"method":"POST","path":"/upload","body_len":4,"body_md5":"ac101b32dda4448cf13a93fe283dddd8","plan_action":"normal(200)","request_body_read":true}
+{"t":1795777946269,"src":"server","run":"C1-3.2.0-normal","ev":"response_sent","conn":1,"seq":2,"status":200,"body_len":2}
+{"t":1795777946316,"src":"server","run":"C1-3.2.0-normal","ev":"conn_close","conn":1,"reason":"io:SocketException"}

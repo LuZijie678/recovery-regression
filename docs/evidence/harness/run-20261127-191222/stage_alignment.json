@@ -1,0 +1,1224 @@
+[
+ {
+  "run_id": "C1-2.7.5-normal",
+  "case": "C1",
+  "version": "2.7.5",
+  "mode": "normal",
+  "hook_health": {
+   "applied": 15,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L0",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   },
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C1-2.7.5-fault",
+  "case": "C1",
+  "version": "2.7.5",
+  "mode": "fault",
+  "hook_health": {
+   "applied": 15,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L0",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   },
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "withhold(3000ms)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "RECOVER",
+      "RECOVER_EXCEPTION",
+      "SA_RECOVER_DECISION",
+      "RECOVER_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C1-3.2.0-normal",
+  "case": "C1",
+  "version": "3.2.0",
+  "mode": "normal",
+  "hook_health": {
+   "applied": 11,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L0",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   },
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C1-3.2.0-fault",
+  "case": "C1",
+  "version": "3.2.0",
+  "mode": "fault",
+  "hook_health": {
+   "applied": 11,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L0",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   },
+   {
+    "logical": "L1",
+    "client_sends": 2,
+    "delivered_sends": [
+     1,
+     2
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 2,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     },
+     {
+      "client_send_index": 2,
+      "server_arrival_index": 2,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "withhold(3000ms)",
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8",
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "RECOVER",
+      "RECOVER_EXCEPTION",
+      "SA_RECOVER_DECISION",
+      "RECOVER_RESULT"
+     ],
+     "2": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C1-3.3.0-normal",
+  "case": "C1",
+  "version": "3.3.0",
+  "mode": "normal",
+  "hook_health": {
+   "applied": 10,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L0",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   },
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C1-3.3.0-fault",
+  "case": "C1",
+  "version": "3.3.0",
+  "mode": "fault",
+  "hook_health": {
+   "applied": 10,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L0",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   },
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "withhold(3000ms)"
+    ],
+    "server_body_md5": [
+     "ac101b32dda4448cf13a93fe283dddd8"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "RECOVER",
+      "RECOVER_EXCEPTION",
+      "RECOVER_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C2-2.7.5-normal",
+  "case": "C2",
+  "version": "2.7.5",
+  "mode": "normal",
+  "hook_health": {
+   "applied": 15,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "d41d8cd98f00b204e9800998ecf8427e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C2-2.7.5-fault",
+  "case": "C2",
+  "version": "2.7.5",
+  "mode": "fault",
+  "hook_health": {
+   "applied": 15,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 2,
+    "delivered_sends": [
+     2
+    ],
+    "client_side_only_sends": [
+     0,
+     1
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 2,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "d41d8cd98f00b204e9800998ecf8427e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "RECOVER",
+      "RECOVER_EXCEPTION",
+      "SA_RECOVER_DECISION",
+      "RECOVER_RESULT"
+     ],
+     "2": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C2-3.2.0-normal",
+  "case": "C2",
+  "version": "3.2.0",
+  "mode": "normal",
+  "hook_health": {
+   "applied": 11,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "d41d8cd98f00b204e9800998ecf8427e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C2-3.2.0-fault",
+  "case": "C2",
+  "version": "3.2.0",
+  "mode": "fault",
+  "hook_health": {
+   "applied": 11,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 2,
+    "delivered_sends": [
+     2
+    ],
+    "client_side_only_sends": [
+     0,
+     1
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 2,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "d41d8cd98f00b204e9800998ecf8427e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "RECOVER",
+      "RECOVER_EXCEPTION",
+      "SA_RECOVER_DECISION",
+      "RECOVER_RESULT"
+     ],
+     "2": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C2-3.3.0-normal",
+  "case": "C2",
+  "version": "3.3.0",
+  "mode": "normal",
+  "hook_health": {
+   "applied": 10,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "d41d8cd98f00b204e9800998ecf8427e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C2-3.3.0-fault",
+  "case": "C2",
+  "version": "3.3.0",
+  "mode": "fault",
+  "hook_health": {
+   "applied": 10,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 2,
+    "delivered_sends": [
+     2
+    ],
+    "client_side_only_sends": [
+     0,
+     1
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 2,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "d41d8cd98f00b204e9800998ecf8427e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "RECOVER",
+      "RECOVER_EXCEPTION",
+      "RECOVER_RESULT"
+     ],
+     "2": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C3-2.7.5-normal",
+  "case": "C3",
+  "version": "2.7.5",
+  "mode": "normal",
+  "hook_health": {
+   "applied": 15,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "e60431229beba4e0bd39e22ef371a77e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C3-2.7.5-fault",
+  "case": "C3",
+  "version": "2.7.5",
+  "mode": "fault",
+  "hook_health": {
+   "applied": 15,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "status(408)"
+    ],
+    "server_body_md5": [
+     "e60431229beba4e0bd39e22ef371a77e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C3-3.2.0-normal",
+  "case": "C3",
+  "version": "3.2.0",
+  "mode": "normal",
+  "hook_health": {
+   "applied": 11,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "e60431229beba4e0bd39e22ef371a77e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C3-3.2.0-fault",
+  "case": "C3",
+  "version": "3.2.0",
+  "mode": "fault",
+  "hook_health": {
+   "applied": 11,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 2,
+    "delivered_sends": [
+     1,
+     2
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 2,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     },
+     {
+      "client_send_index": 2,
+      "server_arrival_index": 2,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "status(408)",
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "e60431229beba4e0bd39e22ef371a77e",
+     "e60431229beba4e0bd39e22ef371a77e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ],
+     "2": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C3-3.3.0-normal",
+  "case": "C3",
+  "version": "3.3.0",
+  "mode": "normal",
+  "hook_health": {
+   "applied": 10,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 1,
+    "delivered_sends": [
+     1
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 1,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "e60431229beba4e0bd39e22ef371a77e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ },
+ {
+  "run_id": "C3-3.3.0-fault",
+  "case": "C3",
+  "version": "3.3.0",
+  "mode": "fault",
+  "hook_health": {
+   "applied": 10,
+   "missing": [],
+   "ok": true
+  },
+  "logicals": [
+   {
+    "logical": "L1",
+    "client_sends": 2,
+    "delivered_sends": [
+     1,
+     2
+    ],
+    "client_side_only_sends": [
+     0
+    ],
+    "server_requests": 2,
+    "count_ok": true,
+    "order_ok": true,
+    "verdict": "aligned",
+    "mapping": [
+     {
+      "client_send_index": 1,
+      "server_arrival_index": 1,
+      "boundary": "after_request_body_read"
+     },
+     {
+      "client_send_index": 2,
+      "server_arrival_index": 2,
+      "boundary": "after_request_body_read"
+     }
+    ],
+    "server_plan": [
+     "status(408)",
+     "normal(200)"
+    ],
+    "server_body_md5": [
+     "e60431229beba4e0bd39e22ef371a77e",
+     "e60431229beba4e0bd39e22ef371a77e"
+    ],
+    "client_stages": {
+     "1": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ],
+     "2": [
+      "SEND_REQ",
+      "CONNECT",
+      "NEW_STREAM",
+      "READ_RESP",
+      "FOLLOWUP",
+      "FOLLOWUP_RESULT"
+     ]
+    }
+   }
+  ],
+  "aligned": true
+ }
+]

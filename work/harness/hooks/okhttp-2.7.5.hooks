@@ -1,0 +1,17 @@
+# 2.7.5 (com.squareup.okhttp) 阶段与判定记录
+# 格式：STAGE|mode|内部类名|方法名|描述符    mode = enter / exit / arg0
+LIB_CALL|enter|com/squareup/okhttp/Call|execute|()Lcom/squareup/okhttp/Response;
+NEW_STREAM|enter|com/squareup/okhttp/internal/http/StreamAllocation|newStream|(IIIZZ)Lcom/squareup/okhttp/internal/http/HttpStream;
+CONNECT|enter|com/squareup/okhttp/internal/http/HttpEngine|connect|()Lcom/squareup/okhttp/internal/http/HttpStream;
+SEND_REQ|enter|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V
+READ_RESP|enter|com/squareup/okhttp/internal/http/HttpEngine|readResponse|()V
+FOLLOWUP|enter|com/squareup/okhttp/internal/http/HttpEngine|followUpRequest|()Lcom/squareup/okhttp/Request;
+FOLLOWUP_RESULT|exit|com/squareup/okhttp/internal/http/HttpEngine|followUpRequest|()Lcom/squareup/okhttp/Request;
+RECOVER|enter|com/squareup/okhttp/internal/http/HttpEngine|recover|(Ljava/io/IOException;Lokio/Sink;)Lcom/squareup/okhttp/internal/http/HttpEngine;
+RECOVER_RESULT|exit|com/squareup/okhttp/internal/http/HttpEngine|recover|(Ljava/io/IOException;Lokio/Sink;)Lcom/squareup/okhttp/internal/http/HttpEngine;
+RECOVER_EXCEPTION|arg0|com/squareup/okhttp/internal/http/HttpEngine|recover|(Ljava/io/IOException;Lokio/Sink;)Lcom/squareup/okhttp/internal/http/HttpEngine;
+RECOVER|enter|com/squareup/okhttp/internal/http/HttpEngine|recover|(Lcom/squareup/okhttp/internal/http/RouteException;)Lcom/squareup/okhttp/internal/http/HttpEngine;
+RECOVER_RESULT|exit|com/squareup/okhttp/internal/http/HttpEngine|recover|(Lcom/squareup/okhttp/internal/http/RouteException;)Lcom/squareup/okhttp/internal/http/HttpEngine;
+RECOVER_EXCEPTION|arg0|com/squareup/okhttp/internal/http/HttpEngine|recover|(Lcom/squareup/okhttp/internal/http/RouteException;)Lcom/squareup/okhttp/internal/http/HttpEngine;
+SA_RECOVER_DECISION|exit|com/squareup/okhttp/internal/http/StreamAllocation|recover|(Ljava/io/IOException;Lokio/Sink;)Z
+SA_RECOVER_DECISION|exit|com/squareup/okhttp/internal/http/StreamAllocation|recover|(Lcom/squareup/okhttp/internal/http/RouteException;)Z

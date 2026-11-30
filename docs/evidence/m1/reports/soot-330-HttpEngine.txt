@@ -1,0 +1,413 @@
+=== 0. 载入 ===
+  soot classpath=E:/课题2/work/harness/lib/okhttp-3.3.0.jar;E:/课题2/work/jars/okio-1.7.0.jar;VIRTUAL_FS_FOR_JDK
+  载入后 phantom=false 方法数=37
+  loadNecessaryClasses 后 phantom=false 方法数=37
+  类=okhttp3.internal.http.HttpEngine  是否应用类=true
+  方法清单：
+    void <init>(okhttp3.OkHttpClient,okhttp3.Request,boolean,boolean,boolean,okhttp3.internal.http.StreamAllocation,okhttp3.internal.http.RetryableSink,okhttp3.Response)   abstract=false native=false
+    void sendRequest()   abstract=false native=false
+    boolean writeRequestHeadersEagerly()   abstract=false native=false
+    okhttp3.internal.http.HttpStream connect()   abstract=false native=false
+    okhttp3.Response stripBody(okhttp3.Response)   abstract=false native=false
+    void writingRequestHeaders()   abstract=false native=false
+    boolean permitsRequestBody(okhttp3.Request)   abstract=false native=false
+    okio.Sink getRequestBody()   abstract=false native=false
+    okio.BufferedSink getBufferedRequestBody()   abstract=false native=false
+    boolean hasResponse()   abstract=false native=false
+    okhttp3.Request getRequest()   abstract=false native=false
+    okhttp3.Response getResponse()   abstract=false native=false
+    okhttp3.Connection getConnection()   abstract=false native=false
+    okhttp3.internal.http.HttpEngine recover(java.io.IOException,boolean,okio.Sink)   abstract=false native=false
+    okhttp3.internal.http.HttpEngine recover(java.io.IOException,boolean)   abstract=false native=false
+    boolean isRecoverable(java.io.IOException,boolean)   abstract=false native=false
+    void maybeCache()   abstract=false native=false
+    void releaseStreamAllocation()   abstract=false native=false
+    void cancel()   abstract=false native=false
+    okhttp3.internal.http.StreamAllocation close()   abstract=false native=false
+    okhttp3.Response unzip(okhttp3.Response)   abstract=false native=false
+    boolean hasBody(okhttp3.Response)   abstract=false native=false
+    okhttp3.Request networkRequest(okhttp3.Request)   abstract=false native=false
+    java.lang.String cookieHeader(java.util.List)   abstract=false native=false
+    void readResponse()   abstract=false native=false
+    okhttp3.Response readNetworkResponse()   abstract=false native=false
+    okhttp3.Response cacheWritingResponse(okhttp3.internal.http.CacheRequest,okhttp3.Response)   abstract=false native=false
+    boolean validate(okhttp3.Response,okhttp3.Response)   abstract=false native=false
+    okhttp3.Headers combine(okhttp3.Headers,okhttp3.Headers)   abstract=false native=false
+    void receiveHeaders(okhttp3.Headers)   abstract=false native=false
+    okhttp3.Request followUpRequest()   abstract=false native=false
+    boolean sameConnection(okhttp3.HttpUrl)   abstract=false native=false
+    okhttp3.Address createAddress(okhttp3.OkHttpClient,okhttp3.Request)   abstract=false native=false
+    okhttp3.internal.http.HttpStream access$000(okhttp3.internal.http.HttpEngine)   abstract=false native=false
+    okhttp3.Request access$102(okhttp3.internal.http.HttpEngine,okhttp3.Request)   abstract=false native=false
+    okhttp3.Response access$200(okhttp3.internal.http.HttpEngine)   abstract=false native=false
+    void <clinit>()   abstract=false native=false
+
+############ <okhttp3.internal.http.HttpEngine: okhttp3.internal.http.HttpEngine recover(java.io.IOException,boolean,okio.Sink)> ############
+
+=== 1. Jimple（局部变量 20 个，语句 32 条）===
+  [00] L-1   r0 := @this: okhttp3.internal.http.HttpEngine
+  [01] L-1   r1 := @parameter0: java.io.IOException
+  [02] L-1   z1 := @parameter1: boolean
+  [03] L-1   r4 := @parameter2: okio.Sink
+  [04] L360  $r2 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+  [05] L360  virtualinvoke $r2.<okhttp3.internal.http.StreamAllocation: void streamFailed(java.io.IOException)>(r1)
+  [06] L362  $r3 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+  [07] L362  $z0 = virtualinvoke $r3.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+  [08] L362  if $z0 != 0 goto (branch)
+  [09] L363  return null
+  [10] L366  if r4 == null goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IOException,boolean)>(r1, z1)
+  [11] L366  $z7 = r4 instanceof okhttp3.internal.http.RetryableSink
+  [12] L366  if $z7 != 0 goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IOException,boolean)>(r1, z1)
+  [13] L367  return null
+  [14] L370  $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IOException,boolean)>(r1, z1)
+  [15] L370  if $z2 != 0 goto $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+  [16] L371  return null
+  [17] L374  $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+  [18] L374  $z3 = virtualinvoke $r5.<okhttp3.internal.http.StreamAllocation: boolean hasMoreRoutes()>()
+  [19] L374  if $z3 != 0 goto r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+  [20] L375  return null
+  [21] L378  r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+  [22] L381  $r7 = new okhttp3.internal.http.HttpEngine
+  [23] L381  $r11 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+  [24] L381  $r10 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.Request userRequest>
+  [25] L381  $z6 = r0.<okhttp3.internal.http.HttpEngine: boolean bufferRequestBody>
+  [26] L381  $z5 = r0.<okhttp3.internal.http.HttpEngine: boolean callerWritesRequestBody>
+  [27] L381  $z4 = r0.<okhttp3.internal.http.HttpEngine: boolean forWebSocket>
+  [28] L381  $r9 = (okhttp3.internal.http.RetryableSink) r4
+  [29] L381  $r8 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.Response priorResponse>
+  [30] L381  specialinvoke $r7.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boolean,boolean,boolean,okhttp3.internal.http.StreamAllocation,okhttp3.internal.http.RetryableSink,okhttp3.Response)>($r11, $r10, $z6, $z5, $z4, r6, $r9, $r8)
+  [31] L381  return $r7
+  局部变量：[r0, r1, $r2, $r3, $z0, r4, z1, $z2, $r5, $z3, r6, $r7, $r8, $r9, $z4, $z5, $z6, $r10, $r11, $z7]
+
+=== 2. CFG（ExceptionalUnitGraph，含异常边）===
+  入口=[r0 := @this: okhttp3.internal.http.HttpEngine]  出口=[return null][return null][return null][return null][return $r7]
+  [00] r0 := @this: okhttp3.internal.http.HttpEngine
+         -> [01] r1 := @parameter0: java.io.IOException
+  [01] r1 := @parameter0: java.io.IOException
+         -> [02] z1 := @parameter1: boolean
+  [02] z1 := @parameter1: boolean
+         -> [03] r4 := @parameter2: okio.Sink
+  [03] r4 := @parameter2: okio.Sink
+         -> [04] $r2 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+  [04] $r2 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+         -> [05] virtualinvoke $r2.<okhttp3.internal.http.StreamAllocation: void streamFailed(java.io.IOException)>(r1)
+  [05] virtualinvoke $r2.<okhttp3.internal.http.StreamAllocation: void streamFailed(java.io.IOException)>(r1)
+         -> [06] $r3 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+  [06] $r3 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+         -> [07] $z0 = virtualinvoke $r3.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+  [07] $z0 = virtualinvoke $r3.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+         -> [08] if $z0 != 0 goto (branch)
+  [08] if $z0 != 0 goto (branch)
+         -> [09] return null
+         -> [10] if r4 == null goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io....
+         （分支语句）
+  [09] return null
+  [10] if r4 == null goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io....
+         -> [11] $z7 = r4 instanceof okhttp3.internal.http.RetryableSink
+         -> [14] $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IOException,boolean...
+         （分支语句）
+  [11] $z7 = r4 instanceof okhttp3.internal.http.RetryableSink
+         -> [12] if $z7 != 0 goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IO...
+  [12] if $z7 != 0 goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IO...
+         -> [13] return null
+         -> [14] $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IOException,boolean...
+         （分支语句）
+  [13] return null
+  [14] $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IOException,boolean...
+         -> [15] if $z2 != 0 goto $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamA...
+  [15] if $z2 != 0 goto $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamA...
+         -> [16] return null
+         -> [17] $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+         （分支语句）
+  [16] return null
+  [17] $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+         -> [18] $z3 = virtualinvoke $r5.<okhttp3.internal.http.StreamAllocation: boolean hasMoreRoutes()>()
+  [18] $z3 = virtualinvoke $r5.<okhttp3.internal.http.StreamAllocation: boolean hasMoreRoutes()>()
+         -> [19] if $z3 != 0 goto r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAlloc...
+  [19] if $z3 != 0 goto r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAlloc...
+         -> [20] return null
+         -> [21] r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+         （分支语句）
+  [20] return null
+  [21] r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+         -> [22] $r7 = new okhttp3.internal.http.HttpEngine
+  [22] $r7 = new okhttp3.internal.http.HttpEngine
+         -> [23] $r11 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+  [23] $r11 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+         -> [24] $r10 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.Request userRequest>
+  [24] $r10 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.Request userRequest>
+         -> [25] $z6 = r0.<okhttp3.internal.http.HttpEngine: boolean bufferRequestBody>
+  [25] $z6 = r0.<okhttp3.internal.http.HttpEngine: boolean bufferRequestBody>
+         -> [26] $z5 = r0.<okhttp3.internal.http.HttpEngine: boolean callerWritesRequestBody>
+  [26] $z5 = r0.<okhttp3.internal.http.HttpEngine: boolean callerWritesRequestBody>
+         -> [27] $z4 = r0.<okhttp3.internal.http.HttpEngine: boolean forWebSocket>
+  [27] $z4 = r0.<okhttp3.internal.http.HttpEngine: boolean forWebSocket>
+         -> [28] $r9 = (okhttp3.internal.http.RetryableSink) r4
+  [28] $r9 = (okhttp3.internal.http.RetryableSink) r4
+         -> [29] $r8 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.Response priorResponse>
+  [29] $r8 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.Response priorResponse>
+         -> [30] specialinvoke $r7.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boole...
+  [30] specialinvoke $r7.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boole...
+         -> [31] return $r7
+  [31] return $r7
+
+=== 3. 反向可达集（切片的最粗近似）===
+  锚点（return/throw）：5 条
+  可达语句数=32 / 32
+    KEEP r0 := @this: okhttp3.internal.http.HttpEngine
+    KEEP r1 := @parameter0: java.io.IOException
+    KEEP z1 := @parameter1: boolean
+    KEEP r4 := @parameter2: okio.Sink
+    KEEP $r2 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+    KEEP virtualinvoke $r2.<okhttp3.internal.http.StreamAllocation: void streamFailed(java.io.IOException)>(r1)
+    KEEP $r3 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+    KEEP $z0 = virtualinvoke $r3.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+    KEEP if $z0 != 0 goto (branch)
+    KEEP return null
+    KEEP if r4 == null goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io....
+    KEEP $z7 = r4 instanceof okhttp3.internal.http.RetryableSink
+    KEEP if $z7 != 0 goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IO...
+    KEEP return null
+    KEEP $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IOException,boolean...
+    KEEP if $z2 != 0 goto $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamA...
+    KEEP return null
+    KEEP $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+    KEEP $z3 = virtualinvoke $r5.<okhttp3.internal.http.StreamAllocation: boolean hasMoreRoutes()>()
+    KEEP if $z3 != 0 goto r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAlloc...
+    KEEP return null
+    KEEP r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+    KEEP $r7 = new okhttp3.internal.http.HttpEngine
+    KEEP $r11 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+    KEEP $r10 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.Request userRequest>
+    KEEP $z6 = r0.<okhttp3.internal.http.HttpEngine: boolean bufferRequestBody>
+    KEEP $z5 = r0.<okhttp3.internal.http.HttpEngine: boolean callerWritesRequestBody>
+    KEEP $z4 = r0.<okhttp3.internal.http.HttpEngine: boolean forWebSocket>
+    KEEP $r9 = (okhttp3.internal.http.RetryableSink) r4
+    KEEP $r8 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.Response priorResponse>
+    KEEP specialinvoke $r7.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boole...
+    KEEP return $r7
+  被排除：（无，整段可达）
+
+=== 4. 返回值的数据依赖闭包（def-use）===
+  return null   返回表达式=null（NullConstant）
+    闭包大小=0
+      （空：这条 return 返回的是常量，取值完全由「走哪条控制流」决定，没有任何变量参与计算）
+  return null   返回表达式=null（NullConstant）
+    闭包大小=0
+      （空：这条 return 返回的是常量，取值完全由「走哪条控制流」决定，没有任何变量参与计算）
+  return null   返回表达式=null（NullConstant）
+    闭包大小=0
+      （空：这条 return 返回的是常量，取值完全由「走哪条控制流」决定，没有任何变量参与计算）
+  return null   返回表达式=null（NullConstant）
+    闭包大小=0
+      （空：这条 return 返回的是常量，取值完全由「走哪条控制流」决定，没有任何变量参与计算）
+  return $r7   返回表达式=$r7（JimpleLocal）
+    闭包大小=1
+      <- [22] $r7 = new okhttp3.internal.http.HttpEngine
+
+=== 5. Soot 自带 PDG（HashMutablePDG）===
+  PDG 基本块数=10
+  PDG 节点(含 region)=20  单向依赖边=20  有反向边的目标节点=19
+
+  锚点「return null」的后向切片：4 个 PDG 节点 / 10 条语句
+    CFGNODE Type: CFGNODE: Block #1
+        return null
+    REGION Type: REGION: 1
+    CFGNODE Type: CFGNODE: Block #0
+        r0 := @this: okhttp3.internal.http.HttpEngine
+        r1 := @parameter0: java.io.IOException
+        z1 := @parameter1: boolean
+        r4 := @parameter2: okio.Sink
+        $r2 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+        virtualinvoke $r2.<okhttp3.internal.http.StreamAllocation: void streamFailed(java.io.IOException)>(r1)
+        $r3 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+        $z0 = virtualinvoke $r3.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+        if $z0 != 0 goto (branch)
+    REGION Type: REGION: 0
+
+  锚点「return null」的后向切片：8 个 PDG 节点 / 13 条语句
+    CFGNODE Type: CFGNODE: Block #4
+        return null
+    REGION Type: REGION: 4
+    CFGNODE Type: CFGNODE: Block #3
+        $z7 = r4 instanceof okhttp3.internal.http.RetryableSink
+        if $z7 != 0 goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IO...
+    REGION Type: REGION: 3
+    CFGNODE Type: CFGNODE: Block #2
+        if r4 == null goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io....
+    REGION Type: REGION: 2
+    CFGNODE Type: CFGNODE: Block #0
+        r0 := @this: okhttp3.internal.http.HttpEngine
+        r1 := @parameter0: java.io.IOException
+        z1 := @parameter1: boolean
+        r4 := @parameter2: okio.Sink
+        $r2 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+        virtualinvoke $r2.<okhttp3.internal.http.StreamAllocation: void streamFailed(java.io.IOException)>(r1)
+        $r3 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+        $z0 = virtualinvoke $r3.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+        if $z0 != 0 goto (branch)
+    REGION Type: REGION: 0
+
+  锚点「return null」的后向切片：10 个 PDG 节点 / 15 条语句
+    CFGNODE Type: CFGNODE: Block #6
+        return null
+    REGION Type: REGION: 6
+    CFGNODE Type: CFGNODE: Block #5
+        $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IOException,boolean...
+        if $z2 != 0 goto $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamA...
+    REGION Type: REGION: 5
+    CFGNODE Type: CFGNODE: Block #3
+        $z7 = r4 instanceof okhttp3.internal.http.RetryableSink
+        if $z7 != 0 goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IO...
+    REGION Type: REGION: 3
+    CFGNODE Type: CFGNODE: Block #2
+        if r4 == null goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io....
+    REGION Type: REGION: 2
+    CFGNODE Type: CFGNODE: Block #0
+        r0 := @this: okhttp3.internal.http.HttpEngine
+        r1 := @parameter0: java.io.IOException
+        z1 := @parameter1: boolean
+        r4 := @parameter2: okio.Sink
+        $r2 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+        virtualinvoke $r2.<okhttp3.internal.http.StreamAllocation: void streamFailed(java.io.IOException)>(r1)
+        $r3 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+        $z0 = virtualinvoke $r3.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+        if $z0 != 0 goto (branch)
+    REGION Type: REGION: 0
+
+  锚点「return null」的后向切片：12 个 PDG 节点 / 18 条语句
+    CFGNODE Type: CFGNODE: Block #8
+        return null
+    REGION Type: REGION: 8
+    CFGNODE Type: CFGNODE: Block #7
+        $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+        $z3 = virtualinvoke $r5.<okhttp3.internal.http.StreamAllocation: boolean hasMoreRoutes()>()
+        if $z3 != 0 goto r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAlloc...
+    REGION Type: REGION: 7
+    CFGNODE Type: CFGNODE: Block #5
+        $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IOException,boolean...
+        if $z2 != 0 goto $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamA...
+    REGION Type: REGION: 5
+    CFGNODE Type: CFGNODE: Block #3
+        $z7 = r4 instanceof okhttp3.internal.http.RetryableSink
+        if $z7 != 0 goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IO...
+    REGION Type: REGION: 3
+    CFGNODE Type: CFGNODE: Block #2
+        if r4 == null goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io....
+    REGION Type: REGION: 2
+    CFGNODE Type: CFGNODE: Block #0
+        r0 := @this: okhttp3.internal.http.HttpEngine
+        r1 := @parameter0: java.io.IOException
+        z1 := @parameter1: boolean
+        r4 := @parameter2: okio.Sink
+        $r2 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+        virtualinvoke $r2.<okhttp3.internal.http.StreamAllocation: void streamFailed(java.io.IOException)>(r1)
+        $r3 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+        $z0 = virtualinvoke $r3.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+        if $z0 != 0 goto (branch)
+    REGION Type: REGION: 0
+
+  锚点「return $r7」的后向切片：12 个 PDG 节点 / 28 条语句
+    CFGNODE Type: CFGNODE: Block #9
+        r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+        $r7 = new okhttp3.internal.http.HttpEngine
+        $r11 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+        $r10 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.Request userRequest>
+        $z6 = r0.<okhttp3.internal.http.HttpEngine: boolean bufferRequestBody>
+        $z5 = r0.<okhttp3.internal.http.HttpEngine: boolean callerWritesRequestBody>
+        $z4 = r0.<okhttp3.internal.http.HttpEngine: boolean forWebSocket>
+        $r9 = (okhttp3.internal.http.RetryableSink) r4
+        $r8 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.Response priorResponse>
+        specialinvoke $r7.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boole...
+        return $r7
+    REGION Type: REGION: 9
+    CFGNODE Type: CFGNODE: Block #7
+        $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+        $z3 = virtualinvoke $r5.<okhttp3.internal.http.StreamAllocation: boolean hasMoreRoutes()>()
+        if $z3 != 0 goto r6 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAlloc...
+    REGION Type: REGION: 7
+    CFGNODE Type: CFGNODE: Block #5
+        $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IOException,boolean...
+        if $z2 != 0 goto $r5 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamA...
+    REGION Type: REGION: 5
+    CFGNODE Type: CFGNODE: Block #3
+        $z7 = r4 instanceof okhttp3.internal.http.RetryableSink
+        if $z7 != 0 goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io.IO...
+    REGION Type: REGION: 3
+    CFGNODE Type: CFGNODE: Block #2
+        if r4 == null goto $z2 = specialinvoke r0.<okhttp3.internal.http.HttpEngine: boolean isRecoverable(java.io....
+    REGION Type: REGION: 2
+    CFGNODE Type: CFGNODE: Block #0
+        r0 := @this: okhttp3.internal.http.HttpEngine
+        r1 := @parameter0: java.io.IOException
+        z1 := @parameter1: boolean
+        r4 := @parameter2: okio.Sink
+        $r2 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+        virtualinvoke $r2.<okhttp3.internal.http.StreamAllocation: void streamFailed(java.io.IOException)>(r1)
+        $r3 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+        $z0 = virtualinvoke $r3.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+        if $z0 != 0 goto (branch)
+    REGION Type: REGION: 0
+
+  全部锚点合起来的切片语句=32 / 32，被排除 0 条：
+
+############ <okhttp3.internal.http.HttpEngine: okhttp3.internal.http.HttpEngine recover(java.io.IOException,boolean)> ############
+
+=== 1. Jimple（局部变量 5 个，语句 6 条）===
+  [00] L-1   r0 := @this: okhttp3.internal.http.HttpEngine
+  [01] L-1   r1 := @parameter0: java.io.IOException
+  [02] L-1   z0 := @parameter1: boolean
+  [03] L386  $r2 = r0.<okhttp3.internal.http.HttpEngine: okio.Sink requestBodyOut>
+  [04] L386  $r3 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.HttpEngine recover(java.io.IOException,boolean,okio.Sink)>(r1, z0, $r2)
+  [05] L386  return $r3
+  局部变量：[r0, r1, z0, $r2, $r3]
+
+=== 2. CFG（ExceptionalUnitGraph，含异常边）===
+  入口=[r0 := @this: okhttp3.internal.http.HttpEngine]  出口=[return $r3]
+  [00] r0 := @this: okhttp3.internal.http.HttpEngine
+         -> [01] r1 := @parameter0: java.io.IOException
+  [01] r1 := @parameter0: java.io.IOException
+         -> [02] z0 := @parameter1: boolean
+  [02] z0 := @parameter1: boolean
+         -> [03] $r2 = r0.<okhttp3.internal.http.HttpEngine: okio.Sink requestBodyOut>
+  [03] $r2 = r0.<okhttp3.internal.http.HttpEngine: okio.Sink requestBodyOut>
+         -> [04] $r3 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.HttpEngine recover(java.io....
+  [04] $r3 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.HttpEngine recover(java.io....
+         -> [05] return $r3
+  [05] return $r3
+
+=== 3. 反向可达集（切片的最粗近似）===
+  锚点（return/throw）：1 条
+  可达语句数=6 / 6
+    KEEP r0 := @this: okhttp3.internal.http.HttpEngine
+    KEEP r1 := @parameter0: java.io.IOException
+    KEEP z0 := @parameter1: boolean
+    KEEP $r2 = r0.<okhttp3.internal.http.HttpEngine: okio.Sink requestBodyOut>
+    KEEP $r3 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.HttpEngine recover(java.io....
+    KEEP return $r3
+  被排除：（无，整段可达）
+
+=== 4. 返回值的数据依赖闭包（def-use）===
+  return $r3   返回表达式=$r3（JimpleLocal）
+    闭包大小=5
+      <- [04] $r3 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.HttpEngine recover(java.io....
+      <- [03] $r2 = r0.<okhttp3.internal.http.HttpEngine: okio.Sink requestBodyOut>
+      <- [00] r0 := @this: okhttp3.internal.http.HttpEngine
+      <- [02] z0 := @parameter1: boolean
+      <- [01] r1 := @parameter0: java.io.IOException
+
+=== 5. Soot 自带 PDG（HashMutablePDG）===
+  PDG 基本块数=1
+  PDG 节点(含 region)=2  单向依赖边=1  有反向边的目标节点=1
+
+  锚点「return $r3」的后向切片：2 个 PDG 节点 / 6 条语句
+    CFGNODE Type: CFGNODE: Block #0
+        r0 := @this: okhttp3.internal.http.HttpEngine
+        r1 := @parameter0: java.io.IOException
+        z0 := @parameter1: boolean
+        $r2 = r0.<okhttp3.internal.http.HttpEngine: okio.Sink requestBodyOut>
+        $r3 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.HttpEngine recover(java.io....
+        return $r3
+    REGION Type: REGION: 0
+
+  全部锚点合起来的切片语句=6 / 6，被排除 0 条：

@@ -1,0 +1,3 @@
+L1 1 status 408 "request-timeout"
+L1 2 normal 200 "second call"
+* * normal 200 "ok"

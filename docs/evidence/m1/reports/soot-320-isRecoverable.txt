@@ -1,0 +1,249 @@
+=== 0. 载入 ===
+  soot classpath=E:/课题2/work/jars/okhttp-3.2.0.jar;E:/课题2/work/jars/okio-1.6.0.jar;VIRTUAL_FS_FOR_JDK
+  载入后 phantom=false 方法数=18
+  loadNecessaryClasses 后 phantom=false 方法数=18
+  类=okhttp3.internal.http.StreamAllocation  是否应用类=true
+  方法清单：
+    void <init>(okhttp3.ConnectionPool,okhttp3.Address)   abstract=false native=false
+    okhttp3.internal.http.HttpStream newStream(int,int,int,boolean,boolean)   abstract=false native=false
+    okhttp3.internal.io.RealConnection findHealthyConnection(int,int,int,boolean,boolean)   abstract=false native=false
+    okhttp3.internal.io.RealConnection findConnection(int,int,int,boolean)   abstract=false native=false
+    void streamFinished(boolean,okhttp3.internal.http.HttpStream)   abstract=false native=false
+    okhttp3.internal.http.HttpStream stream()   abstract=false native=false
+    okhttp3.internal.RouteDatabase routeDatabase()   abstract=false native=false
+    okhttp3.internal.io.RealConnection connection()   abstract=false native=false
+    void release()   abstract=false native=false
+    void noNewStreams()   abstract=false native=false
+    void deallocate(boolean,boolean,boolean)   abstract=false native=false
+    void cancel()   abstract=false native=false
+    void connectionFailed(java.io.IOException)   abstract=false native=false
+    void acquire(okhttp3.internal.io.RealConnection)   abstract=false native=false
+    void release(okhttp3.internal.io.RealConnection)   abstract=false native=false
+    boolean recover(java.io.IOException,okio.Sink)   abstract=false native=false
+    boolean isRecoverable(java.io.IOException)   abstract=false native=false
+    java.lang.String toString()   abstract=false native=false
+
+############ <okhttp3.internal.http.StreamAllocation: boolean isRecoverable(java.io.IOException)> ############
+
+=== 1. Jimple（局部变量 9 个，语句 19 条）===
+  [00] L-1   r2 := @this: okhttp3.internal.http.StreamAllocation
+  [01] L-1   r0 := @parameter0: java.io.IOException
+  [02] L329  $z0 = r0 instanceof java.net.ProtocolException
+  [03] L329  if $z0 == 0 goto $z1 = r0 instanceof java.io.InterruptedIOException
+  [04] L330  return 0
+  [05] L335  $z1 = r0 instanceof java.io.InterruptedIOException
+  [06] L335  if $z1 == 0 goto $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+  [07] L336  $z5 = r0 instanceof java.net.SocketTimeoutException
+  [08] L336  return $z5
+  [09] L341  $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+  [10] L341  if $z2 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+  [11] L344  $r1 = virtualinvoke r0.<java.io.IOException: java.lang.Throwable getCause()>()
+  [12] L344  $z4 = $r1 instanceof java.security.cert.CertificateException
+  [13] L344  if $z4 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+  [14] L345  return 0
+  [15] L348  $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+  [16] L348  if $z3 == 0 goto return 1
+  [17] L350  return 0
+  [18] L356  return 1
+  局部变量：[r0, $z0, $z1, $z2, $z3, $r1, $z4, $z5, r2]
+
+=== 2. CFG（ExceptionalUnitGraph，含异常边）===
+  入口=[r2 := @this: okhttp3.internal.http.StreamAllocation]  出口=[return 0][return $z5][return 0][return 0][return 1]
+  [00] r2 := @this: okhttp3.internal.http.StreamAllocation
+         -> [01] r0 := @parameter0: java.io.IOException
+  [01] r0 := @parameter0: java.io.IOException
+         -> [02] $z0 = r0 instanceof java.net.ProtocolException
+  [02] $z0 = r0 instanceof java.net.ProtocolException
+         -> [03] if $z0 == 0 goto $z1 = r0 instanceof java.io.InterruptedIOException
+  [03] if $z0 == 0 goto $z1 = r0 instanceof java.io.InterruptedIOException
+         -> [04] return 0
+         -> [05] $z1 = r0 instanceof java.io.InterruptedIOException
+         （分支语句）
+  [04] return 0
+  [05] $z1 = r0 instanceof java.io.InterruptedIOException
+         -> [06] if $z1 == 0 goto $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+  [06] if $z1 == 0 goto $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+         -> [07] $z5 = r0 instanceof java.net.SocketTimeoutException
+         -> [09] $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+         （分支语句）
+  [07] $z5 = r0 instanceof java.net.SocketTimeoutException
+         -> [08] return $z5
+  [08] return $z5
+  [09] $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+         -> [10] if $z2 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+  [10] if $z2 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+         -> [11] $r1 = virtualinvoke r0.<java.io.IOException: java.lang.Throwable getCause()>()
+         -> [15] $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+         （分支语句）
+  [11] $r1 = virtualinvoke r0.<java.io.IOException: java.lang.Throwable getCause()>()
+         -> [12] $z4 = $r1 instanceof java.security.cert.CertificateException
+  [12] $z4 = $r1 instanceof java.security.cert.CertificateException
+         -> [13] if $z4 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+  [13] if $z4 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+         -> [14] return 0
+         -> [15] $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+         （分支语句）
+  [14] return 0
+  [15] $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+         -> [16] if $z3 == 0 goto return 1
+  [16] if $z3 == 0 goto return 1
+         -> [17] return 0
+         -> [18] return 1
+         （分支语句）
+  [17] return 0
+  [18] return 1
+
+=== 3. 反向可达集（切片的最粗近似）===
+  锚点（return/throw）：5 条
+  可达语句数=19 / 19
+    KEEP r2 := @this: okhttp3.internal.http.StreamAllocation
+    KEEP r0 := @parameter0: java.io.IOException
+    KEEP $z0 = r0 instanceof java.net.ProtocolException
+    KEEP if $z0 == 0 goto $z1 = r0 instanceof java.io.InterruptedIOException
+    KEEP return 0
+    KEEP $z1 = r0 instanceof java.io.InterruptedIOException
+    KEEP if $z1 == 0 goto $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+    KEEP $z5 = r0 instanceof java.net.SocketTimeoutException
+    KEEP return $z5
+    KEEP $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+    KEEP if $z2 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+    KEEP $r1 = virtualinvoke r0.<java.io.IOException: java.lang.Throwable getCause()>()
+    KEEP $z4 = $r1 instanceof java.security.cert.CertificateException
+    KEEP if $z4 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+    KEEP return 0
+    KEEP $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+    KEEP if $z3 == 0 goto return 1
+    KEEP return 0
+    KEEP return 1
+  被排除：（无，整段可达）
+
+=== 4. 返回值的数据依赖闭包（def-use）===
+  return 0   返回表达式=0（IntConstant）
+    闭包大小=0
+      （空：这条 return 返回的是常量，取值完全由「走哪条控制流」决定，没有任何变量参与计算）
+  return $z5   返回表达式=$z5（JimpleLocal）
+    闭包大小=2
+      <- [07] $z5 = r0 instanceof java.net.SocketTimeoutException
+      <- [01] r0 := @parameter0: java.io.IOException
+  return 0   返回表达式=0（IntConstant）
+    闭包大小=0
+      （空：这条 return 返回的是常量，取值完全由「走哪条控制流」决定，没有任何变量参与计算）
+  return 0   返回表达式=0（IntConstant）
+    闭包大小=0
+      （空：这条 return 返回的是常量，取值完全由「走哪条控制流」决定，没有任何变量参与计算）
+  return 1   返回表达式=1（IntConstant）
+    闭包大小=0
+      （空：这条 return 返回的是常量，取值完全由「走哪条控制流」决定，没有任何变量参与计算）
+
+=== 5. Soot 自带 PDG（HashMutablePDG）===
+  PDG 基本块数=10
+  PDG 节点(含 region)=20  单向依赖边=20  有反向边的目标节点=19
+
+  锚点「return 0」的后向切片：4 个 PDG 节点 / 5 条语句
+    CFGNODE Type: CFGNODE: Block #1
+        return 0
+    REGION Type: REGION: 1
+    CFGNODE Type: CFGNODE: Block #0
+        r2 := @this: okhttp3.internal.http.StreamAllocation
+        r0 := @parameter0: java.io.IOException
+        $z0 = r0 instanceof java.net.ProtocolException
+        if $z0 == 0 goto $z1 = r0 instanceof java.io.InterruptedIOException
+    REGION Type: REGION: 0
+
+  锚点「return $z5」的后向切片：6 个 PDG 节点 / 8 条语句
+    CFGNODE Type: CFGNODE: Block #3
+        $z5 = r0 instanceof java.net.SocketTimeoutException
+        return $z5
+    REGION Type: REGION: 3
+    CFGNODE Type: CFGNODE: Block #2
+        $z1 = r0 instanceof java.io.InterruptedIOException
+        if $z1 == 0 goto $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+    REGION Type: REGION: 2
+    CFGNODE Type: CFGNODE: Block #0
+        r2 := @this: okhttp3.internal.http.StreamAllocation
+        r0 := @parameter0: java.io.IOException
+        $z0 = r0 instanceof java.net.ProtocolException
+        if $z0 == 0 goto $z1 = r0 instanceof java.io.InterruptedIOException
+    REGION Type: REGION: 0
+
+  锚点「return 0」的后向切片：10 个 PDG 节点 / 12 条语句
+    CFGNODE Type: CFGNODE: Block #6
+        return 0
+    REGION Type: REGION: 6
+    CFGNODE Type: CFGNODE: Block #5
+        $r1 = virtualinvoke r0.<java.io.IOException: java.lang.Throwable getCause()>()
+        $z4 = $r1 instanceof java.security.cert.CertificateException
+        if $z4 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+    REGION Type: REGION: 5
+    CFGNODE Type: CFGNODE: Block #4
+        $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+        if $z2 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+    REGION Type: REGION: 4
+    CFGNODE Type: CFGNODE: Block #2
+        $z1 = r0 instanceof java.io.InterruptedIOException
+        if $z1 == 0 goto $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+    REGION Type: REGION: 2
+    CFGNODE Type: CFGNODE: Block #0
+        r2 := @this: okhttp3.internal.http.StreamAllocation
+        r0 := @parameter0: java.io.IOException
+        $z0 = r0 instanceof java.net.ProtocolException
+        if $z0 == 0 goto $z1 = r0 instanceof java.io.InterruptedIOException
+    REGION Type: REGION: 0
+
+  锚点「return 0」的后向切片：12 个 PDG 节点 / 14 条语句
+    CFGNODE Type: CFGNODE: Block #8
+        return 0
+    REGION Type: REGION: 8
+    CFGNODE Type: CFGNODE: Block #7
+        $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+        if $z3 == 0 goto return 1
+    REGION Type: REGION: 7
+    CFGNODE Type: CFGNODE: Block #5
+        $r1 = virtualinvoke r0.<java.io.IOException: java.lang.Throwable getCause()>()
+        $z4 = $r1 instanceof java.security.cert.CertificateException
+        if $z4 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+    REGION Type: REGION: 5
+    CFGNODE Type: CFGNODE: Block #4
+        $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+        if $z2 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+    REGION Type: REGION: 4
+    CFGNODE Type: CFGNODE: Block #2
+        $z1 = r0 instanceof java.io.InterruptedIOException
+        if $z1 == 0 goto $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+    REGION Type: REGION: 2
+    CFGNODE Type: CFGNODE: Block #0
+        r2 := @this: okhttp3.internal.http.StreamAllocation
+        r0 := @parameter0: java.io.IOException
+        $z0 = r0 instanceof java.net.ProtocolException
+        if $z0 == 0 goto $z1 = r0 instanceof java.io.InterruptedIOException
+    REGION Type: REGION: 0
+
+  锚点「return 1」的后向切片：12 个 PDG 节点 / 14 条语句
+    CFGNODE Type: CFGNODE: Block #9
+        return 1
+    REGION Type: REGION: 9
+    CFGNODE Type: CFGNODE: Block #7
+        $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+        if $z3 == 0 goto return 1
+    REGION Type: REGION: 7
+    CFGNODE Type: CFGNODE: Block #5
+        $r1 = virtualinvoke r0.<java.io.IOException: java.lang.Throwable getCause()>()
+        $z4 = $r1 instanceof java.security.cert.CertificateException
+        if $z4 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+    REGION Type: REGION: 5
+    CFGNODE Type: CFGNODE: Block #4
+        $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+        if $z2 == 0 goto $z3 = r0 instanceof javax.net.ssl.SSLPeerUnverifiedException
+    REGION Type: REGION: 4
+    CFGNODE Type: CFGNODE: Block #2
+        $z1 = r0 instanceof java.io.InterruptedIOException
+        if $z1 == 0 goto $z2 = r0 instanceof javax.net.ssl.SSLHandshakeException
+    REGION Type: REGION: 2
+    CFGNODE Type: CFGNODE: Block #0
+        r2 := @this: okhttp3.internal.http.StreamAllocation
+        r0 := @parameter0: java.io.IOException
+        $z0 = r0 instanceof java.net.ProtocolException
+        if $z0 == 0 goto $z1 = r0 instanceof java.io.InterruptedIOException
+    REGION Type: REGION: 0
+
+  全部锚点合起来的切片语句=19 / 19，被排除 0 条：

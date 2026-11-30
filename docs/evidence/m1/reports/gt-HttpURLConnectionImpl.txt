@@ -1,0 +1,27 @@
+=== 1. 解析 ===
+  旧版 HttpURLConnectionImpl.java  节点数=2507
+  新版 HttpURLConnectionImpl.java  节点数=2509
+
+=== 2. 匹配 ===
+  匹配器=com.github.gumtreediff.matchers.CompositeMatchers$ClassicGumtree
+  匹配对数=2504（旧版覆盖率 99.9%，新版覆盖率 99.8%）
+
+=== 3. 编辑脚本 ===
+  动作总数=8  分类={insert-node=5, delete-node=3}
+
+=== 4. 按方法归并（这是 M1 想要的「变更方法集」）===
+  方法                          改动数  参数个数(旧->新)             动作构成
+  <文件级>                         6                         {insert-node=3, delete-node=3}
+  execute                       2  [1] -> [1]             {insert-node=2}
+
+=== 5. 逐条改动 ===
+  -- <文件级>（6 处）--
+     [insert-node] Modifier "public"  @L82
+     [insert-node] TYPE_DECLARATION_KIND "class"  @L82
+     [insert-node] SimpleName "HttpURLConnectionImpl"  @L82
+     [delete-node] Modifier "public"  @L82
+     [delete-node] TYPE_DECLARATION_KIND "class"  @L82
+     [delete-node] SimpleName "HttpURLConnectionImpl"  @L82
+  -- execute（2 处）--
+     [insert-node] BooleanLiteral "true"  @L493
+     [insert-node] BooleanLiteral "false"  @L506

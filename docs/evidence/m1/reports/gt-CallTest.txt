@@ -1,0 +1,171 @@
+=== 1. 解析 ===
+  旧版 CallTest.java  节点数=14855
+  新版 CallTest.java  节点数=14994
+
+=== 2. 匹配 ===
+  匹配器=com.github.gumtreediff.matchers.CompositeMatchers$ClassicGumtree
+  匹配对数=14851（旧版覆盖率 100.0%，新版覆盖率 99.0%）
+
+=== 3. 编辑脚本 ===
+  动作总数=150  分类={insert-node=143, update-node=3, delete-node=4}
+
+=== 4. 按方法归并（这是 M1 想要的「变更方法集」）===
+  方法                          改动数  参数个数(旧->新)             动作构成
+  connectTimeoutsAttemptsAlternateRoute    128  [0] -> [0]             {insert-node=125, update-node=3}
+  readTimeoutFails             12  - -> [0]               {insert-node=12}
+  <文件级>                        10                         {insert-node=6, delete-node=4}
+
+=== 5. 逐条改动 ===
+  -- connectTimeoutsAttemptsAlternateRoute（128 处）--
+     [insert-node] MethodDeclaration  @L764
+     [insert-node] Javadoc  @L764
+     [insert-node] MarkerAnnotation  @L768
+     [insert-node] Modifier "public"  @L768
+     [insert-node] PrimitiveType "void"  @L768
+     [insert-node] SimpleName "connectTimeoutsAttemptsAlternateRoute"  @L768
+     [insert-node] SimpleType  @L768
+     [insert-node] Block  @L768
+     [update-node] SimpleName "connectTimeoutsAttemptsAlternateRoute"  @L767   connectTimeoutsAttemptsAlternateRoute  ->  readTimeoutFails
+     [insert-node] TagElement  @L765
+     [insert-node] SimpleName "Test"  @L768
+     [insert-node] SimpleName "Exception"  @L768
+     [insert-node] VariableDeclarationStatement  @L769
+     [insert-node] VariableDeclarationStatement  @L771
+     [insert-node] ExpressionStatement  @L772
+     [insert-node] ExpressionStatement  @L773
+     [insert-node] ExpressionStatement  @L775
+     [insert-node] ExpressionStatement  @L778
+     [insert-node] VariableDeclarationStatement  @L784
+     [insert-node] ExpressionStatement  @L785
+     [insert-node] TextElement "Make a request with two routes. The first route will time out because it's connecting to a"  @L765
+     [insert-node] TextElement "special address that never connects. The automatic retry will succeed."  @L766
+     [insert-node] SimpleType  @L769
+     [insert-node] VariableDeclarationFragment  @L769
+     [insert-node] SimpleType  @L771
+     [insert-node] VariableDeclarationFragment  @L771
+     [insert-node] MethodInvocation  @L772
+     [insert-node] MethodInvocation  @L773
+     [insert-node] MethodInvocation  @L775
+     [insert-node] Assignment  @L778
+     [insert-node] SimpleType  @L784
+     [insert-node] VariableDeclarationFragment  @L784
+     [insert-node] MethodInvocation  @L785
+     [update-node] TextElement "Make a request with two routes. The first route will time out because it's connecting via a"  @L764   Make a request with two routes. The first route will time out because it's connecting via a  ->  Make a request with two routes. The first route will fail because the null server connects but
+     [update-node] TextElement "null proxy server. The second will succeed."  @L765   null proxy server. The second will succeed.  ->  never responds. The manual retry will succeed.
+     [insert-node] SimpleName "InetSocketAddress"  @L769
+     [insert-node] SimpleName "unreachableAddress"  @L769
+     [insert-node] ClassInstanceCreation  @L769
+     [insert-node] SimpleName "RecordingProxySelector"  @L771
+     [insert-node] SimpleName "proxySelector"  @L771
+     [insert-node] ClassInstanceCreation  @L771
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L772
+     [insert-node] SimpleName "add"  @L772
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L772
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L773
+     [insert-node] SimpleName "add"  @L773
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L773
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L775
+     [insert-node] SimpleName "enqueue"  @L775
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L775
+     [insert-node] SimpleName "client"  @L778
+     [insert-node] ASSIGNMENT_OPERATOR "="  @L778
+     [insert-node] MethodInvocation  @L778
+     [insert-node] SimpleName "Request"  @L784
+     [insert-node] SimpleName "request"  @L784
+     [insert-node] MethodInvocation  @L784
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L785
+     [insert-node] SimpleName "assertBody"  @L787
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L787
+     [insert-node] SimpleType  @L769
+     [insert-node] StringLiteral ""10.255.255.1""  @L769
+     [insert-node] NumberLiteral "8080"  @L769
+     [insert-node] SimpleType  @L771
+     [insert-node] QualifiedName "proxySelector.proxies"  @L772
+     [insert-node] ClassInstanceCreation  @L772
+     [insert-node] QualifiedName "proxySelector.proxies"  @L773
+     [insert-node] MethodInvocation  @L773
+     [insert-node] SimpleName "server"  @L775
+     [insert-node] MethodInvocation  @L775
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L778
+     [insert-node] SimpleName "build"  @L782
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L784
+     [insert-node] SimpleName "build"  @L784
+     [insert-node] MethodInvocation  @L785
+     [insert-node] StringLiteral ""success!""  @L787
+     [insert-node] SimpleName "InetSocketAddress"  @L769
+     [insert-node] SimpleName "RecordingProxySelector"  @L771
+     [insert-node] SimpleType  @L772
+     [insert-node] QualifiedName "Proxy.Type.HTTP"  @L772
+     [insert-node] SimpleName "unreachableAddress"  @L772
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L773
+     [insert-node] SimpleName "toProxyAddress"  @L773
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L775
+     [insert-node] SimpleName "setBody"  @L776
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L776
+     [insert-node] MethodInvocation  @L778
+     [insert-node] MethodInvocation  @L784
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L785
+     [insert-node] SimpleName "assertCode"  @L786
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L786
+     [insert-node] SimpleName "Proxy"  @L772
+     [insert-node] SimpleName "server"  @L773
+     [insert-node] ClassInstanceCreation  @L775
+     [insert-node] StringLiteral ""success!""  @L776
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L778
+     [insert-node] SimpleName "connectTimeout"  @L781
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L781
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L784
+     [insert-node] SimpleName "url"  @L784
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L784
+     [insert-node] MethodInvocation  @L785
+     [insert-node] NumberLiteral "200"  @L786
+     [insert-node] SimpleType  @L775
+     [insert-node] MethodInvocation  @L778
+     [insert-node] NumberLiteral "100"  @L781
+     [insert-node] QualifiedName "TimeUnit.MILLISECONDS"  @L781
+     [insert-node] ClassInstanceCreation  @L784
+     [insert-node] StringLiteral ""http://android.com/""  @L784
+     [insert-node] SimpleName "executeSynchronously"  @L785
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L785
+     [insert-node] SimpleName "MockResponse"  @L775
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L778
+     [insert-node] SimpleName "readTimeout"  @L780
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L780
+     [insert-node] SimpleType  @L784
+     [insert-node] SimpleName "request"  @L785
+     [insert-node] MethodInvocation  @L778
+     [insert-node] NumberLiteral "100"  @L780
+     [insert-node] QualifiedName "TimeUnit.MILLISECONDS"  @L780
+     [insert-node] QualifiedName "Request.Builder"  @L784
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L778
+     [insert-node] SimpleName "proxySelector"  @L779
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L779
+     [insert-node] MethodInvocation  @L778
+     [insert-node] SimpleName "proxySelector"  @L779
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L778
+     [insert-node] SimpleName "newBuilder"  @L778
+     [insert-node] SimpleName "client"  @L778
+  -- readTimeoutFails（12 处）--
+     [insert-node] ExpressionStatement  @L810
+     [insert-node] MethodInvocation  @L810
+     [insert-node] METHOD_INVOCATION_RECEIVER  @L810
+     [insert-node] SimpleName "assertFailure"  @L811
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L811
+     [insert-node] MethodInvocation  @L810
+     [insert-node] TypeLiteral  @L811
+     [insert-node] SimpleName "executeSynchronously"  @L810
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L810
+     [insert-node] SimpleType  @L811
+     [insert-node] SimpleName "request"  @L810
+     [insert-node] SimpleName "SocketTimeoutException"  @L811
+  -- <文件级>（10 处）--
+     [insert-node] ImportDeclaration  @L30
+     [insert-node] QualifiedName "java.net.SocketTimeoutException"  @L30
+     [insert-node] Modifier "public"  @L91
+     [insert-node] Modifier "final"  @L91
+     [insert-node] TYPE_DECLARATION_KIND "class"  @L91
+     [insert-node] SimpleName "CallTest"  @L91
+     [delete-node] Modifier "public"  @L90
+     [delete-node] Modifier "final"  @L90
+     [delete-node] TYPE_DECLARATION_KIND "class"  @L90
+     [delete-node] SimpleName "CallTest"  @L90

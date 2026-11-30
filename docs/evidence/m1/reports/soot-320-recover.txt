@@ -1,0 +1,178 @@
+=== 0. 载入 ===
+  soot classpath=E:/课题2/work/jars/okhttp-3.2.0.jar;E:/课题2/work/jars/okio-1.6.0.jar;VIRTUAL_FS_FOR_JDK
+  载入后 phantom=false 方法数=18
+  loadNecessaryClasses 后 phantom=false 方法数=18
+  类=okhttp3.internal.http.StreamAllocation  是否应用类=true
+  方法清单：
+    void <init>(okhttp3.ConnectionPool,okhttp3.Address)   abstract=false native=false
+    okhttp3.internal.http.HttpStream newStream(int,int,int,boolean,boolean)   abstract=false native=false
+    okhttp3.internal.io.RealConnection findHealthyConnection(int,int,int,boolean,boolean)   abstract=false native=false
+    okhttp3.internal.io.RealConnection findConnection(int,int,int,boolean)   abstract=false native=false
+    void streamFinished(boolean,okhttp3.internal.http.HttpStream)   abstract=false native=false
+    okhttp3.internal.http.HttpStream stream()   abstract=false native=false
+    okhttp3.internal.RouteDatabase routeDatabase()   abstract=false native=false
+    okhttp3.internal.io.RealConnection connection()   abstract=false native=false
+    void release()   abstract=false native=false
+    void noNewStreams()   abstract=false native=false
+    void deallocate(boolean,boolean,boolean)   abstract=false native=false
+    void cancel()   abstract=false native=false
+    void connectionFailed(java.io.IOException)   abstract=false native=false
+    void acquire(okhttp3.internal.io.RealConnection)   abstract=false native=false
+    void release(okhttp3.internal.io.RealConnection)   abstract=false native=false
+    boolean recover(java.io.IOException,okio.Sink)   abstract=false native=false
+    boolean isRecoverable(java.io.IOException)   abstract=false native=false
+    java.lang.String toString()   abstract=false native=false
+
+############ <okhttp3.internal.http.StreamAllocation: boolean recover(java.io.IOException,okio.Sink)> ############
+
+=== 1. Jimple（局部变量 11 个，语句 23 条）===
+  [00] L-1   r0 := @this: okhttp3.internal.http.StreamAllocation
+  [01] L-1   r4 := @parameter0: java.io.IOException
+  [02] L-1   r2 := @parameter1: okio.Sink
+  [03] L313  $r1 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.io.RealConnection connection>
+  [04] L313  if $r1 == null goto (branch)
+  [05] L314  virtualinvoke r0.<okhttp3.internal.http.StreamAllocation: void connectionFailed(java.io.IOException)>(r4)
+  [06] L317  if r2 == null goto $z4 = 1
+  [07] L317  $z3 = r2 instanceof okhttp3.internal.http.RetryableSink
+  [08] L317  if $z3 == 0 goto $z4 = 0
+  [09] L317  $z4 = 1
+  [10] L317  goto [?= z0 = $z4]
+  [11] L317  $z4 = 0
+  [12] L317  z0 = $z4
+  [13] L318  $r3 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>
+  [14] L318  if $r3 == null goto $z1 = specialinvoke r0.<okhttp3.internal.http.StreamAllocation: boolean isRecoverable(java.io.IOException)>(r4)
+  [15] L318  $r5 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>
+  [16] L318  $z2 = virtualinvoke $r5.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()
+  [17] L318  if $z2 == 0 goto return 0
+  [18] L319  $z1 = specialinvoke r0.<okhttp3.internal.http.StreamAllocation: boolean isRecoverable(java.io.IOException)>(r4)
+  [19] L319  if $z1 == 0 goto return 0
+  [20] L319  if z0 != 0 goto return 1
+  [21] L321  return 0
+  [22] L324  return 1
+  局部变量：[r0, $r1, r2, z0, $r3, r4, $z1, $r5, $z2, $z3, $z4]
+
+=== 2. CFG（ExceptionalUnitGraph，含异常边）===
+  入口=[r0 := @this: okhttp3.internal.http.StreamAllocation]  出口=[return 0][return 1]
+  [00] r0 := @this: okhttp3.internal.http.StreamAllocation
+         -> [01] r4 := @parameter0: java.io.IOException
+  [01] r4 := @parameter0: java.io.IOException
+         -> [02] r2 := @parameter1: okio.Sink
+  [02] r2 := @parameter1: okio.Sink
+         -> [03] $r1 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.io.RealConnection connection>
+  [03] $r1 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.io.RealConnection connection>
+         -> [04] if $r1 == null goto (branch)
+  [04] if $r1 == null goto (branch)
+         -> [05] virtualinvoke r0.<okhttp3.internal.http.StreamAllocation: void connectionFailed(java.io.IOException)>(r4)
+         -> [06] if r2 == null goto $z4 = 1
+         （分支语句）
+  [05] virtualinvoke r0.<okhttp3.internal.http.StreamAllocation: void connectionFailed(java.io.IOException)>(r4)
+         -> [06] if r2 == null goto $z4 = 1
+  [06] if r2 == null goto $z4 = 1
+         -> [07] $z3 = r2 instanceof okhttp3.internal.http.RetryableSink
+         -> [09] $z4 = 1
+         （分支语句）
+  [07] $z3 = r2 instanceof okhttp3.internal.http.RetryableSink
+         -> [08] if $z3 == 0 goto $z4 = 0
+  [08] if $z3 == 0 goto $z4 = 0
+         -> [09] $z4 = 1
+         -> [11] $z4 = 0
+         （分支语句）
+  [09] $z4 = 1
+         -> [10] goto [?= z0 = $z4]
+  [10] goto [?= z0 = $z4]
+         -> [12] z0 = $z4
+         （分支语句）
+  [11] $z4 = 0
+         -> [12] z0 = $z4
+  [12] z0 = $z4
+         -> [13] $r3 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>
+  [13] $r3 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>
+         -> [14] if $r3 == null goto $z1 = specialinvoke r0.<okhttp3.internal.http.StreamAllocation: boolean isRecoverable(j...
+  [14] if $r3 == null goto $z1 = specialinvoke r0.<okhttp3.internal.http.StreamAllocation: boolean isRecoverable(j...
+         -> [15] $r5 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>
+         -> [18] $z1 = specialinvoke r0.<okhttp3.internal.http.StreamAllocation: boolean isRecoverable(java.io.IOException)>...
+         （分支语句）
+  [15] $r5 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>
+         -> [16] $z2 = virtualinvoke $r5.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()
+  [16] $z2 = virtualinvoke $r5.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()
+         -> [17] if $z2 == 0 goto return 0
+  [17] if $z2 == 0 goto return 0
+         -> [18] $z1 = specialinvoke r0.<okhttp3.internal.http.StreamAllocation: boolean isRecoverable(java.io.IOException)>...
+         -> [21] return 0
+         （分支语句）
+  [18] $z1 = specialinvoke r0.<okhttp3.internal.http.StreamAllocation: boolean isRecoverable(java.io.IOException)>...
+         -> [19] if $z1 == 0 goto return 0
+  [19] if $z1 == 0 goto return 0
+         -> [20] if z0 != 0 goto return 1
+         -> [21] return 0
+         （分支语句）
+  [20] if z0 != 0 goto return 1
+         -> [21] return 0
+         -> [22] return 1
+         （分支语句）
+  [21] return 0
+  [22] return 1
+
+=== 3. 反向可达集（切片的最粗近似）===
+  锚点（return/throw）：2 条
+  可达语句数=23 / 23
+    KEEP r0 := @this: okhttp3.internal.http.StreamAllocation
+    KEEP r4 := @parameter0: java.io.IOException
+    KEEP r2 := @parameter1: okio.Sink
+    KEEP $r1 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.io.RealConnection connection>
+    KEEP if $r1 == null goto (branch)
+    KEEP virtualinvoke r0.<okhttp3.internal.http.StreamAllocation: void connectionFailed(java.io.IOException)>(r4)
+    KEEP if r2 == null goto $z4 = 1
+    KEEP $z3 = r2 instanceof okhttp3.internal.http.RetryableSink
+    KEEP if $z3 == 0 goto $z4 = 0
+    KEEP $z4 = 1
+    KEEP goto [?= z0 = $z4]
+    KEEP $z4 = 0
+    KEEP z0 = $z4
+    KEEP $r3 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>
+    KEEP if $r3 == null goto $z1 = specialinvoke r0.<okhttp3.internal.http.StreamAllocation: boolean isRecoverable(j...
+    KEEP $r5 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>
+    KEEP $z2 = virtualinvoke $r5.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()
+    KEEP if $z2 == 0 goto return 0
+    KEEP $z1 = specialinvoke r0.<okhttp3.internal.http.StreamAllocation: boolean isRecoverable(java.io.IOException)>...
+    KEEP if $z1 == 0 goto return 0
+    KEEP if z0 != 0 goto return 1
+    KEEP return 0
+    KEEP return 1
+  被排除：（无，整段可达）
+
+=== 4. 返回值的数据依赖闭包（def-use）===
+  return 0   返回表达式=0（IntConstant）
+    闭包大小=0
+      （空：返回的是常量，说明这条 return 的取值由「走哪条控制流」决定，而不是由某个变量算出来）
+  return 1   返回表达式=1（IntConstant）
+    闭包大小=0
+      （空：返回的是常量，说明这条 return 的取值由「走哪条控制流」决定，而不是由某个变量算出来）
+
+=== 5. Soot 自带 PDG（HashMutablePDG）===
+  start=Type: REGION: 0
+  从 start 反向依赖闭包：节点数=1
+    Type: REGION: 0
+  从 start 正向依赖闭包：节点数=22
+    Type: REGION: 0
+    Type: CFGNODE: Block #6
+    Type: REGION: 6
+    Type: CFGNODE: Block #8
+    Type: REGION: 9
+    Type: CFGNODE: Block #10
+    Type: REGION: 7
+    Type: CFGNODE: Block #9
+    Type: REGION: 8
+    Type: CFGNODE: Block #11
+    Type: REGION: 5
+    Type: CFGNODE: Block #7
+    Type: CFGNODE: Block #2
+    Type: REGION: 4
+    Type: CFGNODE: Block #4
+    Type: REGION: 2
+    Type: CFGNODE: Block #3
+    Type: REGION: 3
+    Type: CFGNODE: Block #5
+    Type: CFGNODE: Block #0
+    Type: REGION: 1
+    Type: CFGNODE: Block #1

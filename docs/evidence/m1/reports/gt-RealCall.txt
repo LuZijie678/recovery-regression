@@ -1,0 +1,27 @@
+=== 1. 解析 ===
+  旧版 RealCall.java  节点数=1111
+  新版 RealCall.java  节点数=1113
+
+=== 2. 匹配 ===
+  匹配器=com.github.gumtreediff.matchers.CompositeMatchers$ClassicGumtree
+  匹配对数=1108（旧版覆盖率 99.7%，新版覆盖率 99.6%）
+
+=== 3. 编辑脚本 ===
+  动作总数=8  分类={insert-node=5, delete-node=3}
+
+=== 4. 按方法归并（这是 M1 想要的「变更方法集」）===
+  方法                          改动数  参数个数(旧->新)             动作构成
+  <文件级>                         6                         {insert-node=3, delete-node=3}
+  getResponse                   2  [2] -> [2]             {insert-node=2}
+
+=== 5. 逐条改动 ===
+  -- <文件级>（6 处）--
+     [insert-node] Modifier "final"  @L30
+     [insert-node] TYPE_DECLARATION_KIND "class"  @L30
+     [insert-node] SimpleName "RealCall"  @L30
+     [delete-node] Modifier "final"  @L30
+     [delete-node] TYPE_DECLARATION_KIND "class"  @L30
+     [delete-node] SimpleName "RealCall"  @L30
+  -- getResponse（2 处）--
+     [insert-node] BooleanLiteral "true"  @L248
+     [insert-node] BooleanLiteral "false"  @L258

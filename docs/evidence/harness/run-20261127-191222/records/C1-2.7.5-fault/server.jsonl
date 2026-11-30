@@ -1,0 +1,5 @@
+{"t":1795777943809,"src":"server","run":"C1-2.7.5-fault","ev":"server_listening","port":55851,"plan_entries":4}
+{"t":1795777944646,"src":"server","run":"C1-2.7.5-fault","ev":"request","conn":1,"seq":1,"logical":"L0","attempt":1,"method":"POST","path":"/upload","body_len":4,"body_md5":"ac101b32dda4448cf13a93fe283dddd8","plan_action":"normal(200)","request_body_read":true}
+{"t":1795777944659,"src":"server","run":"C1-2.7.5-fault","ev":"response_sent","conn":1,"seq":1,"status":200,"body_len":20}
+{"t":1795777944669,"src":"server","run":"C1-2.7.5-fault","ev":"request","conn":1,"seq":2,"logical":"L1","attempt":1,"method":"POST","path":"/upload","body_len":4,"body_md5":"ac101b32dda4448cf13a93fe283dddd8","plan_action":"withhold(3000ms)","request_body_read":true}
+{"t":1795777944694,"src":"server","run":"C1-2.7.5-fault","ev":"fault_begin","conn":1,"seq":2,"fault":"withhold","ms":3000}

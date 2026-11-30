@@ -1,0 +1,30 @@
+# M1 接口契约草案
+
+本草案供 A、B 联调评审。结果采用 UTF-8 JSON，初始 `schema_version` 为 `1`。内部 Java 表示由实现决定。
+
+## A 交给 B 的 change_set
+
+| 字段 | 内容 |
+|---|---|
+| `schema_version` | 整数 `1` |
+| `old_version`、`new_version` | 每侧的完整 `commit_sha`、`jar_sha256`、构建命令或来源、JDK 与适配信息。缺项在诊断中记录。JAR 路径由运行参数提供。 |
+| `changes[]` | `id`、`kind`（`ADD`、`DELETE`、`UPDATE`、`MOVE`）、`scope`（`CODE`、`COMMENT` 或 `UNKNOWN`）、`old_location`、`new_location` 和匹配依据。 |
+| `statement_mappings[]` | 已匹配语句的双侧位置及依据。无法可靠匹配时使用诊断记录具体位置。 |
+| `diagnostics[]` | `code`、`message`、涉及版本侧，及可用的 `change_id` 或位置。 |
+
+源码位置包括仓库相对路径、类的二进制名、方法名、JVM 方法描述符及 1 起算的源码行号。未知字段用 `null` 并附诊断。新增的旧位置为 `null`，删除的新位置为 `null`。无法可靠取得任一必需侧位置的修改，保留已有位置和失败原因。注释变更可追溯，切片入口使用代码变更；归一化须有相同文本或等效映射的证据。
+
+## B 交给下游的 program_analysis
+
+| 字段 | 内容 |
+|---|---|
+| `schema_version`、`old_version`、`new_version` | 与输入保持一致。 |
+| `changes[]`、`statement_mappings[]` | 保留原始关联，并附有证据的 Jimple 位置引用。 |
+| `graphs` | 按版本记录 CFG 节点、正常边、分支边与异常边，PDG 记录数据依赖与控制依赖，调用关系注明解析范围。 |
+| `affected_calls[]` | 每侧每个调用或异常出口的锚点、关联 `change_id`、前向可达证据、逐锚点后向切片及其守卫位置。 |
+| `stage_candidates[]` | 按版本族 hook 记录静态可识别的阶段和候选 boundary，附映射依据或 `NO_CORRESPONDENCE`。实际 `logical`、`attempt` 与因果一致性由运行记录提供。 |
+| `status`、`diagnostics[]` | `OK`、`PARTIAL` 或 `FAILED`，附原因与受影响范围。图缺失、字节码不匹配、源码映射失败、未知调用和达到深度界限各自留痕。 |
+
+图节点按版本、类、方法描述符和方法内的 Jimple 单元标识定位。源码行号和字节码偏移可选，Jimple 序号只在当前分析产物内有效。多条单元对应同一源码行时保留候选，交由上下文缩小范围。每份结果记录实际使用的调用深度。
+
+输入缺少可确认的提交与工件对应关系时，相关分析结果标为 `PARTIAL` 或 `FAILED`。只有在所声明的分析范围内完成求解前的静态分析时，空的 `affected_calls` 才可解释为该范围内未找到受影响调用。

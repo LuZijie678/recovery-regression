@@ -1,0 +1,301 @@
+{
+ "run_id": "C3-3.3.0-normal",
+ "case": "C3",
+ "title": "408 后是否重发非幂等 POST",
+ "version": "3.3.0",
+ "family": "v3",
+ "mode": "normal",
+ "port": 60465,
+ "elapsed_s": 1.138,
+ "client": {
+  "exit": 0,
+  "timed_out": false,
+  "outcome": "PASS",
+  "reason": "normal_condition_returns_200",
+  "detail": "mode=normal|code=200|body=ok|ex=none",
+  "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-normal\\agent.jsonl,run=C3-3.3.0-normal,ver=3.3.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-normal\\hooks.txt\n",
+  "stdout_tail": "===RESULT===\noutcome=PASS\nreason=normal_condition_returns_200\ndetail=mode=normal|code=200|body=ok|ex=none\n"
+ },
+ "server_events": [
+  {
+   "t": 1795777965733,
+   "src": "server",
+   "run": "C3-3.3.0-normal",
+   "ev": "server_listening",
+   "port": 60465,
+   "plan_entries": 1
+  },
+  {
+   "t": 1795777966606,
+   "src": "server",
+   "run": "C3-3.3.0-normal",
+   "ev": "request",
+   "conn": 1,
+   "seq": 1,
+   "logical": "L1",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/pay",
+   "body_len": 10,
+   "body_md5": "e60431229beba4e0bd39e22ef371a77e",
+   "plan_action": "normal(200)",
+   "request_body_read": true
+  },
+  {
+   "t": 1795777966618,
+   "src": "server",
+   "run": "C3-3.3.0-normal",
+   "ev": "response_sent",
+   "conn": 1,
+   "seq": 1,
+   "status": 200,
+   "body_len": 2
+  },
+  {
+   "t": 1795777966659,
+   "src": "server",
+   "run": "C3-3.3.0-normal",
+   "ev": "conn_close",
+   "conn": 1,
+   "reason": "io:SocketException"
+  }
+ ],
+ "agent_events": [
+  {
+   "t": 1795777965979,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "AGENT_START",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "ver=3.3.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-normal\\hooks.txt"
+  },
+  {
+   "t": 1795777965988,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_TABLE_LOADED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "entries=10"
+  },
+  {
+   "t": 1795777966435,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "CALL_BEGIN",
+   "logical": "L1",
+   "attempt": 0,
+   "thread": "main"
+  },
+  {
+   "t": 1795777966492,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_APPLIED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "LIB_CALL/enter <- okhttp3/RealCall#execute()Lokhttp3/Response;"
+  },
+  {
+   "t": 1795777966518,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "LIB_CALL",
+   "logical": "L1",
+   "attempt": 0,
+   "thread": "main"
+  },
+  {
+   "t": 1795777966524,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_APPLIED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "CONNECT/enter <- okhttp3/internal/http/HttpEngine#connect()Lokhttp3/internal/http/HttpStream;"
+  },
+  {
+   "t": 1795777966524,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_APPLIED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "SEND_REQ/enter <- okhttp3/internal/http/HttpEngine#sendRequest()V"
+  },
+  {
+   "t": 1795777966524,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_APPLIED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "READ_RESP/enter <- okhttp3/internal/http/HttpEngine#readResponse()V"
+  },
+  {
+   "t": 1795777966524,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_APPLIED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "FOLLOWUP/enter <- okhttp3/internal/http/HttpEngine#followUpRequest()Lokhttp3/Request;"
+  },
+  {
+   "t": 1795777966524,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_APPLIED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "FOLLOWUP_RESULT/exit <- okhttp3/internal/http/HttpEngine#followUpRequest()Lokhttp3/Request;"
+  },
+  {
+   "t": 1795777966524,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_APPLIED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "RECOVER/enter <- okhttp3/internal/http/HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;"
+  },
+  {
+   "t": 1795777966524,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_APPLIED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "RECOVER_RESULT/exit <- okhttp3/internal/http/HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;"
+  },
+  {
+   "t": 1795777966524,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_APPLIED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "RECOVER_EXCEPTION/arg0 <- okhttp3/internal/http/HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;"
+  },
+  {
+   "t": 1795777966531,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "HOOK_APPLIED",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "NEW_STREAM/enter <- okhttp3/internal/http/StreamAllocation#newStream(IIIZZ)Lokhttp3/internal/http/HttpStream;"
+  },
+  {
+   "t": 1795777966534,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "SEND_REQ",
+   "logical": "L1",
+   "attempt": 1,
+   "thread": "main"
+  },
+  {
+   "t": 1795777966536,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "CONNECT",
+   "logical": "L1",
+   "attempt": 1,
+   "thread": "main"
+  },
+  {
+   "t": 1795777966536,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "NEW_STREAM",
+   "logical": "L1",
+   "attempt": 1,
+   "thread": "main"
+  },
+  {
+   "t": 1795777966560,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "READ_RESP",
+   "logical": "L1",
+   "attempt": 1,
+   "thread": "main"
+  },
+  {
+   "t": 1795777966621,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "FOLLOWUP",
+   "logical": "L1",
+   "attempt": 1,
+   "thread": "main"
+  },
+  {
+   "t": 1795777966621,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "FOLLOWUP_RESULT",
+   "logical": "L1",
+   "attempt": 1,
+   "thread": "main",
+   "detail": "null"
+  },
+  {
+   "t": 1795777966621,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "CALL_END",
+   "logical": "L1",
+   "attempt": 1,
+   "thread": "main"
+  },
+  {
+   "t": 1795777966627,
+   "src": "agent",
+   "run": "C3-3.3.0-normal",
+   "ver": "3.3.0",
+   "ev": "CLIENT_OUTCOME",
+   "logical": "-",
+   "attempt": 0,
+   "thread": "main",
+   "detail": "PASS:normal_condition_returns_200"
+  }
+ ],
+ "server_stderr_tail": "",
+ "valid": true
+}

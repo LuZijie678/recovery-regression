@@ -1,0 +1,4 @@
+{"t":1795777955683,"src":"server","run":"C2-3.2.0-fault","ev":"server_listening","port":55871,"plan_entries":1}
+{"t":1795777956934,"src":"server","run":"C2-3.2.0-fault","ev":"request","conn":1,"seq":1,"logical":"L1","attempt":1,"method":"GET","path":"/ping","body_len":0,"body_md5":"d41d8cd98f00b204e9800998ecf8427e","plan_action":"normal(200)","request_body_read":true}
+{"t":1795777956946,"src":"server","run":"C2-3.2.0-fault","ev":"response_sent","conn":1,"seq":1,"status":200,"body_len":4}
+{"t":1795777956974,"src":"server","run":"C2-3.2.0-fault","ev":"conn_close","conn":1,"reason":"io:SocketException"}

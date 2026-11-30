@@ -1,0 +1,61 @@
+=== 1. 解析 ===
+  旧版 HttpEngine.java  节点数=3907
+  新版 HttpEngine.java  节点数=3917
+
+=== 2. 匹配 ===
+  匹配器=com.github.gumtreediff.matchers.CompositeMatchers$ClassicGumtree
+  匹配对数=3893（旧版覆盖率 99.6%，新版覆盖率 99.4%）
+
+=== 3. 编辑脚本 ===
+  动作总数=40  分类={insert-node=24, move-tree=2, delete-node=14}
+
+=== 4. 按方法归并（这是 M1 想要的「变更方法集」）===
+  方法                          改动数  参数个数(旧->新)             动作构成
+  recover                      30  [1, 2] -> [2, 3]       {insert-node=18, move-tree=2, delete-node=10}
+  <文件级>                         8                         {insert-node=4, delete-node=4}
+  sendRequest                   2  [0] -> [0]             {insert-node=2}
+
+=== 5. 逐条改动 ===
+  -- recover（30 处）--
+     [insert-node] MethodDeclaration  @L368
+     [insert-node] SingleVariableDeclaration  @L352
+     [insert-node] Modifier "public"  @L368
+     [move-tree] SimpleType  @L368
+     [insert-node] SimpleName "recover"  @L368
+     [move-tree] SingleVariableDeclaration  @L368
+     [insert-node] SingleVariableDeclaration  @L368
+     [insert-node] Block  @L368
+     [insert-node] PrimitiveType "boolean"  @L352
+     [insert-node] SimpleName "routeException"  @L352
+     [insert-node] PrimitiveType "boolean"  @L368
+     [insert-node] SimpleName "routeException"  @L368
+     [insert-node] ReturnStatement  @L369
+     [insert-node] MethodInvocation  @L369
+     [insert-node] SimpleName "recover"  @L369
+     [insert-node] METHOD_INVOCATION_ARGUMENTS  @L369
+     [insert-node] SimpleName "e"  @L369
+     [insert-node] SimpleName "routeException"  @L369
+     [insert-node] SimpleName "requestBodyOut"  @L369
+     [insert-node] SimpleName "routeException"  @L353
+     [delete-node] Modifier "public"  @L368
+     [delete-node] SimpleName "recover"  @L368
+     [delete-node] SimpleName "recover"  @L369
+     [delete-node] SimpleName "e"  @L369
+     [delete-node] SimpleName "requestBodyOut"  @L369
+     [delete-node] METHOD_INVOCATION_ARGUMENTS  @L369
+     [delete-node] MethodInvocation  @L369
+     [delete-node] ReturnStatement  @L369
+     [delete-node] Block  @L368
+     [delete-node] MethodDeclaration  @L368
+  -- <文件级>（8 处）--
+     [insert-node] Modifier "public"  @L81
+     [insert-node] Modifier "final"  @L81
+     [insert-node] TYPE_DECLARATION_KIND "class"  @L81
+     [insert-node] SimpleName "HttpEngine"  @L81
+     [delete-node] Modifier "public"  @L81
+     [delete-node] Modifier "final"  @L81
+     [delete-node] TYPE_DECLARATION_KIND "class"  @L81
+     [delete-node] SimpleName "HttpEngine"  @L81
+  -- sendRequest（2 处）--
+     [insert-node] MethodRefParameter  @L188
+     [insert-node] PrimitiveType "boolean"  @L188

@@ -1,0 +1,14 @@
+# Local assets and generated files
+/.assets/
+/work/m1/out/
+/work/harness/build/
+/work/harness/runs/
+__pycache__/
+*.py[cod]
+*.class
+*.jar
+*.jmod
+.env
+.venv/
+.idea/
+.vscode/

@@ -1,0 +1,40 @@
+=== 1. 解析 ===
+  旧版 StreamAllocation.java  节点数=1181
+  新版 StreamAllocation.java  节点数=1191
+
+=== 2. 匹配 ===
+  匹配器=com.github.gumtreediff.matchers.CompositeMatchers$ClassicGumtree
+  匹配对数=1177（旧版覆盖率 99.7%，新版覆盖率 98.8%）
+
+=== 3. 编辑脚本 ===
+  动作总数=19  分类={insert-node=14, move-tree=1, delete-node=4}
+
+=== 4. 按方法归并（这是 M1 想要的「变更方法集」）===
+  方法                                                          改动数  动作构成
+  <文件级>                                                         8  {insert-node=4, delete-node=4}
+  isRecoverable[StreamAllocation.java L327]                     7  {insert-node=6, move-tree=1}
+  recover[StreamAllocation.java L312]                           4  {insert-node=4}
+
+=== 5. 逐条改动 ===
+  -- <文件级>（8 处）--
+     [insert-node] Modifier "public"  @L75
+     [insert-node] Modifier "final"  @L75
+     [insert-node] TYPE_DECLARATION_KIND "class"  @L75
+     [insert-node] SimpleName "StreamAllocation"  @L75
+     [delete-node] Modifier "public"  @L75
+     [delete-node] Modifier "final"  @L75
+     [delete-node] TYPE_DECLARATION_KIND "class"  @L75
+     [delete-node] SimpleName "StreamAllocation"  @L75
+  -- isRecoverable[StreamAllocation.java L327]（7 处）--
+     [insert-node] SingleVariableDeclaration  @L327
+     [insert-node] PrimitiveType "boolean"  @L327
+     [insert-node] SimpleName "routeException"  @L327
+     [insert-node] InfixExpression  @L336
+     [move-tree] InstanceofExpression  @L334
+     [insert-node] INFIX_EXPRESSION_OPERATOR "&&"  @L336
+     [insert-node] SimpleName "routeException"  @L336
+  -- recover[StreamAllocation.java L312]（4 处）--
+     [insert-node] SingleVariableDeclaration  @L312
+     [insert-node] PrimitiveType "boolean"  @L312
+     [insert-node] SimpleName "routeException"  @L312
+     [insert-node] SimpleName "routeException"  @L319

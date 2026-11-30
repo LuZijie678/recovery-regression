@@ -1,0 +1,39 @@
+{"t":1795777944061,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"AGENT_START","logical":"-","attempt":0,"thread":"main","detail":"ver=2.7.5 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-2.7.5-fault\\hooks.txt"}
+{"t":1795777944070,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_TABLE_LOADED","logical":"-","attempt":0,"thread":"main","detail":"entries=15"}
+{"t":1795777944137,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"CALL_BEGIN","logical":"L0","attempt":0,"thread":"main"}
+{"t":1795777944187,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"LIB_CALL/enter <- com/squareup/okhttp/Call#execute()Lcom/squareup/okhttp/Response;"}
+{"t":1795777944539,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"LIB_CALL","logical":"L0","attempt":0,"thread":"main"}
+{"t":1795777944543,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"CONNECT/enter <- com/squareup/okhttp/internal/http/HttpEngine#connect()Lcom/squareup/okhttp/internal/http/HttpStream;"}
+{"t":1795777944543,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"SEND_REQ/enter <- com/squareup/okhttp/internal/http/HttpEngine#sendRequest()V"}
+{"t":1795777944546,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"READ_RESP/enter <- com/squareup/okhttp/internal/http/HttpEngine#readResponse()V"}
+{"t":1795777944546,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"FOLLOWUP/enter <- com/squareup/okhttp/internal/http/HttpEngine#followUpRequest()Lcom/squareup/okhttp/Request;"}
+{"t":1795777944546,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"FOLLOWUP_RESULT/exit <- com/squareup/okhttp/internal/http/HttpEngine#followUpRequest()Lcom/squareup/okhttp/Request;"}
+{"t":1795777944546,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"RECOVER/enter <- com/squareup/okhttp/internal/http/HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lcom/squareup/okhttp/internal/http/HttpEngine;"}
+{"t":1795777944546,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"RECOVER_RESULT/exit <- com/squareup/okhttp/internal/http/HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lcom/squareup/okhttp/internal/http/HttpEngine;"}
+{"t":1795777944546,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"RECOVER_EXCEPTION/arg0 <- com/squareup/okhttp/internal/http/HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lcom/squareup/okhttp/internal/http/HttpEngine;"}
+{"t":1795777944546,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"RECOVER/enter <- com/squareup/okhttp/internal/http/HttpEngine#recover(Lcom/squareup/okhttp/internal/http/RouteException;)Lcom/squareup/okhttp/internal/http/HttpEngine;"}
+{"t":1795777944546,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"RECOVER_RESULT/exit <- com/squareup/okhttp/internal/http/HttpEngine#recover(Lcom/squareup/okhttp/internal/http/RouteException;)Lcom/squareup/okhttp/internal/http/HttpEngine;"}
+{"t":1795777944546,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"RECOVER_EXCEPTION/arg0 <- com/squareup/okhttp/internal/http/HttpEngine#recover(Lcom/squareup/okhttp/internal/http/RouteException;)Lcom/squareup/okhttp/internal/http/HttpEngine;"}
+{"t":1795777944555,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"NEW_STREAM/enter <- com/squareup/okhttp/internal/http/StreamAllocation#newStream(IIIZZ)Lcom/squareup/okhttp/internal/http/HttpStream;"}
+{"t":1795777944555,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"SA_RECOVER_DECISION/exit <- com/squareup/okhttp/internal/http/StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z"}
+{"t":1795777944555,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"SA_RECOVER_DECISION/exit <- com/squareup/okhttp/internal/http/StreamAllocation#recover(Lcom/squareup/okhttp/internal/http/RouteException;)Z"}
+{"t":1795777944559,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"SEND_REQ","logical":"L0","attempt":1,"thread":"main"}
+{"t":1795777944564,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"CONNECT","logical":"L0","attempt":1,"thread":"main"}
+{"t":1795777944564,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"NEW_STREAM","logical":"L0","attempt":1,"thread":"main"}
+{"t":1795777944605,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"READ_RESP","logical":"L0","attempt":1,"thread":"main"}
+{"t":1795777944664,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"FOLLOWUP","logical":"L0","attempt":1,"thread":"main"}
+{"t":1795777944664,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"FOLLOWUP_RESULT","logical":"L0","attempt":1,"thread":"main","detail":"null"}
+{"t":1795777944664,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"CALL_END","logical":"L0","attempt":1,"thread":"main"}
+{"t":1795777944664,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"SEED_DONE","logical":"-","attempt":0,"thread":"main","detail":"seed connection pool"}
+{"t":1795777944664,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"CALL_BEGIN","logical":"L1","attempt":0,"thread":"main"}
+{"t":1795777944664,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"LIB_CALL","logical":"L1","attempt":0,"thread":"main"}
+{"t":1795777944664,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"SEND_REQ","logical":"L1","attempt":1,"thread":"main"}
+{"t":1795777944664,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"CONNECT","logical":"L1","attempt":1,"thread":"main"}
+{"t":1795777944664,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"NEW_STREAM","logical":"L1","attempt":1,"thread":"main"}
+{"t":1795777944669,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"READ_RESP","logical":"L1","attempt":1,"thread":"main"}
+{"t":1795777944920,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"RECOVER","logical":"L1","attempt":1,"thread":"main"}
+{"t":1795777944920,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"RECOVER_EXCEPTION","logical":"L1","attempt":1,"thread":"main","detail":"java.net.SocketTimeoutException"}
+{"t":1795777944920,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"SA_RECOVER_DECISION","logical":"L1","attempt":1,"thread":"main","detail":"false"}
+{"t":1795777944920,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"RECOVER_RESULT","logical":"L1","attempt":1,"thread":"main","detail":"null"}
+{"t":1795777944920,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"CALL_END","logical":"L1","attempt":1,"thread":"main"}
+{"t":1795777944928,"src":"agent","run":"C1-2.7.5-fault","ver":"2.7.5","ev":"CLIENT_OUTCOME","logical":"-","attempt":0,"thread":"main","detail":"PASS:read_timeout_surfaced_no_resend"}

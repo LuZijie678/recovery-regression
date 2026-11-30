@@ -1,0 +1,284 @@
+{
+ "run": "20261127-191222",
+ "cases": [
+  {
+   "case": "C1",
+   "title": "POST 读超时是否重发 (#2394)",
+   "pairs": [
+    {
+     "old": "2.7.5",
+     "new": "3.2.0",
+     "old_outcome": "PASS",
+     "new_outcome": "FAIL",
+     "old_reason": "read_timeout_surfaced_no_resend",
+     "new_reason": "request_resent_after_read_timeout",
+     "verdict": "confirmed_regression",
+     "verdict_reason": "断言判据（M3 适用性未评估）",
+     "injection": {
+      "old": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      },
+      "new": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      }
+     },
+     "duplicate_on_new": [
+      {
+       "logical": "L1",
+       "post_count": 2,
+       "same_body": true,
+       "body_md5": [
+        "ac101b32dda4448cf13a93fe283dddd8"
+       ]
+      }
+     ],
+     "old_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+     "new_detail": "seed=seed connection pool|seed_ex=none|code=200|body=third call|ex=none"
+    },
+    {
+     "old": "3.2.0",
+     "new": "3.3.0",
+     "old_outcome": "FAIL",
+     "new_outcome": "PASS",
+     "old_reason": "request_resent_after_read_timeout",
+     "new_reason": "read_timeout_surfaced_no_resend",
+     "verdict": "possible_fix",
+     "verdict_reason": "断言判据（M3 适用性未评估）",
+     "injection": {
+      "old": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      },
+      "new": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      }
+     },
+     "duplicate_on_new": [],
+     "old_detail": "seed=seed connection pool|seed_ex=none|code=200|body=third call|ex=none",
+     "new_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException"
+    },
+    {
+     "old": "2.7.5",
+     "new": "3.3.0",
+     "old_outcome": "PASS",
+     "new_outcome": "PASS",
+     "old_reason": "read_timeout_surfaced_no_resend",
+     "new_reason": "read_timeout_surfaced_no_resend",
+     "verdict": "no_regression_observed",
+     "verdict_reason": "断言判据（M3 适用性未评估）",
+     "injection": {
+      "old": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      },
+      "new": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      }
+     },
+     "duplicate_on_new": [],
+     "old_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+     "new_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException"
+    }
+   ]
+  },
+  {
+   "case": "C2",
+   "title": "连接超时换路由 (#1736，对照案例)",
+   "pairs": [
+    {
+     "old": "2.7.5",
+     "new": "3.2.0",
+     "old_outcome": "PASS",
+     "new_outcome": "PASS",
+     "old_reason": "alternate_route_used_and_succeeded",
+     "new_reason": "alternate_route_used_and_succeeded",
+     "verdict": "no_regression_observed",
+     "verdict_reason": "断言判据（M3 适用性未评估）",
+     "injection": {
+      "old": {
+       "checked": false,
+       "ok": true,
+       "detail": "no fault expected"
+      },
+      "new": {
+       "checked": false,
+       "ok": true,
+       "detail": "no fault expected"
+      }
+     },
+     "duplicate_on_new": [],
+     "old_detail": "mode=fault|code=200|body=pong|ex=none",
+     "new_detail": "mode=fault|code=200|body=pong|ex=none"
+    },
+    {
+     "old": "3.2.0",
+     "new": "3.3.0",
+     "old_outcome": "PASS",
+     "new_outcome": "PASS",
+     "old_reason": "alternate_route_used_and_succeeded",
+     "new_reason": "alternate_route_used_and_succeeded",
+     "verdict": "no_regression_observed",
+     "verdict_reason": "断言判据（M3 适用性未评估）",
+     "injection": {
+      "old": {
+       "checked": false,
+       "ok": true,
+       "detail": "no fault expected"
+      },
+      "new": {
+       "checked": false,
+       "ok": true,
+       "detail": "no fault expected"
+      }
+     },
+     "duplicate_on_new": [],
+     "old_detail": "mode=fault|code=200|body=pong|ex=none",
+     "new_detail": "mode=fault|code=200|body=pong|ex=none"
+    },
+    {
+     "old": "2.7.5",
+     "new": "3.3.0",
+     "old_outcome": "PASS",
+     "new_outcome": "PASS",
+     "old_reason": "alternate_route_used_and_succeeded",
+     "new_reason": "alternate_route_used_and_succeeded",
+     "verdict": "no_regression_observed",
+     "verdict_reason": "断言判据（M3 适用性未评估）",
+     "injection": {
+      "old": {
+       "checked": false,
+       "ok": true,
+       "detail": "no fault expected"
+      },
+      "new": {
+       "checked": false,
+       "ok": true,
+       "detail": "no fault expected"
+      }
+     },
+     "duplicate_on_new": [],
+     "old_detail": "mode=fault|code=200|body=pong|ex=none",
+     "new_detail": "mode=fault|code=200|body=pong|ex=none"
+    }
+   ]
+  },
+  {
+   "case": "C3",
+   "title": "408 后是否重发非幂等 POST",
+   "pairs": [
+    {
+     "old": "2.7.5",
+     "new": "3.2.0",
+     "old_outcome": "PASS",
+     "new_outcome": "FAIL",
+     "old_reason": "408_returned_to_caller",
+     "new_reason": "post_resent_after_408",
+     "verdict": "confirmed_regression",
+     "verdict_reason": "断言判据（M3 适用性未评估）",
+     "injection": {
+      "old": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      },
+      "new": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      }
+     },
+     "duplicate_on_new": [
+      {
+       "logical": "L1",
+       "post_count": 2,
+       "same_body": true,
+       "body_md5": [
+        "e60431229beba4e0bd39e22ef371a77e"
+       ]
+      }
+     ],
+     "old_detail": "mode=fault|code=408|body=request-timeout|ex=none",
+     "new_detail": "mode=fault|code=200|body=second call|ex=none"
+    },
+    {
+     "old": "3.2.0",
+     "new": "3.3.0",
+     "old_outcome": "FAIL",
+     "new_outcome": "FAIL",
+     "old_reason": "post_resent_after_408",
+     "new_reason": "post_resent_after_408",
+     "verdict": "both_fail_compare_reasons",
+     "verdict_reason": "断言判据（M3 适用性未评估）",
+     "injection": {
+      "old": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      },
+      "new": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      }
+     },
+     "duplicate_on_new": [
+      {
+       "logical": "L1",
+       "post_count": 2,
+       "same_body": true,
+       "body_md5": [
+        "e60431229beba4e0bd39e22ef371a77e"
+       ]
+      }
+     ],
+     "old_detail": "mode=fault|code=200|body=second call|ex=none",
+     "new_detail": "mode=fault|code=200|body=second call|ex=none"
+    },
+    {
+     "old": "2.7.5",
+     "new": "3.3.0",
+     "old_outcome": "PASS",
+     "new_outcome": "FAIL",
+     "old_reason": "408_returned_to_caller",
+     "new_reason": "post_resent_after_408",
+     "verdict": "confirmed_regression",
+     "verdict_reason": "断言判据（M3 适用性未评估）",
+     "injection": {
+      "old": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      },
+      "new": {
+       "checked": true,
+       "ok": true,
+       "detail": "fault applied at expected attempt"
+      }
+     },
+     "duplicate_on_new": [
+      {
+       "logical": "L1",
+       "post_count": 2,
+       "same_body": true,
+       "body_md5": [
+        "e60431229beba4e0bd39e22ef371a77e"
+       ]
+      }
+     ],
+     "old_detail": "mode=fault|code=408|body=request-timeout|ex=none",
+     "new_detail": "mode=fault|code=200|body=second call|ex=none"
+    }
+   ]
+  }
+ ]
+}

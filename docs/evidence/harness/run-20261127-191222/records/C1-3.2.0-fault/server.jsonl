@@ -1,0 +1,8 @@
+{"t":1795777946729,"src":"server","run":"C1-3.2.0-fault","ev":"server_listening","port":55855,"plan_entries":4}
+{"t":1795777947625,"src":"server","run":"C1-3.2.0-fault","ev":"request","conn":1,"seq":1,"logical":"L0","attempt":1,"method":"POST","path":"/upload","body_len":4,"body_md5":"ac101b32dda4448cf13a93fe283dddd8","plan_action":"normal(200)","request_body_read":true}
+{"t":1795777947636,"src":"server","run":"C1-3.2.0-fault","ev":"response_sent","conn":1,"seq":1,"status":200,"body_len":20}
+{"t":1795777947646,"src":"server","run":"C1-3.2.0-fault","ev":"request","conn":1,"seq":2,"logical":"L1","attempt":1,"method":"POST","path":"/upload","body_len":4,"body_md5":"ac101b32dda4448cf13a93fe283dddd8","plan_action":"withhold(3000ms)","request_body_read":true}
+{"t":1795777947660,"src":"server","run":"C1-3.2.0-fault","ev":"fault_begin","conn":1,"seq":2,"fault":"withhold","ms":3000}
+{"t":1795777947902,"src":"server","run":"C1-3.2.0-fault","ev":"request","conn":2,"seq":3,"logical":"L1","attempt":2,"method":"POST","path":"/upload","body_len":4,"body_md5":"ac101b32dda4448cf13a93fe283dddd8","plan_action":"normal(200)","request_body_read":true}
+{"t":1795777947902,"src":"server","run":"C1-3.2.0-fault","ev":"response_sent","conn":2,"seq":3,"status":200,"body_len":10}
+{"t":1795777947923,"src":"server","run":"C1-3.2.0-fault","ev":"conn_close","conn":2,"reason":"io:SocketException"}

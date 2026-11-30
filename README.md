@@ -1,0 +1,50 @@
+# HTTP 客户端依赖升级回归检测
+
+本仓是课题的本地 Git 主仓。研究目标是用代码变更定位受影响的故障恢复行为，再通过差分测试判断是否引入业务回归。截至 2026-11-30，三案例回放和阶段对齐已有验收证据，M1 的 GumTree 和 Soot 原型均可独立运行。当前里程碑是完成 M1 的变更影响分析闭环。
+
+- [进度与证据](docs/STATUS.md)
+- [M1 两人分工、交付和验收](docs/M1-PLAN.md)
+- [M1 接口契约草案](docs/M1-CONTRACT.md)
+- [算法设计 v4](docs/ALGORITHM-IMPLEMENTATION-v4.md)
+- [课题定义与研究记录](docs/RESEARCH.md)
+
+## 仓库结构
+
+| 路径 | 内容 |
+|---|---|
+| [work/m1/](work/m1/) | 静态分析工具原型 |
+| [work/harness/](work/harness/) | 本地固定服务端、运行记录与阶段对齐 |
+| [work/m2_pc_demo.py](work/m2_pc_demo.py) | 独立 Z3 路径条件示例 |
+| [docs/evidence/](docs/evidence/) | 已归档的验收记录与实验材料索引 |
+| [tools/](tools/) | 运行入口和 JAR 的 SHA-256 清单 |
+
+JDK、依赖 JAR 和第三方源码快照由外部资产目录提供。当前布局下脚本默认读取主仓的父目录。主仓单独克隆后，可用 `RECOVERY_ASSETS` 指向具备下列目录结构的资产目录，并用 `JAVA_HOME` 指定 JDK 17。完整 JAR 路径和校验值见 [依赖清单](tools/dependency-lock.csv)，源码来源见 [上游材料索引](docs/evidence/upstream-index.md)。
+
+```text
+资产目录/
+  tools/jdk17/          # 可用 JAVA_HOME 覆盖
+  work/m1/tools/lib/    # GumTree、Soot 及依赖
+  work/jars/            # OkHttp 2.7.5 / 3.2.0、Okio
+  work/harness/lib/     # OkHttp 3.3.0、ASM
+  work/upstream/        # 历史源码快照，供静态分析示例使用
+```
+
+## 在 Windows 上运行已有基线
+
+从仓库根目录启动 PowerShell 7，使用 JDK 17。第一个命令校验整套回放和分析依赖。
+
+```powershell
+./tools/verify-assets.ps1
+./tools/m1.ps1 -Action Build
+
+$assets = if ($env:RECOVERY_ASSETS) { $env:RECOVERY_ASSETS } else { '..' }
+$source = 'okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java'
+./tools/m1.ps1 -Action GumTree `
+  -OldSource "$assets/work/upstream/okhttp-BEFORE-c9ad163/$source" `
+  -NewSource "$assets/work/upstream/okhttp-AFTER-51e4e398/$source"
+./tools/m1.ps1 -Action Soot `
+  -TargetClassPath @("$assets/work/jars/okhttp-3.2.0.jar", "$assets/work/jars/okio-1.7.0.jar") `
+  -ClassName okhttp3.internal.http.StreamAllocation -Method isRecoverable
+```
+
+两个分析原型的 UTF-8 报告写入 `work/m1/out/reports/`。回放使用 Python 3.10+ 运行 `python work/harness/python/run_all.py`，输出写入 `work/harness/runs/`。Z3 示例使用安装了 `z3-solver` 的 Python 运行 `python work/m2_pc_demo.py`。

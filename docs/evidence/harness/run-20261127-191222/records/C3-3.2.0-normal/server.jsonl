@@ -1,0 +1,4 @@
+{"t":1795777963124,"src":"server","run":"C3-3.2.0-normal","ev":"server_listening","port":61726,"plan_entries":1}
+{"t":1795777963976,"src":"server","run":"C3-3.2.0-normal","ev":"request","conn":1,"seq":1,"logical":"L1","attempt":1,"method":"POST","path":"/pay","body_len":10,"body_md5":"e60431229beba4e0bd39e22ef371a77e","plan_action":"normal(200)","request_body_read":true}
+{"t":1795777963987,"src":"server","run":"C3-3.2.0-normal","ev":"response_sent","conn":1,"seq":1,"status":200,"body_len":2}
+{"t":1795777964010,"src":"server","run":"C3-3.2.0-normal","ev":"conn_close","conn":1,"reason":"io:SocketException"}
