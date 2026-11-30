@@ -1,0 +1,409 @@
+"""Run A + B, or consume an existing schema-v1 change_set. Python 3.11+."""
+
+import argparse
+from collections import defaultdict
+import gzip
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+from change_set import digest
+from dependence import Graph, witness
+
+M1 = Path(__file__).resolve().parent
+ROOT = M1.parents[1]
+SIDES = ('old', 'new')
+INFORMATIONAL = {'ARTIFACT_PROVENANCE_DECLARED', 'METHOD_SIGNATURE_CHANGED'}
+BOUNDARIES = {'CONNECT': ['during_connect'], 'READ_RESP': ['after_request_body_read', 'during_response_body']}
+
+
+def method_id(loc):
+    if not loc or not all(loc.get(k) for k in ('binary_class_name', 'method_name', 'method_descriptor')):
+        return None
+    return loc['binary_class_name'] + '#' + loc['method_name'] + loc['method_descriptor']
+
+
+def hooks(path):
+    rows = []
+    if path:
+        for i, text in enumerate(path.read_text(encoding='utf-8-sig').splitlines(), 1):
+            if not text.strip() or text.lstrip().startswith('#'):
+                continue
+            stage, mode, owner, name, descriptor = text.strip().split('|')
+            if mode not in ('enter', 'exit', 'arg0'):
+                raise ValueError(f'{path}:{i}: invalid hook mode {mode}')
+            rows.append(
+                dict(
+                    stage=stage,
+                    mode=mode,
+                    method=owner.replace('/', '.') + '#' + name + descriptor,
+                    hook_file=path.name,
+                    hook_line=i,
+                )
+            )
+    return rows
+
+
+def extract(req, directory):
+    assets = Path(os.environ.get('RECOVERY_ASSETS', ROOT / '.assets')).resolve()
+    soot = assets / 'work/m1/tools/lib/soot-4.5.0-all.jar'
+    classes = M1 / 'out/classes'
+    if not (classes / 'cn/wu/m1/soot/JimpleGraph.class').is_file() or not soot.is_file():
+        raise ValueError('Missing compiled JimpleGraph or locked Soot JAR. Run tools/m1.ps1 -Action Build.')
+    java = (
+        Path(os.environ.get('JAVA_HOME', assets / 'tools/jdk17'))
+        / 'bin'
+        / ('java.exe' if os.name == 'nt' else 'java')
+    )
+    request, result = directory / 'request.json', directory / 'raw.json'
+    request.write_text(json.dumps(req), encoding='utf-8')
+    subprocess.run(
+        [java, '-cp', os.pathsep.join(map(str, [classes, soot])), 'cn.wu.m1.soot.JimpleGraph', request, result],
+        check=True,
+    )
+    return json.loads(result.read_text(encoding='utf-8'))
+
+
+def read_input(args, directory):
+    if args.change_set:
+        path = args.change_set
+        if args.repo or args.old or args.new or args.old_manifest or args.new_manifest:
+            raise ValueError('--change-set already identifies the input; use manifests in source mode.')
+    else:
+        if not args.old or not args.new:
+            raise ValueError('Supply --change-set, or both --old and --new (optionally --repo).')
+        path = directory / 'change_set.json'
+        cmd = [sys.executable, M1 / 'change_set.py', '--old', args.old, '--new', args.new, '--output', path]
+        if args.repo:
+            cmd.extend(['--repo', args.repo])
+        for side in SIDES:
+            for name in ('jar', 'manifest'):
+                if value := getattr(args, side + '_' + name):
+                    cmd.extend([f'--{side}-{name}', value])
+            for value in getattr(args, side + '_classpath'):
+                cmd.extend([f'--{side}-classpath', value])
+        subprocess.run(cmd, check=True)
+    report = json.loads(path.read_text(encoding='utf-8-sig'))
+    if type(report.get('schema_version')) is not int or report['schema_version'] != 1:
+        raise ValueError('Expected schema_version = 1.')
+    for key in ('changes', 'statement_mappings', 'diagnostics'):
+        if not isinstance(report.get(key), list):
+            raise ValueError(f'Expected {key} array.')
+    ids = set()
+    for change in report['changes']:
+        if (
+            not change.get('id')
+            or change['id'] in ids
+            or change.get('kind') not in ('ADD', 'DELETE', 'UPDATE', 'MOVE')
+        ):
+            raise ValueError('Invalid change ID or kind.')
+        ids.add(change['id'])
+    for side in SIDES:
+        if not isinstance(report.get(side + '_version'), dict):
+            raise ValueError(f'Missing {side}_version.')
+    return report
+
+
+def locate(report, side, graph, note):
+    seeds = defaultdict(list)
+    for group in ('changes', 'statement_mappings'):
+        for index, row in enumerate(report[group]):
+            loc = row.get(side + '_location')
+            refs = []
+            row[side + '_jimple'] = refs
+            details = dict(change_id=row['id']) if group == 'changes' else dict(mapping_index=index)
+            if group == 'changes':
+                if row['scope'] == 'COMMENT':
+                    continue
+                if row['scope'] != 'CODE':
+                    note('UNKNOWN_SCOPE', **details)
+                    continue
+                if (row['kind'], side) in (('ADD', 'old'), ('DELETE', 'new')):
+                    continue
+            key = method_id(loc)
+            if not key or not loc.get('line'):
+                note('SOURCE_LOCATION_INCOMPLETE', location=loc, **details)
+                continue
+            refs.extend(graph.lines.get((key, loc['line']), []))
+            if not refs:
+                code = 'METHOD_NOT_ANALYZED' if key not in graph.methods else 'SOURCE_LINE_UNMAPPED'
+                note(code, location=loc, **details)
+            elif group == 'changes':
+                seeds[row['id']] = refs
+    return seeds
+
+
+def slice_anchors(graph, seeds, depth, note):
+    by_anchor = defaultdict(dict)
+    maximum = 0
+    for cid, refs in seeds.items():
+        first, prev, cuts, used = graph.walk(refs, depth)
+        maximum = max(maximum, used)
+        if cuts:
+            note('DEPTH_LIMIT', direction='FORWARD', change_id=cid, sites=cuts)
+        for anchor in graph.anchors:
+            # If a dependency reaches only the returned value, keep that port as evidence.
+            hit = first.get(anchor) or first.get(graph.outcomes.get(anchor))
+            if hit:
+                by_anchor[anchor][cid] = witness(hit, prev)
+    result = []
+    for anchor, evidence in sorted(by_anchor.items()):
+        start = [anchor]
+        if anchor in graph.outcomes:
+            start.append(graph.outcomes[anchor])
+        first, _, cuts, used = graph.walk(start, depth, backward=True)
+        maximum = max(maximum, used)
+        if cuts:
+            note('DEPTH_LIMIT', direction='BACKWARD', anchor=anchor, sites=cuts)
+        result.append(
+            dict(
+                anchor=anchor,
+                change_ids=list(evidence),
+                forward_evidence=evidence,
+                backward_slice=sorted(first),
+                guards=sorted(u for u in first if graph.nodes[u]['kind'] == 'GUARD'),
+            )
+        )
+    return result, maximum
+
+
+def stages(rows, graph, affected, note):
+    rows = [dict(r) for r in rows]
+    calls = {c['site']: c for c in graph.calls}
+    for row in rows:
+        method, mode = row['method'], row['mode']
+        info = graph.methods.get(method)
+        sites = []
+        if info:
+            if mode == 'enter':
+                sites = [info['entry']]
+            elif mode == 'exit':
+                sites = graph.entries[method]['returns']
+            elif '0' in graph.entries[method]['formals']:
+                sites = [graph.entries[method]['formals']['0']]
+        row['match_basis'] = 'EXACT_JVM_METHOD_AND_HOOK_MODE' if sites else None
+        row['hook_nodes'] = sites
+        row['boundary_candidates'] = BOUNDARIES.get(row['stage'], []) if sites else []
+        row['status'] = 'STATIC_MATCH' if sites else 'NO_CORRESPONDENCE'
+        if not sites:
+            note('NO_CORRESPONDENCE', method=method, stage=row['stage'], mode=mode)
+        members = set(sites)
+        row['affected_anchors'] = [
+            a['anchor']
+            for a in affected
+            if sites
+            and (
+                members.intersection(a['backward_slice'])
+                or method in calls.get(a['anchor'], {}).get('analyzed_targets', [])
+            )
+        ]
+    return rows
+
+
+def analyze_side(report, side, args, directory):
+    def note(code, **kwargs):
+        report['diagnostics'].append(
+            dict(code=code, side=side.upper(), message=MESSAGES.get(code, code), **kwargs)
+        )
+
+    info = report[side + '_version']
+    block = dict(status='FAILED', max_call_depth=args.depth, actual_call_depth=0)
+    report['graphs'][side] = block
+    rows = []
+    try:
+        jar = getattr(args, side + '_jar').resolve(strict=True)
+        block['actual_jar_sha256'] = digest(jar)
+        declared = info.get('jar_sha256')
+        if declared and block['actual_jar_sha256'] != declared:
+            note('ARTIFACT_HASH_MISMATCH', expected=declared, actual=block['actual_jar_sha256'])
+            return
+        if not (
+            declared
+            and re.fullmatch(r'[0-9a-fA-F]{40}|[0-9a-fA-F]{64}', info.get('commit_sha') or '')
+            and info.get('jdk')
+            and info.get('build_source')
+            and isinstance(info.get('adaptation'), list)
+        ):
+            note('VERSION_PROVENANCE_UNAVAILABLE')
+        rows = hooks(getattr(args, side + '_hooks'))
+        if not rows:
+            note('HOOK_TABLE_UNAVAILABLE')
+        owners = {
+            loc['binary_class_name']
+            for key in ('changes', 'statement_mappings')
+            for row in report[key]
+            if (loc := row.get(side + '_location'))
+            and loc.get('binary_class_name')
+            and row.get('scope') != 'COMMENT'
+        }
+        owners.update(r['method'].split('#')[0] for r in rows)
+        owners.update(getattr(args, side + '_owner'))
+        cp = [str(p.resolve(strict=True)) for p in getattr(args, side + '_classpath')]
+        block.update(
+            owners=sorted(owners),
+            hook_table=getattr(args, side + '_hooks').name if rows else None,
+            classpath=[Path(p).name for p in cp],
+        )
+        raw = extract(dict(jar=str(jar), classpath=cp, owners=block['owners']), directory)
+    except (ValueError, OSError, subprocess.CalledProcessError) as e:
+        note('SIDE_INPUT_OR_GRAPH_FAILED', detail=str(e))
+        return
+    for d in raw['diagnostics']:
+        report['diagnostics'].append(dict(side=side.upper(), **d))
+    graph = Graph(raw, note)
+    block.update(graph.export())
+    seeds = locate(report, side, graph, note)
+    affected, block['actual_call_depth'] = slice_anchors(graph, seeds, args.depth, note)
+    candidates = stages(rows, graph, affected, note)
+    if not rows:
+        candidates.append(
+            dict(status='NO_CORRESPONDENCE', reason='HOOK_TABLE_UNAVAILABLE', affected_anchors=[])
+        )
+    by_anchor = defaultdict(list)
+    for index, candidate in enumerate(candidates):
+        for anchor in candidate['affected_anchors']:
+            by_anchor[anchor].append(len(report['stage_candidates']) + index)
+    for row in affected:
+        row['stage_candidate_indices'] = by_anchor[row['anchor']]
+        if not row['stage_candidate_indices']:
+            note(
+                'NO_CORRESPONDENCE',
+                anchor=row['anchor'],
+                reason='No hooked site or target in the bounded slice.',
+            )
+    report['affected_calls'].extend(dict(side=side.upper(), **r) for r in affected)
+    report['stage_candidates'].extend(dict(side=side.upper(), **r) for r in candidates)
+    partial = any(
+        d['code'] not in INFORMATIONAL and d.get('side', 'BOTH') in (side.upper(), 'BOTH', None)
+        for d in report['diagnostics']
+    )
+    if owners and not graph.methods:
+        note('GRAPH_UNAVAILABLE', reason='No method bodies obtained for requested owners.')
+        block['status'] = 'FAILED'
+    else:
+        block['status'] = 'PARTIAL' if partial else 'OK'
+
+
+MESSAGES = {
+    'VERSION_PROVENANCE_UNAVAILABLE': 'The change_set does not establish this commit and artifact pair.',
+    'ARTIFACT_HASH_MISMATCH': 'The supplied JAR differs from the A-side artifact. Side excluded.',
+    'DEPTH_LIMIT': 'At least one compatible call transition exceeded the stated bound.',
+    'CALL_TARGET_INCOMPLETE': 'An open dispatch or unavailable body has unknown effects.',
+    'HEAP_SCOPE_LIMIT': 'Field/array may communicate beyond local order and the modeled direct caller/callee pairs.',
+    'SOURCE_LINE_UNMAPPED': 'No tagged unit at this exact method and source line.',
+    'METHOD_NOT_ANALYZED': 'No graph for this exact binary owner, method and descriptor.',
+    'SOURCE_LOCATION_INCOMPLETE': 'A required source coordinate is missing.',
+    'HOOK_TABLE_UNAVAILABLE': 'No static hook rules supplied for this side.',
+    'NO_CORRESPONDENCE': 'No bytecode evidence for this exact hook and mode.',
+    'NONEXITING_REGION': 'Virtual exit added for postdominance in a non-exiting region.',
+    'SIDE_INPUT_OR_GRAPH_FAILED': 'Could not load or analyze this side.',
+    'UNKNOWN_SCOPE': 'A did not classify the change as executable code.',
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--change-set', type=Path)
+    parser.add_argument('--repo', type=Path)
+    parser.add_argument('--depth', type=int, default=1)
+    parser.add_argument('--output', required=True, type=Path, help='UTF-8 JSON or .json.gz')
+    for side in SIDES:
+        parser.add_argument('--' + side)
+        parser.add_argument(f'--{side}-jar', type=Path, required=True)
+        parser.add_argument(f'--{side}-manifest', type=Path)
+        parser.add_argument(f'--{side}-classpath', type=Path, action='append', default=[])
+        parser.add_argument(f'--{side}-owner', action='append', default=[])
+        parser.add_argument(f'--{side}-hooks', type=Path)
+    args = parser.parse_args()
+    if args.depth < 0:
+        parser.error('--depth must be nonnegative')
+    output = args.output.resolve()
+    inputs = [
+        args.change_set,
+        args.old_jar,
+        args.new_jar,
+        args.old_hooks,
+        args.new_hooks,
+        args.old_manifest,
+        args.new_manifest,
+        *args.old_classpath,
+        *args.new_classpath,
+    ]
+    if any(p and output == p.resolve() for p in inputs):
+        parser.error('--output must be distinct from all inputs')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with tempfile.TemporaryDirectory(prefix='m1-analysis-', dir=output.parent) as d:
+            directory = Path(d)
+            report = read_input(args, directory)
+            report.update(graphs={}, affected_calls=[], stage_candidates=[])
+            for side in SIDES:
+                analyze_side(report, side, args, directory)
+                if report['graphs'][side]['status'] == 'FAILED' and not any(
+                    row['side'] == side.upper() for row in report['stage_candidates']
+                ):
+                    report['stage_candidates'].append(
+                        dict(
+                            side=side.upper(),
+                            status='NO_CORRESPONDENCE',
+                            reason='SIDE_FAILED',
+                            affected_anchors=[],
+                        )
+                    )
+                # Even failed sides preserve original locations and empty candidate lists.
+                for group in ('changes', 'statement_mappings'):
+                    for row in report[group]:
+                        row.setdefault(side + '_jimple', [])
+            groups = defaultdict(lambda: {'old': [], 'new': []})
+            for i, row in enumerate(report['stage_candidates']):
+                if row.get('stage'):
+                    group = groups[row['stage'], row['mode']]
+                    if row['status'] == 'STATIC_MATCH':
+                        group[row['side'].lower()].append(i)
+            report['stage_comparison'] = [
+                dict(
+                    stage=stage,
+                    mode=mode,
+                    **pair,
+                    status='STATIC_CANDIDATES' if all(pair.values()) else 'NO_CORRESPONDENCE',
+                )
+                for (stage, mode), pair in sorted(groups.items())
+            ]
+            for comparison in report['stage_comparison']:
+                for side in SIDES:
+                    if comparison[side]:
+                        continue
+                    report['diagnostics'].append(
+                        dict(
+                            code='NO_CORRESPONDENCE',
+                            side=side.upper(),
+                            stage=comparison['stage'],
+                            mode=comparison['mode'],
+                            message='This version has no matched hook for the cross-version stage and mode.',
+                        )
+                    )
+                    if report['graphs'][side]['status'] == 'OK':
+                        report['graphs'][side]['status'] = 'PARTIAL'
+            report['jimple_match_basis'] = (
+                'Exact side, binary owner, method name, JVM descriptor, and tagged source line; all same-line candidates retained.'
+            )
+            statuses = {v['status'] for v in report['graphs'].values()}
+            report['status'] = next(iter(statuses)) if len(statuses) == 1 else 'PARTIAL'
+            temp = directory / 'result'
+            write = gzip.open if output.suffix == '.gz' else open
+            with write(temp, 'wt', encoding='utf-8') as f:
+                json.dump(report, f, ensure_ascii=False, separators=(',', ':'))
+                f.write('\n')
+            os.replace(temp, output)
+            print(f"{report['status']}  {output}  anchors={len(report['affected_calls'])}")
+            return int(report['status'] == 'FAILED')
+    except (KeyError, ValueError, OSError, subprocess.CalledProcessError) as e:
+        parser.exit(2, f'analyze_changes: {e}\n')
+
+
+if __name__ == '__main__':
+    sys.exit(main())
