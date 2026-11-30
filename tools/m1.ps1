@@ -51,8 +51,10 @@ if ($Action -eq 'Build') {
         ForEach-Object FullName)
     Invoke-Jdk 'javac' (@('--release', '17', '-proc:none', '-encoding', 'UTF-8', '-d', $classes,
         '-cp', (Get-ToolClasspath 'GumTree')) + $sources)
-    Invoke-Jdk 'javac' @('-encoding', 'UTF-8', '-d', $classes, '-cp', (Get-ToolClasspath 'Soot'),
-        (Join-Path $m1 'src/cn/wu/m1/soot/SootMin.java'))
+    $sootSources = @(Get-ChildItem -LiteralPath (Join-Path $m1 'src/cn/wu/m1/soot') -Filter '*.java' -File |
+        ForEach-Object FullName)
+    Invoke-Jdk 'javac' (@('--release', '17', '-proc:none', '-encoding', 'UTF-8', '-d', $classes,
+        '-cp', (Get-ToolClasspath 'Soot')) + $sootSources)
     return
 }
 
