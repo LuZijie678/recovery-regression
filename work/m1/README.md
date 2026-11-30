@@ -27,3 +27,17 @@ python work/m1/test_change_set.py -v
 JDT 前端使用 Java 14 语法配置，检测到超出范围或语法解析失败时输出 `SOURCE_PARSE_FAILED`。局部类和匿名类的 JVM 二进制名留作未解析。产生字节码的静态初始化定位到 `<clinit>()V`，实例初始化在有唯一直接执行的构造器时定位到对应的 `<init>`。如果有多个这样的构造器，保留 `<init>`、空描述符和诊断。
 
 Git 模式用提交差异的增删行约束输出。`if` 同级语句可用唯一相同的条件建立对应。缺少语句或守卫上下文支持的 GumTree 候选会保留诊断，并从对应关系和双侧变更中排除。
+
+## 运行 B 与 A+B 联调
+
+从仓库根目录运行。已有两侧历史工件时，可以直接把 A 产生的 `change_set.json` 与同次构建的两个 JAR 交给 `work/m1/analyze_changes.py`。从源码或 Git 引用开始时，同一个入口会先运行 A。`--output` 接受 `.json` 或 `.json.gz`。每侧独立校验工件哈希，报告保留 A 的原始记录和诊断。
+
+```powershell
+python work/m1/prepare_b_assets.py
+./tools/m1.ps1 -Action Build
+python work/m1/test_program_analysis.py -v
+./work/m1/run_b_history.ps1 -Pair both
+python work/m1/verify_b_evidence.py --root work/m1/out/b-history
+```
+
+[B 模块使用与代码导读](B-GUIDE.md)包含直接读取 A 输出的命令、源码到 Jimple 的映射规则、调用深度和逐锚点切片的读法。[历史验收记录](../../docs/evidence/m1/dependence-slicing.md)包含两份完整归档和可复查的重试守卫。
