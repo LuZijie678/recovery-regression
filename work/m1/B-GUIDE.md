@@ -8,7 +8,7 @@ B 回答两个问题。给定 A 标出的某条代码变更，哪些调用或异
 
 ```powershell
 python work/m1/verify_b_evidence.py
-python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.json.gz --side new --method 'HttpEngine#recover' --line 361 --change c28
+python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.json.gz --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;' --line 361 --change c28
 ```
 
 第二条命令查的是修复后 `HttpEngine.recover` 第 361 行的 `close()`。先看 `FORWARD c28`。新版 `StreamAllocation.recover` 第 319 行的条件影响本方法的返回，再经调用点影响 `HttpEngine.recover` 第 353 行的判断。再看 `BACKWARD` 下列出的条件，第 357 行读取的 `client.retryOnConnectionFailure()` 也控制 `close()`。这个开关在 Git 补丁中没有改动。单看改动行会漏掉它。打印的守卫还可能来自调用者，以及计算调用结果时展开的被调用方法，方法名能帮助区分它们。

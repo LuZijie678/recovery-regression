@@ -48,7 +48,7 @@
 
 ```powershell
 python work/m1/verify_b_evidence.py
-python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.json.gz --side new --method 'HttpEngine#recover' --line 361 --change c28
+python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.json.gz --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;' --line 361 --change c28
 ```
 
 第一条命令对两组四侧进行检查，包括提交及声明哈希关联、图引用、每条前向证据的起点和终点、边连续性、调用返回配对、守卫的切片归属、hook 引用与四处指定的源码守卫。第二条命令把单个锚点的证据展开为带源码行的语句。需要独立重建时运行 `work/m1/run_b_history.ps1`，再将 `--root work/m1/out/b-history` 传给验证脚本。
@@ -87,6 +87,6 @@ python -m unittest discover -s work/m1 -p 'test_*.py' -v
 从归档展开两个代表性锚点。
 
 ```powershell
-python work/m1/review_anchor.py docs/evidence/m1/b-history/introduce/program_analysis.json.gz --side new --method 'HttpEngine#recover' --line 357 --change c44
-python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.json.gz --side new --method 'HttpEngine#recover' --line 361 --change c28
+python work/m1/review_anchor.py docs/evidence/m1/b-history/introduce/program_analysis.json.gz --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;' --line 357 --change c44
+python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.json.gz --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;' --line 361 --change c28
 ```
