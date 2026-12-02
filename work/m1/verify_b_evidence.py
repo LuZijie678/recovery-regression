@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import re
 
-from analyze_changes import method_id
+from analyze_changes import INFORMATIONAL, method_id
 from change_set import ROOT, digest, git, git_changed_lines, resolve_commit
 
 SAMPLES = {
@@ -21,6 +21,16 @@ ALLOCATION = 'okhttp3.internal.http.StreamAllocation'
 IO_EXCEPTION = 'Ljava/io/IOException;'
 ARCHIVE = ROOT / 'docs/evidence/m1/b-history'
 REPORT = 'program_analysis.json.gz'
+DIAGNOSTIC_CATEGORIES = {
+    'SOURCE_LOCATION_INCOMPLETE': 'source location',
+    'METHOD_NOT_ANALYZED': 'source location',
+    'SOURCE_LINE_UNMAPPED': 'source location',
+    'CALL_TARGET_INCOMPLETE': 'unresolved call',
+    'DEPTH_LIMIT': 'depth cutoff',
+    'HEAP_SCOPE_LIMIT': 'heap scope',
+    'CLASS_NOT_IN_ARTIFACT': 'missing class',
+    'NO_CORRESPONDENCE': 'missing stage',
+}
 
 
 def require(ok, message):
@@ -35,6 +45,60 @@ def guard_lines(sample):
 def read_report(folder):
     with gzip.open(folder / REPORT, 'rt', encoding='utf-8') as stream:
         return json.load(stream)
+
+
+def coverage(report):
+    counts = {side: Counter() for side in ('OLD', 'NEW', 'SHARED')}
+    for diagnostic in report['diagnostics']:
+        code = diagnostic['code']
+        side = diagnostic.get('side')
+        category = DIAGNOSTIC_CATEGORIES.get(code, code)
+        counts[side if side in ('OLD', 'NEW') else 'SHARED'][category] += 1
+    return counts, Counter(row['side'] for row in report['affected_calls'])
+
+
+def check_coverage(report, sample, baseline=None):
+    counts, anchors = coverage(report)
+    categories = set().union(*(side.keys() for side in counts.values()))
+    print(f'{sample} coverage')
+    print('  category                         OLD    NEW SHARED')
+    for category in sorted(categories):
+        print(f'  {category:30} ' + ' '.join(f'{side[category]:6}' for side in counts.values()))
+    if baseline is None:
+        return
+    previous, previous_anchors = coverage(baseline)
+    losses = []
+    for side, diagnostics in previous.items():
+        for category, count in sorted(diagnostics.items()):
+            current = counts[side][category]
+            if current * 10 < count * 9:
+                losses.append(f'{side} {category}: {count} -> {current}')
+    for side in ('OLD', 'NEW'):
+        if anchors[side] < previous_anchors[side]:
+            losses.append(f'{side} anchors: {previous_anchors[side]} -> {anchors[side]}')
+    require(not losses, f'{sample} baseline coverage decreased:\n  ' + '\n  '.join(losses))
+
+
+def verify_status(report, mode, side=None):
+    block = report if side is None else report['graphs'][side]
+    status = block['status']
+    if mode == 'archive':
+        require(status == 'PARTIAL', f'{side or "report"} archive status must be PARTIAL')
+        if side:
+            require(block['max_call_depth'] == block['actual_call_depth'] == 1, f'{side} archive depth must be 1')
+        return
+    require(status in ('OK', 'PARTIAL'), f'{side or "report"} result status is {status}')
+    if side:
+        require(0 <= block['actual_call_depth'] <= block['max_call_depth'], f'{side} inconsistent depths')
+    else:
+        expected = 'PARTIAL' if any(g['status'] == 'PARTIAL' for g in report['graphs'].values()) else 'OK'
+        require(status == expected, 'result status disagrees with side statuses')
+    if status == 'PARTIAL':
+        require(any(
+            d['code'] not in INFORMATIONAL and str(d.get('message') or '').strip()
+            and (side is None or d.get('side') in (side.upper(), 'BOTH', None))
+            for d in report['diagnostics']
+        ), f'{side or "report"} PARTIAL without a diagnostic explaining incomplete coverage')
 
 
 def verify_archive_match(report, sample):
@@ -110,7 +174,8 @@ def verify_locations(report, side, nodes):
         if d.get('side') == side.upper()
         and d['code'] in ('METHOD_NOT_ANALYZED', 'SOURCE_LINE_UNMAPPED', 'SOURCE_LOCATION_INCOMPLETE')
     }
-    counts = []
+    counts = {}
+    skipped = Counter()
     for group in ('changes', 'statement_mappings'):
         mapped = 0
         for index, row in enumerate(report[group]):
@@ -118,17 +183,21 @@ def verify_locations(report, side, nodes):
             refs = row[side + '_jimple']
             if group == 'changes' and (row['kind'], side) in (('ADD', 'old'), ('DELETE', 'new')):
                 require(loc is None and not refs, f'{side} unexpected location on {row["id"]}')
+                skipped['wrong side'] += 1
                 continue
             if group == 'changes' and row['scope'] == 'COMMENT':
                 require(not refs, f'comment seeded on {side}: {row["id"]}')
+                skipped['comment'] += 1
                 continue
             label = (row['id'], None) if group == 'changes' else (None, index)
             expected = by_line.get((method_id(loc), loc.get('line') if loc else None), [])
             require(refs == expected, f'{side} Jimple candidates for {group} {label}')
             require(refs or label in diagnostics, f'{side} missing mapping diagnostic for {group} {label}')
             mapped += bool(refs)
-        counts.append(mapped)
-    return counts
+            if group == 'changes' and not refs:
+                skipped['unmapped with diagnostic'] += 1
+        counts[group] = mapped
+    return counts, skipped
 
 
 def verify_statement_examples(report, sample):
@@ -156,7 +225,7 @@ def verify_statement_examples(report, sample):
             'missing ambiguity diagnostic for moved statements')
 
 
-def verify(report, sample, side, sha):
+def verify(report, sample, side, sha, mode='archive'):
     graph = report['graphs'][side]
     version = report[side + '_version']
     require(
@@ -167,13 +236,12 @@ def verify(report, sample, side, sha):
         and version['jdk'] and version['build_source'] and version['adaptation'],
         f'{side} version provenance',
     )
-    require(graph['status'] == 'PARTIAL' and graph['max_call_depth'] == graph['actual_call_depth'] == 1,
-            f'{side} graph coverage or depth')
+    verify_status(report, mode, side)
     nodes, pdg = graph['nodes'], graph['pdg_edges']
     require(all(n['id'] == i for i, n in enumerate(nodes)), 'node index mismatch')
     for edge in [*graph['cfg_edges'], *pdg]:
         require(all(0 <= n < len(nodes) for n in edge[:2]), 'dangling graph edge')
-    mapped_changes, mapped_statements = verify_locations(report, side, nodes)
+    located, skipped = verify_locations(report, side, nodes)
     changes = {r['id']: r for r in report['changes']}
     require(len(changes) == len(report['changes']), 'duplicate change IDs')
     hits = [r for r in report['affected_calls'] if r['side'] == side.upper()]
@@ -252,9 +320,14 @@ def verify(report, sample, side, sha):
     )
     print(
         f"{sample:10} {side:3}  {len(hits):4} anchors  {kinds['EXCEPTION']:4} exception edges"
-        f"  {mapped_changes} mapped changes / {mapped_statements} mapped statement sides"
         f"  close L{close_line} <- retry guard L{guard_line} ({guard_check[0]} nodes, {guard_check[1]} caught edges)"
     )
+    total = len(report['changes'])
+    attempted = total - skipped['wrong side'] - skipped['comment']
+    print(f"  changes: total={total} attempted={attempted} located={located['changes']}"
+          f" skipped_wrong_side={skipped['wrong side']} skipped_comment={skipped['comment']}"
+          f" unmapped_with_diagnostic={skipped['unmapped with diagnostic']}")
+    print(f"  statement mapping sides located={located['statement_mappings']} / {len(report['statement_mappings'])}")
 
 
 def main():
@@ -266,31 +339,49 @@ def main():
         help='Parent of introduce/ and fix/ report folders',
     )
     parser.add_argument('--history', type=Path, help='Local OkHttp Git repository for source verification')
+    parser.add_argument('--mode', choices=('archive', 'result'), default='archive')
+    parser.add_argument('--baseline', type=Path, help='Parent of baseline sample folders for coverage comparison')
+    parser.add_argument('--pair', choices=tuple(SAMPLES), help='Check only this historical pair')
     parser.add_argument('--artifacts', action='store_true', help='Verify the JARs and manifests alongside the reports')
     parser.add_argument('--compare-archive', action='store_true', help='Compare report content with the versioned archive')
     parser.add_argument('--okio', type=Path, default=Path(os.environ.get('RECOVERY_ASSETS', ROOT / '.assets'))
                         / 'work/jars/okio-1.6.0.jar', help='Okio dependency to verify with --artifacts')
     args = parser.parse_args()
     for sample, commits in SAMPLES.items():
+        if args.pair and sample != args.pair:
+            continue
         report = read_report(args.root / sample)
-        require(
-            report['schema_version'] == 1 and report['status'] == 'PARTIAL', 'unexpected schema or coverage'
-        )
+        require(report['schema_version'] == 1, 'unexpected schema')
+        verify_status(report, args.mode)
+        baseline = read_report(args.baseline / sample) if args.baseline else None
+        check_coverage(report, sample, baseline)
         for side, sha in zip(('old', 'new'), commits):
-            verify(report, sample, side, sha)
+            verify(report, sample, side, sha, args.mode)
             if args.artifacts:
                 verify_artifact(report, side, args.root / sample, args.okio)
         verify_statement_examples(report, sample)
         if args.history:
             verify_git(report, sample, args.history, commits)
-        require(
-            any(s['status'] == 'NO_CORRESPONDENCE' for s in report['stage_comparison']),
-            'missing cross-version diagnostic',
-        )
+        if args.mode == 'archive' and sample == 'introduce':
+            for side in ('OLD', 'NEW'):
+                stages = [s for s in report['stage_candidates'] if s['side'] == side]
+                require(len(stages) == 11 and {s.get('hook_line') for s in stages} == set(range(2, 13))
+                        and all(s['status'] == 'STATIC_MATCH' for s in stages)
+                        and any(s['stage'] == 'LIB_CALL'
+                                and s['method'] == 'okhttp3.Call#execute()Lokhttp3/Response;' for s in stages),
+                        f'{side} introduce hooks must match all 11 early rules')
+        elif args.mode == 'archive':
+            require(
+                any(s['status'] == 'NO_CORRESPONDENCE' for s in report['stage_comparison']),
+                'missing cross-version diagnostic',
+            )
         if args.compare_archive:
             verify_archive_match(report, sample)
-    print('Verified both historical pairs.')
+    print(f'Verified {args.pair} historical pair.' if args.pair else 'Verified both historical pairs.')
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        raise SystemExit(f'verify_b_evidence: {error}') from None

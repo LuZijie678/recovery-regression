@@ -46,7 +46,7 @@ python work/m1/analyze_changes.py --change-set "$inDir/change_set.json" `
   --depth 1 --output work/m1/out/b-from-a/program_analysis.json
 ```
 
-**从两组 Git 提交独立复现。** 下面的脚本先定位上游提交及其直接父提交，用 A 的构建脚本为四个快照生成带行号的 JAR 和清单，再用 `analyze_changes.py --repo … --old … --new …` 调用 A、运行 B。首次缺少上游对象时需要访问 GitHub。也可用 `-History 'D:/…/okhttp-git'` 指定已有的 OkHttp Git 仓库。
+**从两组 Git 提交独立复现。** 脚本定位上游提交和直接父提交，构建带行号的 JAR 和清单，再生成 `change_set.json` 供 B 读取。用 `-Offline` 要求上游对象来自本地，或用 `-History` 指定已有的 OkHttp Git 仓库。
 
 ```powershell
 ./work/m1/run_b_history.ps1 -Pair both
@@ -56,7 +56,9 @@ python work/m1/verify_b_evidence.py --root work/m1/out/b-history `
 
 使用自定义上游仓库时，将验证命令的 `--history` 指向同一位置。直接运行 `python work/m1/verify_b_evidence.py` 可检查版本化报告中的映射、图和切片引用，无需 JDK。
 
-每组输出在 `work/m1/out/b-history/introduce/` 或 `fix/`，包括两侧 JAR、两份构建清单和压缩报告。重跑会更新该目录。把 `-Pair both` 改为 `-Pair fix` 可以单跑修复组。`--depth 0` 只沿方法内依赖，默认 1 允许一层跨方法上下文，`-Depth 2` 可重跑更深的历史分析。深度越大，递归、多态和多个调用者产生的状态越多。验收使用深度 1。
+每组默认输出到 `work/m1/out/b-history/introduce/` 或 `fix/`，包括两侧 JAR、构建清单、`change_set.json` 和压缩报告。可用 `-OutputRoot` 指定独立输出目录，用 `-Pair introduce` 或 `-Pair fix` 单跑一组。用 `-Archive` 在验收通过后替换所选组的仓库归档。验收使用深度 1。
+
+验证器默认 `--mode archive`。可用 `--mode result` 检查新结果，用 `--baseline` 指定同一规则下的参考报告目录，核对两侧锚点数和诊断类别。审查锚点时，`--exact-method` 接受包含 JVM 描述符的完整方法标识。
 
 ## 对照工作流读代码
 

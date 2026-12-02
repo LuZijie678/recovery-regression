@@ -20,13 +20,16 @@ def main():
     parser.add_argument('--okio', type=Path, required=True)
     parser.add_argument('--jdk', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--manifest-output', type=Path, help='Write the build manifest to this path')
     options = parser.parse_args()
     if bool(options.repo) != bool(options.ref):
         parser.error('--repo and --ref must be provided together')
     okio = options.okio.resolve(strict=True)
     javac = options.jdk.resolve(strict=True) / 'bin/javac'
     output = options.output.resolve()
-    manifest = output.with_suffix('.manifest.json')
+    manifest = options.manifest_output.resolve() if options.manifest_output else output.with_suffix('.manifest.json')
+    if manifest == output:
+        parser.error('--manifest-output must differ from --output')
     jdk_version = subprocess.check_output([javac, '-version'], text=True).strip()
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as working:
