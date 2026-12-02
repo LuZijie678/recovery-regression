@@ -33,7 +33,7 @@
 
 修复新版可复查 `c28`。在 A 给出的第 319 行多个 Jimple 候选中，有一个条件能影响 `StreamAllocation.recover` 的返回。该返回沿匹配调用点进入 `HttpEngine.recover`，影响第 353 行的判断；第 357 行外层重试开关又控制第 361 行 `close()`。示例前向证据经过外部 getter 的 `UNKNOWN_CALL_SUMMARY`。后向切片列出该 getter 调用和条件跳转，外部方法体仍有解析范围限制。
 
-引入组两侧使用 `okhttp-3.2.0-early.hooks`。其中 `LIB_CALL` 在两侧均匹配 `Call.execute()Lokhttp3/Response;`，其余十条规则也均为 `STATIC_MATCH`。重跑核对了上表中的变更、语句对应、方法图、锚点及异常边数量。修复组旧侧使用 3.2.0 表，新侧使用 3.3.0 表。两侧均有 `RECOVER` 证据，新表缺少 `SA_RECOVER_DECISION` 的比较项仍留有诊断。
+引入组两侧使用 `okhttp-3.2.0-early.hooks`。原 3.2.0 表按 `RealCall.execute` 匹配，而这些提交上的入口类仍为 `okhttp3.Call`，`LIB_CALL` 因此落空；换表后该条在两侧均匹配 `Call.execute()Lokhttp3/Response;`，其余十条规则也均为 `STATIC_MATCH`。重跑核对了上表中的变更、语句对应、方法图、锚点及异常边数量。修复组旧侧使用 3.2.0 表，新侧使用 3.3.0 表。两侧均有 `RECOVER` 证据，新表缺少 `SA_RECOVER_DECISION` 的比较项仍留有诊断。
 
 ## 怎样读 PARTIAL
 
@@ -72,6 +72,8 @@ python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.
 原验证脚本会接受无效的语句映射候选和切片节点。复验补上了源码到 Jimple 候选的逐项核对、切片节点与异常出口验证、前向证据调用深度和四个示例的异常边及守卫验证。B 的集成测试也改用仓库内的临时目录，解决受限 Windows 环境下系统临时目录无法初始化测试 Git 仓库的问题。
 
 从仓库根目录复验本机工件与当前归档。只重建并发布引入组时，使用 `-Pair introduce -Offline -Archive`。如需独立批次目录，可用 `-OutputRoot` 指定绝对路径。
+
+以下命令会重建快照。仅用已有快照复现三步校验（分析、归档比对、锚点展开），用 `./tools/m1-repro.ps1`；它把 JDK、PowerShell、Python 版本和各侧输入 JAR 的 SHA-256 写入日志抬头。最近一次运行的日志见 [repro-20261202.log](repro-20261202.log)，两组六步均为退出码 0。
 
 ```powershell
 $env:JAVA_HOME = (Resolve-Path .assets/tools/jdk17).Path
