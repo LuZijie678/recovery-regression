@@ -50,8 +50,11 @@ python work/m1/analyze_changes.py --change-set "$inDir/change_set.json" `
 
 ```powershell
 ./work/m1/run_b_history.ps1 -Pair both
-python work/m1/verify_b_evidence.py --root work/m1/out/b-history
+python work/m1/verify_b_evidence.py --root work/m1/out/b-history `
+  --history .assets/work/upstream/okhttp-git --artifacts --compare-archive
 ```
+
+使用自定义上游仓库时，将验证命令的 `--history` 指向同一位置。直接运行 `python work/m1/verify_b_evidence.py` 可检查版本化报告中的映射、图和切片引用，无需 JDK。
 
 每组输出在 `work/m1/out/b-history/introduce/` 或 `fix/`，包括两侧 JAR、两份构建清单和压缩报告。重跑会更新该目录。把 `-Pair both` 改为 `-Pair fix` 可以单跑修复组。`--depth 0` 只沿方法内依赖，默认 1 允许一层跨方法上下文，`-Depth 2` 可重跑更深的历史分析。深度越大，递归、多态和多个调用者产生的状态越多。验收使用深度 1。
 

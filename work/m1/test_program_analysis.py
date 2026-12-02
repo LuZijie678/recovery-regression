@@ -10,8 +10,9 @@ import unittest
 import zipfile
 
 from analyze_changes import M1, ROOT, method_id
-from change_set import digest
+from change_set import OUT, digest
 from dependence import Graph
+from verify_b_evidence import ARCHIVE, SAMPLES, read_report, verify
 
 FIX = M1 / 'fixtures'
 JAVA = Path(
@@ -21,7 +22,8 @@ JAVA = Path(
 
 class AnalysisTests(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
+        OUT.mkdir(parents=True, exist_ok=True)
+        tmp = tempfile.TemporaryDirectory(dir=OUT)
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
 
@@ -68,6 +70,21 @@ class AnalysisTests(unittest.TestCase):
             self.assertTrue(all((n['method'], n['line']) == (method_id(loc), loc['line']) for n in candidates))
         self.assertTrue(r['statement_mappings'][0]['old_jimple'])
         self.assertTrue(any(d.get('change_id') == 'c4' for d in r['diagnostics']))
+
+    def test_history_verifier_rejects_invalid_mapping_and_slice(self):
+        report = read_report(ARCHIVE / 'fix')
+        sha = SAMPLES['fix'][0]
+        mapping = next(row for row in report['statement_mappings'] if row['old_jimple'])
+        candidate_ids = mapping['old_jimple']
+        mapping['old_jimple'] = [-1]
+        with self.assertRaisesRegex(ValueError, 'Jimple candidates'):
+            verify(report, 'fix', 'old', sha)
+        mapping['old_jimple'] = candidate_ids
+
+        anchor = next(hit for hit in report['affected_calls'] if hit['side'] == 'OLD')
+        anchor['backward_slice'].append(len(report['graphs']['old']['nodes']))
+        with self.assertRaisesRegex(ValueError, 'invalid slice node'):
+            verify(report, 'fix', 'old', sha)
 
     def test_real_a_to_b_outer_guard_exception_and_context(self):
         base = FIX / 'b-guard'
