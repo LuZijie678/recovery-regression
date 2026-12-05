@@ -151,6 +151,65 @@ class ChangeSetTests(unittest.TestCase):
         self.assertTrue(any(item['code'] == 'STATEMENT_MAPPING_UNRESOLVED' and item['side'] == 'OLD'
                             for item in reverse['diagnostics']))
 
+    def assert_comment_edits(self, report, expected):
+        edits = [edit for edit in report['changes'] if edit['scope'] == 'COMMENT']
+
+        def position(location):
+            if location is None:
+                return None
+            self.assertEqual(('C.java', 'C', 'f', '()I'),
+                             tuple(location[key] for key in ('path', 'binary_class_name', 'method_name',
+                                                            'method_descriptor')))
+            return location['line'], location['column']
+
+        self.assertEqual(expected, [(edit['kind'], position(edit['old_location']), position(edit['new_location']))
+                                    for edit in edits])
+
+    def test_duplicate_comment_added_and_deleted_in_snapshots(self):
+        before = ('class C {\n  int f() {\n    // retry\n    int n = 1;\n'
+                  '    // retry\n    return n;\n  }\n}\n')
+        after = before.replace('    // retry\n', '', 1)
+        self.assert_comment_edits(self.run_sources(before, after), [('DELETE', (3, 5), None)])
+        self.assert_comment_edits(self.run_changes(self.work / 'new', self.work / 'old'),
+                                  [('ADD', None, (3, 5))])
+
+    def test_duplicate_comment_edits_follow_git_hunks(self):
+        repo = self.work / 'repo'
+        repo.mkdir()
+
+        def git(*args):
+            return subprocess.check_output(['git', '-C', repo, *args], text=True).strip()
+
+        def commit(source):
+            (repo / 'C.java').write_bytes(source.encode('utf-8'))
+            git('add', 'C.java')
+            git('commit', '-qm', 'Java snapshot')
+            return git('rev-parse', 'HEAD')
+
+        git('init', '-q')
+        git('config', 'user.name', 'M1 Test')
+        git('config', 'user.email', 'm1-test@example.invalid')
+        git('config', 'core.autocrlf', 'false')
+        source = ('class C {\n  int f() {\n    // retry\n    int n = 1;\n'
+                  '    // retry\n    n++;\n    return n;\n  }\n}\n')
+        before = commit(source)
+        without_first = source.replace('    // retry\n', '', 1)
+        deleted = commit(without_first)
+        added = commit(without_first.replace('    return n;', '    // retry\n    return n;'))
+        self.assert_comment_edits(self.run_changes(before, deleted, '--repo', repo),
+                                  [('DELETE', (3, 5), None)])
+        self.assert_comment_edits(self.run_changes(deleted, added, '--repo', repo),
+                                  [('ADD', None, (6, 5))])
+        self.assert_comment_edits(self.run_changes(before, added, '--repo', repo),
+                                  [('DELETE', (3, 5), None), ('ADD', None, (6, 5))])
+
+    def test_duplicate_inline_block_comment_deleted_from_replaced_line(self):
+        before = 'class C {\n  int f() {\n    /* retry */ int n = 1; /* retry */ return n;\n  }\n}\n'
+        after = before.replace('/* retry */ ', '', 1)
+        self.assert_comment_edits(self.run_sources(before, after), [('DELETE', (3, 5), None)])
+        self.assert_comment_edits(self.run_changes(self.work / 'new', self.work / 'old'),
+                                  [('ADD', None, (3, 5))])
+
     def test_git_ref_rename_comment_and_manifest(self):
         repo = self.work / 'repo'
         shutil.copytree(FIXTURE / 'old', repo)

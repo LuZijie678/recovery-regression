@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.charset.CharacterCodingException;
 import java.util.*;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import static cn.wu.m1.gt.JavaSource.Location;
@@ -651,57 +652,89 @@ public final class ChangeSet {
         emit(kind, "CODE", isOld ? loc : null, isOld ? null : loc, "FILE_DIFF", type);
     }
 
-    private record CommentKey(MethodKey owner, String type, String text) {}
-    private record CommentAnchor(Location location, boolean changed) {}
+    private record CommentKey(MethodKey owner, String type, String text, int unchangedLinesBeforeHunk) {}
+    private record CommentAnchor(Location location, String prefix, String suffix) {}
 
     private static MethodKey methodKey(Location location) {
         return new MethodKey(location.binary_class_name(), location.method_name(), location.method_descriptor());
     }
 
-    private static Map<CommentKey, Deque<CommentAnchor>> comments(JavaSource source, Set<Integer> changedLines,
-                                                              Map<MethodKey, MethodKey> mappedMethods) {
-        Map<CommentKey, Deque<CommentAnchor>> result = new LinkedHashMap<>();
+    private static Map<CommentKey, List<CommentAnchor>> changedComments(JavaSource source, Set<Integer> changedLines,
+                                                                       Map<MethodKey, MethodKey> mappedMethods) {
+        List<Integer> edits = changedLines.stream().sorted().toList();
+        Map<CommentKey, List<CommentAnchor>> result = new LinkedHashMap<>();
         for (Object entry : source.unit.getCommentList()) {
             Comment comment = (Comment) entry;
             int start = comment.getStartPosition();
+            int end = start + comment.getLength();
             Location loc = source.at(start);
             MethodKey owner = methodKey(loc);
-            int last = source.unit.getLineNumber(start + comment.getLength() - 1);
-            boolean changed = false;
-            for (int line = loc.line(); line <= last; line++) {
-                if (changedLines.contains(line)) {
-                    changed = true;
-                    if (line != loc.line()) loc = new Location(loc.path(), loc.binary_class_name(), loc.method_name(),
-                            loc.method_descriptor(), line, 1);
-                    break;
-                }
+            int last = source.unit.getLineNumber(end - 1);
+            int index = Collections.binarySearch(edits, loc.line());
+            if (index < 0) index = -index - 1;
+            if (index == edits.size() || edits.get(index) > last) continue;
+
+            int changedLine = edits.get(index);
+            // Both sides of a diff hunk follow the same number of unchanged lines.
+            int unchangedLinesBeforeHunk = changedLine - 1 - index;
+            int nextLine = source.unit.getPosition(last + 1, 0);
+            String prefix = source.text.substring(start - loc.column() + 1, start).strip();
+            String suffix = source.text.substring(end, nextLine < 0 ? source.text.length() : nextLine).strip();
+            String text = source.text.substring(start, end).replace("\r\n", "\n");
+            var key = new CommentKey(mappedMethods.getOrDefault(owner, owner), comment.getClass().getSimpleName(),
+                    text, unchangedLinesBeforeHunk);
+            if (changedLine != loc.line()) {
+                loc = new Location(loc.path(), loc.binary_class_name(), loc.method_name(), loc.method_descriptor(),
+                        changedLine, 1);
             }
-            String text = source.text.substring(start, start + comment.getLength()).replace("\r\n", "\n");
-            var key = new CommentKey(mappedMethods.getOrDefault(owner, owner), comment.getClass().getSimpleName(), text);
-            result.computeIfAbsent(key, ignored -> new ArrayDeque<>()).addLast(new CommentAnchor(loc, changed));
+            result.computeIfAbsent(key, ignored -> new ArrayList<>()).add(new CommentAnchor(loc, prefix, suffix));
         }
         return result;
+    }
+
+    private static void matchCommentContext(List<CommentAnchor> before, List<CommentAnchor> after,
+                                            Function<CommentAnchor, String> contextOf) {
+        Map<String, Deque<CommentAnchor>> candidates = new HashMap<>();
+        for (CommentAnchor anchor : after) {
+            String context = contextOf.apply(anchor);
+            if (!context.isBlank()) candidates.computeIfAbsent(context, ignored -> new ArrayDeque<>()).addLast(anchor);
+        }
+        Set<CommentAnchor> matched = new HashSet<>();
+        before.removeIf(anchor -> {
+            Deque<CommentAnchor> matches = candidates.get(contextOf.apply(anchor));
+            if (matches == null || matches.isEmpty()) return false;
+            matched.add(matches.removeFirst());
+            return true;
+        });
+        after.removeIf(matched::contains);
     }
 
     private void commentChanges(JavaSource old, JavaSource next, Set<Integer> oldLines, Set<Integer> newLines,
                                 Map<Tree, Tree> methods) {
         Map<MethodKey, MethodKey> aliases = new HashMap<>();
         methods.forEach((before, after) -> aliases.put(methodKey(next.at(after)), methodKey(old.at(before))));
-        var before = comments(old, oldLines, Map.of());
-        var after = comments(next, newLines, aliases);
+        var before = changedComments(old, oldLines, Map.of());
+        var after = changedComments(next, newLines, aliases);
         before.forEach((key, locations) -> {
-            var matches = after.getOrDefault(key, new ArrayDeque<>());
-            while (!locations.isEmpty() && !matches.isEmpty()) {
-                locations.removeFirst();
-                matches.removeFirst();
+            var matches = after.get(key);
+            if (matches != null) {
+                if (locations.size() > 1 || matches.size() > 1) {
+                    matchCommentContext(locations, matches, anchor -> anchor.prefix() + '\n' + anchor.suffix());
+                    matchCommentContext(locations, matches, CommentAnchor::suffix);
+                    matchCommentContext(locations, matches, CommentAnchor::prefix);
+                }
+                // Remaining identical comments in this hunk are paired in source order.
+                int count = Math.min(locations.size(), matches.size());
+                locations.subList(0, count).clear();
+                matches.subList(0, count).clear();
             }
             for (CommentAnchor anchor : locations) {
-                if (anchor.changed()) emit("DELETE", "COMMENT", anchor.location(), null, "JDT_COMMENT_TEXT", key.type());
+                emit("DELETE", "COMMENT", anchor.location(), null, "JDT_COMMENT_TEXT", key.type());
             }
         });
         after.forEach((key, locations) -> {
             for (CommentAnchor anchor : locations) {
-                if (anchor.changed()) emit("ADD", "COMMENT", null, anchor.location(), "JDT_COMMENT_TEXT", key.type());
+                emit("ADD", "COMMENT", null, anchor.location(), "JDT_COMMENT_TEXT", key.type());
             }
         });
     }
