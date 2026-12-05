@@ -48,6 +48,15 @@ class ChangeSetTests(unittest.TestCase):
         self.assertTrue(any(item['code'] == 'METHOD_MAPPING_UNRESOLVED'
                             and item['location']['method_descriptor'] == '(I)I' for item in result['diagnostics']))
 
+    def test_import_reordering_preserves_real_import_changes(self):
+        result = self.run_sources(
+            'import java.util.List;\nimport java.util.Map;\nimport java.util.Set;\nclass C {}\n',
+            'import java.util.Map;\nimport java.util.List;\nimport java.util.Queue;\nclass C {}\n')
+        imports = [row for row in result['changes'] if row['ast_node_type'] == 'ImportDeclaration']
+        self.assertFalse(any(row['kind'] == 'MOVE' for row in imports))
+        self.assertTrue(any((row['old_location'] or {}).get('line') == 3 for row in result['changes']))
+        self.assertTrue(any((row['new_location'] or {}).get('line') == 3 for row in result['changes']))
+
     def test_changed_return_stays_under_matching_guard(self):
         result = self.run_sources(
             'class C {\n  boolean f(int kind, boolean timeout) {\n'

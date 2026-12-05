@@ -1,0 +1,196 @@
+{
+  "introduce": {
+    "commits": {
+      "old": "00c9db7859ed4edac380b25c3be61afd9ece0e5d",
+      "new": "3b44fa37675c1d68298283ae4b8b45cd5771888d"
+    },
+    "java_files": {
+      "main": 8,
+      "test": 4
+    },
+    "change_records": {
+      "main": 128,
+      "test": 41
+    },
+    "statement_pairs": {
+      "main": {
+        "total": 1189,
+        "both_located": 1138,
+        "both_single": 281,
+        "multiple": 857,
+        "unlocated": 51
+      },
+      "test": {
+        "total": 2635,
+        "both_located": 0,
+        "both_single": 0,
+        "multiple": 0,
+        "unlocated": 2635
+      }
+    },
+    "change_location_sides": {
+      "old": {
+        "main": {
+          "eligible": 88,
+          "located": 80,
+          "single": 30,
+          "multiple": 50,
+          "unlocated": 8,
+          "method_entry": 7,
+          "field_access": 1,
+          "without_evidence": 0
+        },
+        "test": {
+          "eligible": 9,
+          "located": 0,
+          "single": 0,
+          "multiple": 0,
+          "unlocated": 9,
+          "method_entry": 0,
+          "field_access": 0,
+          "without_evidence": 9
+        }
+      },
+      "new": {
+        "main": {
+          "eligible": 64,
+          "located": 58,
+          "single": 23,
+          "multiple": 35,
+          "unlocated": 6,
+          "method_entry": 2,
+          "field_access": 2,
+          "without_evidence": 2
+        },
+        "test": {
+          "eligible": 35,
+          "located": 0,
+          "single": 0,
+          "multiple": 0,
+          "unlocated": 35,
+          "method_entry": 0,
+          "field_access": 0,
+          "without_evidence": 35
+        }
+      }
+    },
+    "graphs": {
+      "old": {
+        "methods": 221,
+        "pdg_nodes": 7159,
+        "exception_edges": 738,
+        "affected_anchors": 453
+      },
+      "new": {
+        "methods": 216,
+        "pdg_nodes": 7087,
+        "exception_edges": 745,
+        "affected_anchors": 433
+      }
+    },
+    "diagnostics": {
+      "total": 9549,
+      "test_related": 5346,
+      "analysis_limits": 3704,
+      "informational": 3,
+      "other": 496
+    }
+  },
+  "fix": {
+    "commits": {
+      "old": "c9ad163e92fe252f23b743d694f68967a29eae7c",
+      "new": "51e4e39842596ece3d0d2c327911a7702607cb3e"
+    },
+    "java_files": {
+      "main": 4,
+      "test": 1
+    },
+    "change_records": {
+      "main": 16,
+      "test": 14
+    },
+    "statement_pairs": {
+      "main": {
+        "total": 785,
+        "both_located": 746,
+        "both_single": 215,
+        "multiple": 531,
+        "unlocated": 39
+      },
+      "test": {
+        "total": 924,
+        "both_located": 0,
+        "both_single": 0,
+        "multiple": 0,
+        "unlocated": 924
+      }
+    },
+    "change_location_sides": {
+      "old": {
+        "main": {
+          "eligible": 8,
+          "located": 8,
+          "single": 0,
+          "multiple": 8,
+          "unlocated": 0,
+          "method_entry": 0,
+          "field_access": 0,
+          "without_evidence": 0
+        },
+        "test": {
+          "eligible": 0,
+          "located": 0,
+          "single": 0,
+          "multiple": 0,
+          "unlocated": 0,
+          "method_entry": 0,
+          "field_access": 0,
+          "without_evidence": 0
+        }
+      },
+      "new": {
+        "main": {
+          "eligible": 12,
+          "located": 12,
+          "single": 4,
+          "multiple": 8,
+          "unlocated": 0,
+          "method_entry": 0,
+          "field_access": 0,
+          "without_evidence": 0
+        },
+        "test": {
+          "eligible": 11,
+          "located": 0,
+          "single": 0,
+          "multiple": 0,
+          "unlocated": 11,
+          "method_entry": 0,
+          "field_access": 0,
+          "without_evidence": 11
+        }
+      }
+    },
+    "graphs": {
+      "old": {
+        "methods": 123,
+        "pdg_nodes": 4179,
+        "exception_edges": 535,
+        "affected_anchors": 244
+      },
+      "new": {
+        "methods": 123,
+        "pdg_nodes": 4189,
+        "exception_edges": 535,
+        "affected_anchors": 244
+      }
+    },
+    "diagnostics": {
+      "total": 3934,
+      "test_related": 1865,
+      "analysis_limits": 1964,
+      "informational": 6,
+      "other": 99
+    }
+  }
+}

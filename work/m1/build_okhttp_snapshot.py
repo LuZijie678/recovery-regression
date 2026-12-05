@@ -11,6 +11,9 @@ import zipfile
 from change_set import digest, extract_java, resolve_commit, source_digest, source_index
 
 
+MAIN_MODULES = ('okhttp', 'okhttp-urlconnection', 'okhttp-ws')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
@@ -58,7 +61,7 @@ def main():
         stub.write_text('package android.util;\npublic class Log {\n'
                         '    public static int d(String tag, String message) { return 0; }\n}\n', encoding='utf-8')
 
-        modules = [module for module in ('okhttp', 'okhttp-urlconnection', 'okhttp-ws')
+        modules = [module for module in MAIN_MODULES
                    if (source / module / 'src/main/java').is_dir()]
         files = sorted(path for module in modules for path in (source / module / 'src/main/java').rglob('*.java'))
         # The length of the source list exceeds the Windows process argument limit.

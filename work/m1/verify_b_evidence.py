@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 from analyze_changes import INFORMATIONAL, method_id
+from build_okhttp_snapshot import MAIN_MODULES
 from change_set import ROOT, digest, git, git_changed_lines, resolve_commit
 
 SAMPLES = {
@@ -25,12 +26,14 @@ DIAGNOSTIC_CATEGORIES = {
     'SOURCE_LOCATION_INCOMPLETE': 'source location',
     'METHOD_NOT_ANALYZED': 'source location',
     'SOURCE_LINE_UNMAPPED': 'source location',
+    'FORMAL_PARAMETER_UNMAPPED': 'source location',
     'CALL_TARGET_INCOMPLETE': 'unresolved call',
     'DEPTH_LIMIT': 'depth cutoff',
     'HEAP_SCOPE_LIMIT': 'heap scope',
     'CLASS_NOT_IN_ARTIFACT': 'missing class',
     'NO_CORRESPONDENCE': 'missing stage',
 }
+ANALYSIS_LIMITS = {'CALL_TARGET_INCOMPLETE', 'DEPTH_LIMIT', 'HEAP_SCOPE_LIMIT'}
 
 
 def require(ok, message):
@@ -47,6 +50,112 @@ def read_report(folder):
         return json.load(stream)
 
 
+def source_scope(*locations):
+    scopes = set()
+    for location in locations:
+        path = (location or {}).get('path')
+        if not path:
+            continue
+        parts = path.split('/')
+        if parts[0] in MAIN_MODULES and parts[1:4] == ['src', 'main', 'java']:
+            scopes.add('main')
+        elif parts[1:4] == ['src', 'test', 'java']:
+            scopes.add('test')
+        else:
+            scopes.add('other')
+    if len(scopes) > 1:
+        return 'mixed'
+    return next(iter(scopes), 'unresolved')
+
+
+def historical_statistics(report):
+    sides = ('old', 'new')
+    changes = report['changes']
+    mappings = report['statement_mappings']
+    files = Counter(main=0, test=0)
+    change_counts = Counter(main=0, test=0)
+    pairs = defaultdict(lambda: dict(total=0, both_located=0, both_single=0, multiple=0, unlocated=0))
+    locations = {side: defaultdict(lambda: dict(eligible=0, located=0, single=0, multiple=0, unlocated=0,
+                                              method_entry=0, field_access=0, without_evidence=0)) for side in sides}
+    for row in report['file_mappings']:
+        files[source_scope(*({'path': row[side + '_path']} for side in sides))] += 1
+    for row in changes:
+        old, new = (row[side + '_location'] for side in sides)
+        change_counts[source_scope(old, new)] += 1
+        if row['scope'] != 'CODE':
+            continue
+        for side, loc, other in (('old', old, new), ('new', new, old)):
+            if (row['kind'], side) in (('ADD', 'old'), ('DELETE', 'new')):
+                continue
+            # A missing source coordinate is still a failed attempt when the other side establishes scope.
+            scope = source_scope(loc if (loc or {}).get('path') else other)
+            counts = locations[side][scope]
+            counts['eligible'] += 1
+            refs = row[side + '_jimple']
+            counts['located' if refs else 'unlocated'] += 1
+            evidence = row.get(side + '_declaration_evidence', {})
+            if refs:
+                counts['single' if len(refs) == 1 else 'multiple'] += 1
+            elif evidence.get('nodes'):
+                counts[evidence['basis'].lower()] += 1
+            else:
+                counts['without_evidence'] += 1
+    for row in mappings:
+        counts = pairs[source_scope(row['old_location'], row['new_location'])]
+        counts['total'] += 1
+        sizes = [len(row[side + '_jimple']) for side in sides]
+        if all(sizes):
+            counts['both_located'] += 1
+            counts['both_single' if max(sizes) == 1 else 'multiple'] += 1
+        else:
+            counts['unlocated'] += 1
+
+    owner_scopes = {side: defaultdict(set) for side in sides}
+    for row in [*changes, *mappings]:
+        for side in sides:
+            loc = row[side + '_location'] or {}
+            if loc.get('binary_class_name'):
+                owner_scopes[side][loc['binary_class_name']].add(source_scope(loc))
+    diagnostics = Counter(test_related=0, analysis_limits=0, informational=0, other=0)
+    for row in report['diagnostics']:
+        code = row['code']
+        owners = owner_scopes.get((row.get('side') or '').lower(), {})
+        if source_scope(row.get('location')) == 'test' or (
+            code == 'CLASS_NOT_IN_ARTIFACT' and owners.get(row.get('subject')) == {'test'}
+        ):
+            diagnostics['test_related'] += 1
+        elif code in ANALYSIS_LIMITS:
+            diagnostics['analysis_limits'] += 1
+        elif code in INFORMATIONAL:
+            diagnostics['informational'] += 1
+        else:
+            diagnostics['other'] += 1
+
+    return dict(
+        commits={side: report[side + '_version']['commit_sha'] for side in sides},
+        java_files=dict(files), change_records=dict(change_counts),
+        statement_pairs={scope: pairs[scope] for scope in sorted(pairs.keys() | {'main', 'test'})},
+        change_location_sides={side: {scope: counts[scope] for scope in sorted(counts.keys() | {'main', 'test'})}
+                               for side, counts in locations.items()},
+        graphs={side: dict(methods=len(graph['methods']), pdg_nodes=len(graph['nodes']),
+                           exception_edges=sum(edge[2] == 'EXCEPTION' for edge in graph['cfg_edges']),
+                           affected_anchors=sum(hit['side'] == side.upper() for hit in report['affected_calls']))
+                for side, graph in report['graphs'].items()},
+        diagnostics=dict(total=len(report['diagnostics']), **diagnostics),
+    )
+
+
+def print_location_statistics(stats):
+    pairs = stats['statement_pairs']
+    print(f"  main statement pairs located on both sides={pairs['main']['both_located']}/{pairs['main']['total']}"
+          f"; both single={pairs['main']['both_single']}; multiple={pairs['main']['multiple']}; test pairs={pairs['test']['total']}")
+    for side, scopes in stats['change_location_sides'].items():
+        main, test = scopes['main'], scopes['test']
+        print(f"  {side} main changes located={main['located']}/{main['eligible']}"
+              f"; single={main['single']}; multiple={main['multiple']}; method entry={main['method_entry']}"
+              f"; field access={main['field_access']}; no evidence={main['without_evidence']}; test change sides={test['eligible']}")
+
+
 def coverage(report):
     counts = {side: Counter() for side in ('OLD', 'NEW', 'SHARED')}
     for diagnostic in report['diagnostics']:
@@ -60,7 +169,7 @@ def coverage(report):
 def check_coverage(report, sample, baseline=None):
     counts, anchors = coverage(report)
     categories = set().union(*(side.keys() for side in counts.values()))
-    print(f'{sample} coverage')
+    print(f'{sample} all-source diagnostics')
     print('  category                         OLD    NEW SHARED')
     for category in sorted(categories):
         print(f'  {category:30} ' + ' '.join(f'{side[category]:6}' for side in counts.values()))
@@ -165,39 +274,54 @@ def verify_artifact(report, side, folder, okio):
 
 def verify_locations(report, side, nodes):
     by_line = defaultdict(list)
+    by_formal = defaultdict(list)
+    entries = {}
+    accesses = defaultdict(set)
     for node in nodes:
+        if node['kind'] == 'ENTRY':
+            entries[node['method']] = node['id']
+        for field in (*node.get('reads', []), *node.get('writes', [])):
+            accesses[field].add(node['id'])
         if 'unit_index' in node and node.get('line'):
             by_line[node['method'], node['line']].append(node['id'])
+        if 'formal' in node:
+            by_formal[node['method'], node['formal']].append(node['id'])
     diagnostics = {
         (d.get('change_id'), d.get('mapping_index'))
         for d in report['diagnostics']
         if d.get('side') == side.upper()
-        and d['code'] in ('METHOD_NOT_ANALYZED', 'SOURCE_LINE_UNMAPPED', 'SOURCE_LOCATION_INCOMPLETE')
+        and d['code'] in ('METHOD_NOT_ANALYZED', 'SOURCE_LINE_UNMAPPED', 'SOURCE_LOCATION_INCOMPLETE',
+                          'FORMAL_PARAMETER_UNMAPPED', 'FIELD_ACCESS_UNMAPPED')
     }
-    counts = {}
-    skipped = Counter()
     for group in ('changes', 'statement_mappings'):
-        mapped = 0
         for index, row in enumerate(report[group]):
             loc = row[side + '_location']
             refs = row[side + '_jimple']
             if group == 'changes' and (row['kind'], side) in (('ADD', 'old'), ('DELETE', 'new')):
                 require(loc is None and not refs, f'{side} unexpected location on {row["id"]}')
-                skipped['wrong side'] += 1
                 continue
             if group == 'changes' and row['scope'] == 'COMMENT':
                 require(not refs, f'comment seeded on {side}: {row["id"]}')
-                skipped['comment'] += 1
                 continue
             label = (row['id'], None) if group == 'changes' else (None, index)
-            expected = by_line.get((method_id(loc), loc.get('line') if loc else None), [])
+            parameter = row.get('parameter_indices', {}).get(side + '_index') if group == 'changes' else None
+            if parameter is None:
+                expected = by_line.get((method_id(loc), loc.get('line') if loc else None), [])
+            else:
+                expected = by_formal.get((method_id(loc), parameter), [])
             require(refs == expected, f'{side} Jimple candidates for {group} {label}')
-            require(refs or label in diagnostics, f'{side} missing mapping diagnostic for {group} {label}')
-            mapped += bool(refs)
-            if group == 'changes' and not refs:
-                skipped['unmapped with diagnostic'] += 1
-        counts[group] = mapped
-    return counts, skipped
+            target = row.get('declaration_targets', {}).get(side)
+            evidence = row.get(side + '_declaration_evidence')
+            declaration_nodes = []
+            if not refs and target and (method_id(loc) or target['basis'] == 'FIELD_ACCESS'):
+                if target['basis'] == 'FIELD_ACCESS':
+                    declaration_nodes = sorted(set().union(*(accesses[field] for field in target['fields'])))
+                elif method_id(loc) in entries:
+                    declaration_nodes = [entries[method_id(loc)]]
+                require(evidence == dict(basis=target['basis'], nodes=declaration_nodes), 'invalid declaration evidence')
+            else:
+                require(evidence is None, 'unexpected declaration evidence')
+            require(refs or declaration_nodes or label in diagnostics, f'{side} missing mapping diagnostic for {group} {label}')
 
 
 def verify_statement_examples(report, sample):
@@ -241,7 +365,7 @@ def verify(report, sample, side, sha, mode='archive'):
     require(all(n['id'] == i for i, n in enumerate(nodes)), 'node index mismatch')
     for edge in [*graph['cfg_edges'], *pdg]:
         require(all(0 <= n < len(nodes) for n in edge[:2]), 'dangling graph edge')
-    located, skipped = verify_locations(report, side, nodes)
+    verify_locations(report, side, nodes)
     changes = {r['id']: r for r in report['changes']}
     require(len(changes) == len(report['changes']), 'duplicate change IDs')
     hits = [r for r in report['affected_calls'] if r['side'] == side.upper()]
@@ -283,7 +407,8 @@ def verify(report, sample, side, sha, mode='archive'):
         for cid, path in hit['forward_evidence'].items():
             current = path['seed']
             require(
-                current in changes[cid][side + '_jimple'] and changes[cid]['scope'] == 'CODE', 'invalid seed'
+                current in (changes[cid][side + '_jimple'] or changes[cid].get(side + '_declaration_evidence', {}).get('nodes', []))
+                and changes[cid]['scope'] == 'CODE', 'invalid seed'
             )
             stack = []
             outer = 0
@@ -322,12 +447,6 @@ def verify(report, sample, side, sha, mode='archive'):
         f"{sample:10} {side:3}  {len(hits):4} anchors  {kinds['EXCEPTION']:4} exception edges"
         f"  close L{close_line} <- retry guard L{guard_line} ({guard_check[0]} nodes, {guard_check[1]} caught edges)"
     )
-    total = len(report['changes'])
-    attempted = total - skipped['wrong side'] - skipped['comment']
-    print(f"  changes: total={total} attempted={attempted} located={located['changes']}"
-          f" skipped_wrong_side={skipped['wrong side']} skipped_comment={skipped['comment']}"
-          f" unmapped_with_diagnostic={skipped['unmapped with diagnostic']}")
-    print(f"  statement mapping sides located={located['statement_mappings']} / {len(report['statement_mappings'])}")
 
 
 def main():
@@ -344,9 +463,11 @@ def main():
     parser.add_argument('--pair', choices=tuple(SAMPLES), help='Check only this historical pair')
     parser.add_argument('--artifacts', action='store_true', help='Verify the JARs and manifests alongside the reports')
     parser.add_argument('--compare-archive', action='store_true', help='Compare report content with the versioned archive')
+    parser.add_argument('--statistics-output', type=Path, help='Write scoped historical statistics to this JSON file')
     parser.add_argument('--okio', type=Path, default=Path(os.environ.get('RECOVERY_ASSETS', ROOT / '.assets'))
                         / 'work/jars/okio-1.6.0.jar', help='Okio dependency to verify with --artifacts')
     args = parser.parse_args()
+    statistics = {}
     for sample, commits in SAMPLES.items():
         if args.pair and sample != args.pair:
             continue
@@ -377,6 +498,15 @@ def main():
             )
         if args.compare_archive:
             verify_archive_match(report, sample)
+        statistics[sample] = historical_statistics(report)
+        print_location_statistics(statistics[sample])
+    if args.statistics_output:
+        output = args.statistics_output.resolve()
+        inputs = {(root / sample / REPORT).resolve() for root in (args.root, ARCHIVE, args.baseline)
+                  if root is not None for sample in SAMPLES}
+        require(output not in inputs, 'statistics output must differ from analysis reports')
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(statistics, indent=2) + '\n', encoding='utf-8')
     print(f'Verified {args.pair} historical pair.' if args.pair else 'Verified both historical pairs.')
 
 

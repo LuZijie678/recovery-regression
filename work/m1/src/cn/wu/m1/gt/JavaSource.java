@@ -32,6 +32,7 @@ final class JavaSource {
     final CompilationUnit unit;
     final Tree root;
     final Map<Tree, MethodDeclaration> methods = new LinkedHashMap<>();
+    final Map<Tree, FieldDeclaration> fields = new LinkedHashMap<>();
     final Map<Tree, ASTNode> owners = new IdentityHashMap<>();
     final Map<Tree, Statement> statements = new LinkedHashMap<>();
     final List<ASTNode> types = new ArrayList<>();
@@ -98,7 +99,7 @@ final class JavaSource {
                         initializations.add(new Initialization(variable.getInitializer(), owner, staticField));
                     }
                 }
-                if (node instanceof MethodDeclaration || node instanceof Statement || types.contains(node)) {
+                if (node instanceof MethodDeclaration || node instanceof FieldDeclaration || node instanceof Statement || types.contains(node)) {
                     nodes.put(new NodeKey(node.getClass().getSimpleName(), node.getStartPosition(), node.getLength()), node);
                 }
             }
@@ -112,6 +113,7 @@ final class JavaSource {
             if (node.getType().name.equals("Javadoc")) comments.add(node);
             ASTNode candidate = nodes.get(new NodeKey(node.getType().name, node.getPos(), node.getLength()));
             if (candidate instanceof MethodDeclaration method) methods.put(node, method);
+            if (candidate instanceof FieldDeclaration field) fields.put(node, field);
             if (candidate instanceof AbstractTypeDeclaration || candidate instanceof AnonymousClassDeclaration) {
                 owners.put(node, candidate);
             }
@@ -126,6 +128,27 @@ final class JavaSource {
     }
 
     private record NodeKey(String type, int position, int length) {}
+
+    Map<String, Object> declarationTarget(Tree node) {
+        if (node == null) return null;
+        if (methods.containsKey(node) || node.getType().name.equals("Modifier") && methods.containsKey(node.getParent())) {
+            return Map.of("basis", "METHOD_ENTRY");
+        }
+        FieldDeclaration field = fields.get(node);
+        if (field == null || binaryName(declaringType(field)) == null) return null;
+        List<String> signatures = new ArrayList<>();
+        for (Object item : field.fragments()) {
+            IVariableBinding binding = ((VariableDeclarationFragment) item).resolveBinding();
+            if (binding == null || binding.isRecovered() || binding.getDeclaringClass() == null) return null;
+            ITypeBinding type = binding.getType().getErasure();
+            ITypeBinding base = type.isArray() ? type.getElementType() : type;
+            String name = base.isPrimitive() ? base.getName() : base.getBinaryName();
+            String owner = binding.getDeclaringClass().getBinaryName();
+            if (typeDescriptor(type) == null || name == null || owner == null) return null;
+            signatures.add("<" + owner + ": " + name + "[]".repeat(type.getDimensions()) + " " + binding.getName() + ">");
+        }
+        return Map.of("basis", "FIELD_ACCESS", "fields", signatures);
+    }
 
     private static String[] strings(JsonObject side, String key) {
         var values = side.getAsJsonArray(key);
@@ -145,6 +168,33 @@ final class JavaSource {
     Tree ownerOf(Tree node) {
         for (Tree current = node; current != null; current = current.getParent()) {
             if (owners.containsKey(current)) return current;
+        }
+        return null;
+    }
+
+    Tree formalOf(Tree node) {
+        for (Tree current = node; current != null; current = current.getParent()) {
+            if (methods.containsKey(current.getParent())) {
+                return current.getType().name.equals("SingleVariableDeclaration") ? current : null;
+            }
+        }
+        return null;
+    }
+
+    Integer formalIndex(Tree formal) {
+        if (formal == null) return null;
+        MethodDeclaration method = methods.get(formal.getParent());
+        int implicit = 0;
+        if (method.isConstructor()) {
+            IMethodBinding binding = method.resolveBinding();
+            ITypeBinding owner = binding == null ? null : binding.getDeclaringClass();
+            if (owner == null) return null;
+            if (owner.isEnum()) implicit = 2;
+            else if (owner.isMember() && !Modifier.isStatic(owner.getModifiers())) implicit = 1;
+        }
+        var parameters = method.parameters();
+        for (int i = 0; i < parameters.size(); i++) {
+            if (((SingleVariableDeclaration) parameters.get(i)).getStartPosition() == formal.getPos()) return implicit + i;
         }
         return null;
     }

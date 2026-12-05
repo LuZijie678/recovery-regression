@@ -1,0 +1,154 @@
+M1 reproduction run
+started    : 2026-12-05 11:13:51 +08:00
+repo       : E:\课题\recovery-regression
+powershell : 7.6.9
+os         : Microsoft Windows NT 10.0.26300.0
+git        : git version 2.56.1.windows.1
+java       : openjdk version "17.0.21" 2026-10-20
+java home  : E:\课题\recovery-regression\.assets\tools\jdk17
+python     : Python 3.13.17
+pairs      : fix, introduce
+depth      : 1
+output     : E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205
+inputs[fix] : old.jar ac83d8057edfec80  new.jar b08c83910d053e5b  change_set.json 59bfcd7431d463b5
+inputs[introduce] : old.jar 6488bec7bb780b41  new.jar 0803e171f738d923  change_set.json 86c9abd74f605d97
+
+python E:\课题\recovery-regression\work\m1\analyze_changes.py --change-set E:\课题\recovery-regression\work\m1\out\declarations-20261205\fix\change_set.json --old-jar E:\课题\recovery-regression\work\m1\out\declarations-20261205\fix\old.jar --new-jar E:\课题\recovery-regression\work\m1\out\declarations-20261205\fix\new.jar --old-classpath E:\课题\recovery-regression\.assets\work\jars\okio-1.6.0.jar --new-classpath E:\课题\recovery-regression\.assets\work\jars\okio-1.6.0.jar --old-hooks E:\课题\recovery-regression\work\harness\hooks\okhttp-3.2.0.hooks --new-hooks E:\课题\recovery-regression\work\harness\hooks\okhttp-3.3.0.hooks --depth 1 --output E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205\fix\program_analysis.json.gz
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+PARTIAL  E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205\fix\program_analysis.json.gz  anchors=488
+python E:\课题\recovery-regression\work\m1\verify_b_evidence.py --root E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205 --pair fix --mode result --compare-archive
+fix all-source diagnostics
+  category                         OLD    NEW SHARED
+  ARTIFACT_PROVENANCE_DECLARED        1      1      0
+  JVM_LOCATION_UNRESOLVED             0      1      0
+  METHOD_SIGNATURE_CHANGED            0      0      4
+  MOVE_MAPPING_UNRESOLVED             1      0      0
+  depth cutoff                      252    256      0
+  heap scope                         57     57      0
+  missing class                       2      2      0
+  missing stage                      10     11      0
+  source location                   963    974      0
+  unresolved call                   671    671      0
+fix        old   244 anchors   535 exception edges  close L361 <- retry guard L357 (155 nodes, 4 caught edges)
+fix        new   244 anchors   535 exception edges  close L361 <- retry guard L357 (157 nodes, 4 caught edges)
+fix        analysis matches the versioned archive apart from compiler and JAR hashes
+  main statement pairs located on both sides=746/785; both single=215; multiple=531; test pairs=924
+  old main changes located=8/8; single=0; multiple=8; method entry=0; field access=0; no evidence=0; test change sides=0
+  new main changes located=12/12; single=4; multiple=8; method entry=0; field access=0; no evidence=0; test change sides=11
+Verified fix historical pair.
+python E:\课题\recovery-regression\work\m1\review_anchor.py E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205\fix\program_analysis.json.gz --side new --exact-method okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; --line 361 --change c28
+NEW  status=PARTIAL  commit=51e4e39842596ece3d0d2c327911a7702607cb3e
+
+ANCHOR 1724  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L361  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+CHANGES c17, c18, c19, c20, c21, c22, c25, c28
+FORWARD c28  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L319  if $z2 == 0 goto $z7 = 0
+  CONTROL -> okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L321  return $z8
+  RETURN -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L?  CALL_OUTCOME
+  DATA_LOCAL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L353  if $z1 != 0 goto $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+  CONTROL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+  DATA_LOCAL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  $z2 = virtualinvoke $r4.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+  UNKNOWN_CALL_SUMMARY -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L?  CALL_OUTCOME
+  DATA_LOCAL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  if $z2 != 0 goto r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+  CONTROL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L361  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+BACKWARD 157 nodes; 21 guards
+  okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L208  if r0 == null goto $r55 = r1
+  okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L212  if r54 == null goto $r36 = r0
+  okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L217  if $b0 == 0 goto virtualinvoke r53.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>("Transfer-Encoding", "chunked")
+  okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L233  if $z6 == 0 goto z7 = 1
+  okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L249  if r70 == null goto $r48 = virtualinvoke r69.<okhttp3.internal.http.RouteException: java.io.IOException getLastConnectException()>()
+  okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L269  if 0 == 0 goto $r65 = r1
+  okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L259  if r73 == null goto throw r72
+  okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L269  if 0 == 0 goto $r65 = r1
+  okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L292  if $z1 != 0 goto $r11 = r76
+  okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L418  if $r1 == null goto $r2 = r0.<okhttp3.internal.http.HttpEngine: okio.Sink requestBodyOut>
+  okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L421  if $r2 == null goto $r12 = r0
+  okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L425  if $r15 == null goto $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L353  if $z1 != 0 goto $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  if $z2 != 0 goto r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L313  if $r1 == null goto $r11 = r2
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L317  if $r11 == null goto $z6 = 1
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L317  if $z5 == 0 goto $z6 = 0
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L318  if $r3 == null goto $r8 = r0
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L318  if $z3 == 0 goto $z7 = 0
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L319  if $z2 == 0 goto $z7 = 0
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L319  if z0 != 0 goto return 1
+STAGES ['RECOVER', 'RECOVER_EXCEPTION']
+python E:\课题\recovery-regression\work\m1\analyze_changes.py --change-set E:\课题\recovery-regression\work\m1\out\declarations-20261205\introduce\change_set.json --old-jar E:\课题\recovery-regression\work\m1\out\declarations-20261205\introduce\old.jar --new-jar E:\课题\recovery-regression\work\m1\out\declarations-20261205\introduce\new.jar --old-classpath E:\课题\recovery-regression\.assets\work\jars\okio-1.6.0.jar --new-classpath E:\课题\recovery-regression\.assets\work\jars\okio-1.6.0.jar --old-hooks E:\课题\recovery-regression\work\harness\hooks\okhttp-3.2.0-early.hooks --new-hooks E:\课题\recovery-regression\work\harness\hooks\okhttp-3.2.0-early.hooks --depth 1 --output E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205\introduce\program_analysis.json.gz
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+PARTIAL  E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205\introduce\program_analysis.json.gz  anchors=886
+python E:\课题\recovery-regression\work\m1\verify_b_evidence.py --root E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205 --pair introduce --mode result --compare-archive
+introduce all-source diagnostics
+  category                         OLD    NEW SHARED
+  ARTIFACT_PROVENANCE_DECLARED        1      1      0
+  FIELD_ACCESS_UNMAPPED               1      1      0
+  JVM_LOCATION_UNRESOLVED             0     15      0
+  METHOD_MAPPING_UNRESOLVED           0      0      1
+  METHOD_SIGNATURE_CHANGED            0      0      1
+  MOVE_MAPPING_UNRESOLVED             1      0      0
+  STATEMENT_MAPPING_UNRESOLVED        0      0      4
+  depth cutoff                      541    495      0
+  heap scope                        102    103      0
+  missing class                       8      8      0
+  missing stage                     204    183      0
+  source location                  2694   2722      0
+  unresolved call                  1232   1231      0
+introduce  old   453 anchors   738 exception edges  close L379 <- retry guard L375 (153 nodes, 2 caught edges)
+introduce  new   433 anchors   745 exception edges  close L357 <- retry guard L353 (155 nodes, 4 caught edges)
+introduce  analysis matches the versioned archive apart from compiler and JAR hashes
+  main statement pairs located on both sides=1138/1189; both single=281; multiple=857; test pairs=2635
+  old main changes located=80/88; single=30; multiple=50; method entry=7; field access=1; no evidence=0; test change sides=9
+  new main changes located=58/64; single=23; multiple=35; method entry=2; field access=2; no evidence=2; test change sides=35
+Verified introduce historical pair.
+python E:\课题\recovery-regression\work\m1\review_anchor.py E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205\introduce\program_analysis.json.gz --side new --exact-method okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; --line 357 --change c44
+NEW  status=PARTIAL  commit=3b44fa37675c1d68298283ae4b8b45cd5771888d
+
+ANCHOR 3608  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+CHANGES c44, c45, c72
+FORWARD c44  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L294  $r46 = r1.<okhttp3.Call: okhttp3.internal.http.HttpEngine engine>
+  ACTUAL_FORMAL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L?  r0 := @this: okhttp3.internal.http.HttpEngine
+  DATA_LOCAL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+BACKWARD 155 nodes; 21 guards
+  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L254  if r0 == null goto $r55 = r1
+  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L258  if r54 == null goto $r36 = r0
+  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L263  if $b0 == 0 goto virtualinvoke r53.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>("Transfer-Encoding", "chunked")
+  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L279  if $z6 == 0 goto z7 = 1
+  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L295  if r70 == null goto $r48 = virtualinvoke r69.<okhttp3.internal.http.RouteException: java.io.IOException getLastConnectException()>()
+  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L315  if 0 == 0 goto $r65 = r1
+  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L305  if r73 == null goto throw r72
+  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L315  if 0 == 0 goto $r65 = r1
+  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L338  if $z1 != 0 goto $r11 = r76
+  okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L415  if $r1 == null goto $r2 = r0.<okhttp3.internal.http.HttpEngine: okio.Sink requestBodyOut>
+  okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L418  if $r2 == null goto $r12 = r0
+  okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L422  if $r15 == null goto $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L349  if $z0 != 0 goto $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L353  if $z1 != 0 goto r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L303  if $r1 == null goto $r11 = r2
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L307  if $r11 == null goto $z4 = 1
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L307  if $z3 == 0 goto $z4 = 0
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L308  if $r3 == null goto $r8 = r0
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L308  if $z2 == 0 goto $z5 = 0
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L309  if $z1 == 0 goto $z5 = 0
+  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L309  if z0 != 0 goto return 1
+STAGES ['RECOVER', 'RECOVER_EXCEPTION', 'SA_RECOVER_DECISION']
+
+summary
+  elapsed : 32.4 s
+  result  : ALL STEPS EXIT 0
+  fix        1/3 静态分析         exit 0
+  fix        2/3 归档比对         exit 0
+  fix        3/3 锚点展开         exit 0
+  introduce  1/3 静态分析         exit 0
+  introduce  2/3 归档比对         exit 0
+  introduce  3/3 锚点展开         exit 0
+  output  : E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205
+  log     : E:\课题\recovery-regression\work\m1\out\repro-declarations-20261205\repro.log

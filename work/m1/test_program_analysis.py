@@ -12,7 +12,7 @@ import zipfile
 from analyze_changes import M1, ROOT, method_id
 from change_set import OUT, digest
 from dependence import Graph
-from verify_b_evidence import ARCHIVE, SAMPLES, read_report, verify
+from verify_b_evidence import ARCHIVE, SAMPLES, historical_statistics, read_report, verify
 
 FIX = M1 / 'fixtures'
 JAVA = Path(
@@ -85,6 +85,66 @@ class AnalysisTests(unittest.TestCase):
         anchor['backward_slice'].append(len(report['graphs']['old']['nodes']))
         with self.assertRaisesRegex(ValueError, 'invalid slice node'):
             verify(report, 'fix', 'old', sha)
+
+    def test_history_statistics_count_production_locations_and_both_sides_of_pairs(self):
+        report = read_report(ARCHIVE / 'fix')
+        stats = historical_statistics(report)
+        self.assertEqual(12, stats['change_location_sides']['new']['main']['eligible'])
+        self.assertEqual(11, stats['change_location_sides']['new']['test']['eligible'])
+        self.assertEqual(1865, stats['diagnostics']['test_related'])
+        pair = next(row for row in report['statement_mappings'] if row['old_jimple'] and row['new_jimple'])
+        pair['old_jimple'] = []
+        pairs = historical_statistics(report)['statement_pairs']['main']
+        self.assertEqual((785, 745, 40), (pairs['total'], pairs['both_located'], pairs['unlocated']))
+        self.assertEqual(pairs['both_located'], pairs['both_single'] + pairs['multiple'])
+
+    def test_declarations_use_exact_method_and_field_evidence(self):
+        old, new = self.tmp / 'old', self.tmp / 'new'
+        jars = []
+        for folder, body in ((old, ''), (new, '  int value;\n  int unused;\n'
+                                               '  int read(int x) {\n    value = x;\n    return value;\n  }\n')):
+            folder.mkdir()
+            path = folder / 'C.java'
+            path.write_text('public class C {\n' + body + '}\n', encoding='utf-8')
+            jars.append(self.compile(path, folder.name))
+        result = self.analyze(*jars, '--old', old, '--new', new)
+        rows = {row['new_location']['line']: row for row in result['changes']
+                if row.get('declaration_targets', {}).get('new') and row['new_location']}
+        nodes = result['graphs']['new']['nodes']
+        hits = rows[2]['new_declaration_evidence']['nodes']
+        self.assertTrue(hits)
+        self.assertTrue(all('<C: int value>' in nodes[i].get('reads', []) + nodes[i].get('writes', []) for i in hits))
+        self.assertEqual([], rows[3]['new_declaration_evidence']['nodes'])
+        self.assertTrue(any(d['code'] == 'FIELD_ACCESS_UNMAPPED' and d.get('change_id') == rows[3]['id']
+                            for d in result['diagnostics']))
+        [entry] = rows[4]['new_declaration_evidence']['nodes']
+        self.assertEqual(('ENTRY', 'C#read(I)I'), (nodes[entry]['kind'], nodes[entry]['method']))
+        self.assertFalse(rows[4]['new_jimple'])
+
+    def test_parameter_addition_and_deletion_use_formal_index(self):
+        old, new = self.tmp / 'old', self.tmp / 'new'
+        jars = []
+        original = ('public class C {\n  public int f(long seed, int value) {\n'
+                    '    return value + (int) seed;\n  }\n}\n')
+        for folder, content in ((old, original), (new, original.replace('int value', 'boolean enabled, int value'))):
+            folder.mkdir()
+            source = folder / 'C.java'
+            source.write_text(content, encoding='utf-8')
+            jars.append(self.compile(source, folder.name))
+        for kind, first, second, inputs, side, other in (
+            ('ADD', old, new, jars, 'new', 'old'), ('DELETE', new, old, jars[::-1], 'old', 'new')
+        ):
+            with self.subTest(kind=kind):
+                result = self.analyze(*inputs, '--old', first, '--new', second)
+                edits = [row for row in result['changes'] if 'parameter_indices' in row]
+                self.assertEqual(1, len(edits))
+                edit = edits[0]
+                self.assertEqual(kind, edit['kind'])
+                self.assertIsNone(edit[other + '_location'])
+                self.assertEqual({side + '_index': 1, other + '_index': None}, edit['parameter_indices'])
+                nodes = result['graphs'][side]['nodes']
+                [matched] = edit[side + '_jimple']
+                self.assertEqual(('C#f(JZI)I', 1), (nodes[matched]['method'], nodes[matched]['formal']))
 
     def test_real_a_to_b_outer_guard_exception_and_context(self):
         base = FIX / 'b-guard'

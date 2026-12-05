@@ -56,11 +56,11 @@ python work/m1/change_set.py --repo $history --old $old --new $new `
 | `HttpEngine.java` | `sendRequest` 的 Javadoc 变化为 `COMMENT`。`recover` 的两组描述符各加入一个 `Z`，调用处传递 `routeException`。 |
 | `StreamAllocation.java` | `recover` 与 `isRecoverable` 的描述符增加 `Z`。第 336 行把 `SocketTimeoutException` 条件与 `routeException` 合取，旧、新返回语句被对应。 |
 
-输出的 30 条变更均至少有一侧落在原始补丁的增删行，其中 12 条为双侧代码修改。用 `javap -p -s -l` 对两侧 `StreamAllocation` 核对了 `isRecoverable` 的 JVM 描述符和第 336 行。两侧提交号均来自 Git 对象。
+12 月 5 日复验的 30 条变更均至少有一侧落在原始补丁的增删行，四处新增形参只记录新侧位置。用 `javap -p -s -l` 对两侧 `StreamAllocation` 核对了 `isRecoverable` 的 JVM 描述符和第 336 行。两侧提交号均来自 Git 对象。
 
 ### 引入提交对
 
-报告的 12 个文件与 `git diff --name-only` 一致。179 条变更均至少有一侧落在原始补丁的增删行。Git 模式直接使用提交差异的增删行约束 AST 动作和注释记录。
+报告的 12 个文件与 `git diff --name-only` 一致。12 月 5 日复验排除了 10 条相同导入的重排，保留的 169 条变更均至少有一侧落在原始补丁的增删行。Git 模式直接使用提交差异的增删行约束 AST 动作和注释记录。
 
 | 文件 | 复核位置与结果 |
 |---|---|

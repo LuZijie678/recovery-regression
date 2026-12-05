@@ -102,6 +102,29 @@ def read_input(args, directory):
         ):
             raise ValueError('Invalid change ID or kind.')
         ids.add(change['id'])
+        targets = change.get('declaration_targets', {})
+        if not isinstance(targets, dict):
+            raise ValueError(f"Invalid declaration targets for {change['id']}.")
+        for side, target in targets.items():
+            loc = change.get(side + '_location') or {}
+            if side not in SIDES or not loc or not isinstance(target, dict):
+                raise ValueError(f"Invalid declaration target for {change['id']}.")
+            if target.get('basis') == 'FIELD_ACCESS':
+                fields = target.get('fields')
+                owner = loc.get('binary_class_name')
+                if not owner or not isinstance(fields, list) or not fields or not all(
+                    isinstance(field, str) and field.startswith('<' + owner + ': ') and field.endswith('>')
+                    for field in fields
+                ):
+                    raise ValueError(f"Invalid field target for {change['id']}.")
+            elif target.get('basis') != 'METHOD_ENTRY':
+                raise ValueError(f"Unknown declaration target for {change['id']}.")
+        if 'parameter_indices' in change:
+            indices = change['parameter_indices']
+            if not isinstance(indices, dict) or any(
+                index is not None and (type(index) is not int or index < 0) for index in indices.values()
+            ):
+                raise ValueError(f"Invalid JVM parameter index for {change['id']}.")
     for side in SIDES:
         if not isinstance(report.get(side + '_version'), dict):
             raise ValueError(f'Missing {side}_version.')
@@ -125,12 +148,39 @@ def locate(report, side, graph, note):
                 if (row['kind'], side) in (('ADD', 'old'), ('DELETE', 'new')):
                     continue
             key = method_id(loc)
-            if not key or not loc.get('line'):
+            declaration = row.get('declaration_targets', {}).get(side) if group == 'changes' else None
+            field = declaration and declaration['basis'] == 'FIELD_ACCESS'
+            if not field and (not key or not loc.get('line')):
                 note('SOURCE_LOCATION_INCOMPLETE', location=loc, **details)
                 continue
-            refs.extend(graph.lines.get((key, loc['line']), []))
+            parameter = row.get('parameter_indices', {}).get(side + '_index') if group == 'changes' else None
+            if parameter is None and key and loc.get('line'):
+                refs.extend(graph.lines.get((key, loc['line']), []))
+            elif parameter is not None:
+                formal = graph.entries.get(key, {}).get('formals', {}).get(str(parameter))
+                if formal is not None:
+                    refs.append(formal)
+            if not refs and declaration:
+                if field:
+                    access = set()
+                    for signature in declaration['fields']:
+                        writes, reads = graph.heap.get(signature, ([], []))
+                        access.update(writes)
+                        access.update(reads)
+                    candidates = sorted(access)
+                else:
+                    candidates = [graph.methods[key]['entry']] if key in graph.methods else []
+                row[side + '_declaration_evidence'] = dict(basis=declaration['basis'], nodes=candidates)
+                if candidates:
+                    seeds[row['id']] = candidates
+                else:
+                    note('FIELD_ACCESS_UNMAPPED' if field else 'METHOD_NOT_ANALYZED', location=loc, **details)
+                continue
             if not refs:
-                code = 'METHOD_NOT_ANALYZED' if key not in graph.methods else 'SOURCE_LINE_UNMAPPED'
+                if key not in graph.methods:
+                    code = 'METHOD_NOT_ANALYZED'
+                else:
+                    code = 'SOURCE_LINE_UNMAPPED' if parameter is None else 'FORMAL_PARAMETER_UNMAPPED'
                 note(code, location=loc, **details)
             elif group == 'changes':
                 seeds[row['id']] = refs
@@ -295,6 +345,8 @@ MESSAGES = {
     'CALL_TARGET_INCOMPLETE': 'An open dispatch or unavailable body has unknown effects.',
     'HEAP_SCOPE_LIMIT': 'Field/array may communicate beyond local order and the modeled direct caller/callee pairs.',
     'SOURCE_LINE_UNMAPPED': 'No tagged unit at this exact method and source line.',
+    'FORMAL_PARAMETER_UNMAPPED': 'No formal identity unit at this JVM parameter index.',
+    'FIELD_ACCESS_UNMAPPED': 'No read or write of the declared field in the analyzed method graphs.',
     'METHOD_NOT_ANALYZED': 'No graph for this exact binary owner, method and descriptor.',
     'SOURCE_LOCATION_INCOMPLETE': 'A required source coordinate is missing.',
     'HOOK_TABLE_UNAVAILABLE': 'No static hook rules supplied for this side.',
@@ -389,7 +441,8 @@ def main():
                     if report['graphs'][side]['status'] == 'OK':
                         report['graphs'][side]['status'] = 'PARTIAL'
             report['jimple_match_basis'] = (
-                'Exact side, binary owner, method name, JVM descriptor, and tagged source line; all same-line candidates retained.'
+                'Exact side, binary owner, method name, and JVM descriptor. '
+                'Use the JVM formal index when supplied, otherwise retain all tagged same-line candidates.'
             )
             statuses = {v['status'] for v in report['graphs'].values()}
             report['status'] = next(iter(statuses)) if len(statuses) == 1 else 'PARTIAL'

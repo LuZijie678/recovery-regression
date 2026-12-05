@@ -9,7 +9,7 @@
       2. verify_b_evidence.py 与 docs/evidence/m1/b-history 归档逐字段对比
       3. review_anchor.py     展开一个代表性锚点的前向依赖与后向切片
 
-    只消费 work/m1/out/okhttp-<pair>/ 下已有的输入，不重建快照。
+    使用 -InputRoot 下按历史样本命名的目录，默认读取 work/m1/out/okhttp-<pair>/。
     需要从上游 Git 对象重建快照时，改用 work/m1/run_b_history.ps1。
 
     日志同时写入屏幕和文件，抬头含运行环境与输入 JAR 哈希，便于归档留痕。
@@ -27,6 +27,9 @@ param(
 
     # 输出根目录。留空则在 work/m1/out/ 下建带时间戳的目录。
     [string] $OutputRoot,
+
+    # run_b_history.ps1 生成的快照根目录，包含 introduce/ 和 fix/。
+    [string] $InputRoot,
 
     # 调用深度，与 analyze_changes.py 的 --depth 对应。
     [ValidateRange(0, 5)]
@@ -99,6 +102,11 @@ function Resolve-RepoPath([string] $path) {
     return [IO.Path]::GetFullPath((Join-Path $repo $path))
 }
 
+function Get-InputFolder([string] $name) {
+    if ($InputRoot) { return (Join-Path (Resolve-RepoPath $InputRoot) $name) }
+    return (Join-Path $m1 "out/okhttp-$name")
+}
+
 function Get-ShortHash([string] $path) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return 'MISSING' }
     (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.Substring(0, 16).ToLowerInvariant()
@@ -127,7 +135,7 @@ if (-not $python) { throw 'PATH 中找不到 python。' }
 
 $missing = @()
 foreach ($name in $pairs) {
-    $input = Join-Path $m1 "out/okhttp-$name"
+    $input = Get-InputFolder $name
     foreach ($file in 'change_set.json', 'old.jar', 'new.jar') {
         $path = Join-Path $input $file
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { $missing += $path }
@@ -156,6 +164,8 @@ Set-Content -LiteralPath $Log -Value @(
     "started    : $($started.ToString('yyyy-MM-dd HH:mm:ss zzz'))"
     "repo       : $repo"
     "powershell : $($PSVersionTable.PSVersion)"
+    "os         : $([Environment]::OSVersion.VersionString)"
+    "git        : $(& git --version)"
     "java       : $javaVersion"
     "java home  : $jdk"
     "python     : $((& $python.Source --version 2>&1))"
@@ -165,7 +175,7 @@ Set-Content -LiteralPath $Log -Value @(
 ) -Encoding utf8
 
 foreach ($name in $pairs) {
-    $input = Join-Path $m1 "out/okhttp-$name"
+    $input = Get-InputFolder $name
     Add-Content -LiteralPath $Log -Encoding utf8 -Value @(
         "inputs[$name] : old.jar $((Get-ShortHash (Join-Path $input 'old.jar')))  new.jar $((Get-ShortHash (Join-Path $input 'new.jar')))  change_set.json $((Get-ShortHash (Join-Path $input 'change_set.json')))"
     )
@@ -220,7 +230,7 @@ $results = @()
 $failed = $false
 
 foreach ($name in $pairs) {
-    $input = Join-Path $m1 "out/okhttp-$name"
+    $input = Get-InputFolder $name
     $report = Join-Path $OutputRoot "$name/program_analysis.json.gz"
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $report) | Out-Null
 
