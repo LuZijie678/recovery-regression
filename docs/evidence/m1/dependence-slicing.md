@@ -1,8 +1,8 @@
 # M1 B 历史验收记录
 
-2026-12-01 完成两组 [A+B 联合复验](#ab-联合复验)。2026-12-05 修正导入重排与形参定位后，两组均重新构建并归档。
+2026-12-01 完成两组 [A+B 联合复验](#ab-联合复验)。2026-12-05 修正导入重排与形参定位。2026-12-06 增加条件候选筛选和分起点守卫后，两组均重新构建并归档。
 
-两组归档使用 Windows 和 Temurin JDK 17.0.21。四个快照均由 `build_okhttp_snapshot.py` 从上游 Git 对象构建，使用 Soot 4.5.0 和 Okio 1.6.0。分析调用深度为 1，四侧实际均到达 1。运行步骤见[代码导读](../../../work/m1/B-GUIDE.md)。
+当前归档使用 Linux 和 Amazon Corretto（javac 17.0.21.1）。四个快照均由 `build_okhttp_snapshot.py` 从上游 Git 对象构建，使用 Soot 4.5.0 和 Okio 1.6.0。分析调用深度为 1，四侧实际均到达 1。运行步骤见[代码导读](../../../work/m1/B-GUIDE.md)。
 
 | 历史样本 | A 变更数 | A 语句对应数 | 旧 / 新方法图 | 旧 / 新受影响锚点 | 旧 / 新 CFG 处理器异常边 | 完整输出 |
 |---|---:|---:|---:|---:|---:|---|
@@ -15,12 +15,12 @@
 
 | 样本与侧 | 完整上游提交 | 本次 JAR 的 SHA-256 |
 |---|---|---|
-| 引入旧 | `00c9db7859ed4edac380b25c3be61afd9ece0e5d` | `6488bec7bb780b415bae9093d6f74ca693d343912a8ba5af8b45ee5a501e4a9a` |
-| 引入新 | `3b44fa37675c1d68298283ae4b8b45cd5771888d` | `0803e171f738d923409b25cd45be3948d25af4cb5e29da654051024710764343` |
-| 修复旧 | `c9ad163e92fe252f23b743d694f68967a29eae7c` | `ac83d8057edfec80756c9721191691e1ded14f7256b9f446489a78b8ad35bd2e` |
-| 修复新 | `51e4e39842596ece3d0d2c327911a7702607cb3e` | `b08c83910d053e5bc7f3bf02f34b1ea92a704a032260766de283a53422d7393b` |
+| 引入旧 | `00c9db7859ed4edac380b25c3be61afd9ece0e5d` | `cc8c1f0553f90c0947ef7ec42dfda67d052c4485194f2c0b389ecfdde68a9b32` |
+| 引入新 | `3b44fa37675c1d68298283ae4b8b45cd5771888d` | `42e163369e231d8f51e4686669fa7607b8667b2c804b77aeaf7a746f1a8dc8a5` |
+| 修复旧 | `c9ad163e92fe252f23b743d694f68967a29eae7c` | `5e08850b948743cb9ba7695e28abf693bee1e5b3bb45087b92b7e631fd9f515d` |
+| 修复新 | `51e4e39842596ece3d0d2c327911a7702607cb3e` | `f911234986b99c8a85f3b01d12589a34e2aae15cc07731da11f8450f4a02b9dc` |
 
-两组归档的 JAR 哈希与 [A 的 Windows 构建记录](diff-mapping.md)一致。每侧用同批次的 JAR、构建清单、A 的 `change_set` 与 B 实测哈希核对工件溯源。
+[上轮 Windows 构建](diff-mapping.md)的 JAR 哈希另有记录。每侧用同批次的 JAR、构建清单、A 的 `change_set` 与 B 实测哈希核对工件溯源。
 
 ## 四处源码对照
 
@@ -68,7 +68,7 @@
 
 其余 81 对均完成双侧核查。77 对取得结构证据，包括 34 对 `try` 的异常表及 Jimple trap 候选、22 对 `case/default` 的跳转目标、10 对循环的回边、11 对局部声明的槽及存储。另有 4 对 `continue` 找到了所属循环和回边，具体哪条边由该源码语句产生仍缺少可确认的证据。
 
-按调用、守卫、返回和异常四类，每组各追加抽查 8 对。14 对候选可解释为同一源码操作的组成指令。两组各有一对 `if (canceled)` 的行级候选混入了两个异常捕获单元。引入组 `Call.getResponse` 对应第 279 行，修复组 `RealCall.getResponse` 对应第 233 行。两组各有 6 对抽样候选出现在新版 `close()` 的代表性切片中。逐侧字节码位置、图节点及抽查文本见 [statement-evidence.json](statement-evidence.json)。
+按调用、守卫、返回和异常四类，每组抽查 8 对。上轮发现的两处 `if (canceled)` 分别位于引入组 `Call.getResponse` 第 279 行、修复组 `RealCall.getResponse` 第 233 行。四侧的原始列表各有 5 个单元，筛选后各保留 3 个，两个异常捕获入口均可从原始列表和异常表回查。重试开关的读字段、getter 和跳转仍保留。按语句对计，引入组共 8 对、修复组共 4 对在双侧应用了筛选。这两组历史输入没有代码变更种子触发筛选，种子筛选另由 B 测试覆盖。逐侧抽查见 [statement-evidence.json](statement-evidence.json)。
 
 抽查了下表五对多候选语句。各候选对应同一源码操作的组成指令，表中结论限于这五对。
 
@@ -79,6 +79,34 @@
 | 引入 `StreamAllocation.isRecoverable` 349 → 326 | 旧侧返回常量，新侧执行类型判断并返回 |
 | 修复 `HttpEngine.recover` 353 → 353 | 读取接收者、调用 `recover`、按返回值跳转，调用签名反映新增布尔参数 |
 | 修复 `StreamAllocation.isRecoverable` 336 → 336 | 新侧类型判断后增加对布尔参数的短路判断，再返回结果 |
+
+## c28 调用守卫与分析范围对照
+
+在同批修复组的 JAR、A 产物和 hook 表上，只调整额外分析类与深度。下表均指新侧 `HttpEngine.recover` 第 361 行同一个 `close()`。
+
+| 额外分析类 | 深度 | 完整切片节点 | 守卫数 | 新侧方法图 | 重试 getter 方法体的返回能否在切片中核对 |
+|---|---:|---:|---:|---:|---|
+| 无 | 1 | 157 | 21 | 123 | 方法体未展开 |
+| `okhttp3.OkHttpClient` | 1 | 162 | 21 | 157 | 可以，第 302 行 |
+| `okhttp3.OkHttpClient` | 2 | 1003 | 97 | 157 | 可以，第 302 行 |
+
+三组都保留第 357 行的直接守卫。默认深度 1 下，调用点侧有 18 个守卫，结果侧有 21 个，两侧共有 18 个。结果侧独有的三个判断在 `close()` 内部第 418、421、425 行。扩大范围后 getter 的显式返回边进入切片，开放虚分派的摘要仍保留，`c28` 展示的一条前向见证仍经过该摘要。
+
+如需复现，先用 `work/m1/run_b_history.ps1 -Pair fix` 生成输入，再从仓库根执行如下 PowerShell 命令。默认结果位于同一输入目录，两个实验报告各写入独立文件。
+
+```powershell
+$dir = 'work/m1/out/b-history/fix'
+$assets = if ($env:RECOVERY_ASSETS) { $env:RECOVERY_ASSETS } else { '.assets' }
+$okio = Join-Path $assets 'work/jars/okio-1.6.0.jar'
+foreach ($depth in 1, 2) {
+    python work/m1/analyze_changes.py --change-set "$dir/change_set.json" `
+      --old-jar "$dir/old.jar" --new-jar "$dir/new.jar" `
+      --old-classpath $okio --new-classpath $okio `
+      --old-hooks work/harness/hooks/okhttp-3.2.0.hooks --new-hooks work/harness/hooks/okhttp-3.3.0.hooks `
+      --old-owner okhttp3.OkHttpClient --new-owner okhttp3.OkHttpClient `
+      --depth $depth --output "$dir/owner-depth-$depth.json.gz"
+}
+```
 
 ## 验证与复核
 
@@ -98,7 +126,7 @@ python work/m1/audit_statement_evidence.py --history .assets/work/upstream/okhtt
 
 第一条命令对两组四侧进行检查，包括提交及声明哈希关联、图引用、每条前向证据的起点和终点、边连续性、调用返回配对、守卫的切片归属、hook 引用与四处指定的源码守卫。第二条命令把单个锚点的证据展开为带源码行的语句。需要独立重建时运行 `work/m1/run_b_history.ps1`，再将 `--root work/m1/out/b-history` 传给验证脚本。
 
-在同一套工具中，A 的 9 项集成测试、B 的 6 项测试均通过。B 覆盖 A 的手写样例与重载、同一源码行多个候选、完整溯源下的空结果、错 JAR、不含行号、注释过滤、实际跨调用返回、受控外层守卫、异常处理、字段写入到被调用方法、深度截断、调用点匹配，以及阶段可对应和不可对应两类。另已用 Soot 原型读取发布版 3.2.0 的 `StreamAllocation.isRecoverable` 作为基线。
+2026-12-06 在同一套工具中实测通过 A 的 13 项和 B 的 13 项测试。B 覆盖 A 的手写样例与重载、同一源码行多个候选、完整溯源下的空结果、错 JAR、不含行号、注释过滤、实际跨调用返回、受控外层守卫、异常处理、字段写入到被调用方法、深度截断、调用点匹配，以及阶段可对应和不可对应两类。另已用 Soot 原型读取发布版 3.2.0 的 `StreamAllocation.isRecoverable` 作为基线。
 
 团队交叉审核时可由 A 从 Git diff 选定变更和同次 JAR，由 B 展开同一变更的前向证据及逐锚点守卫。双方审核与合并记录由实际参与者填写。
 
