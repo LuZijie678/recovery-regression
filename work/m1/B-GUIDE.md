@@ -96,7 +96,19 @@ python work/m1/verify_b_evidence.py --root work/m1/out/b-history `
 
 - **范围。** 默认选择 A 的代码位置、语句映射及本侧 hook 中出现的类，分析这些类在目标 JAR 内的具体方法。可重复传 `--old-owner` 或 `--new-owner` 纳入其他调用者或接收类。每侧可重复传 `--old-classpath` 或 `--new-classpath` 提供符号解析所需的依赖。
 - **保守近似。** 入口会影响整个被调用方法。一个参数变化也可能使分析保留多个语句。字段处理采用弱更新，可能混合同名字段的不同实例；数组采用统一的可能别名集合。跨多个间接调用、兄弟调用、并发、反射或第三方方法的堆副作用覆盖有限。未展开调用的输入与结果之间有 `UNKNOWN_CALL_SUMMARY`，涉及的结果保留 `CALL_TARGET_INCOMPLETE`。正常结果与异常完成在调用的结果节点合流，可能扩大切片。JVM 通用后台错误集合不单独作为每一条指令的异常出口。
-- **没有源码行。** `SOURCE_LINE_UNMAPPED` 表示该方法没有这一行的 Jimple 标签。常见原因有调试信息缺失以及编译器或前端合并语句。先核对同次 JAR，随后可用 `javap -p -s -l -classpath <jar> <类名>` 检查方法描述符及行号表。所有同一行候选均可作种子，列号留给人工复核。
+- **没有源码行。** `SOURCE_LINE_UNMAPPED` 表示该方法没有这一行的 Jimple 标签。常见原因有调试信息缺失以及编译器或前端合并语句。先核对同次 JAR，随后可用 `javap -p -s -l -classpath <jar> <类名>` 检查方法描述符及行号表。一般保留同一行候选。A 对独占一行的 if 条件头提供源码角色后，B 可从含判断的候选中排除经异常表确认的捕获入口。原始候选仍可复核。
 - **工件混用。** `ARTIFACT_HASH_MISMATCH` 会让该侧停止。应取与 A 的报告配套的 JAR，或用同一组新构建的清单和 JAR 重跑 A+B。缺少 Git 溯源时可以调试，报告会携带 `VERSION_PROVENANCE_UNAVAILABLE`。
 - **阶段映射。** `CONNECT` 的候选边界为 `during_connect`；`READ_RESP` 可提示 `after_request_body_read`、`during_response_body` 两个服务端候选。其他匹配的 hook 可有阶段但无具体边界。候选来自匹配 hook 在该锚点切片中出现，或锚点有该已解析调用目标。运行时序号 `logical / attempt`、故障动作和因果顺序由 harness 核对。一侧 hook 缺失或未能关联锚点时可见 `NO_CORRESPONDENCE`。
 - **验收职责。** B 的受控与历史检查可自动重跑。A、B 应对同一份归档交叉审核提交/JAR、源码变更和守卫，再按 M1 计划合并。后续路径条件求解和业务回归判定使用下游里程碑的证据。
+
+## 查看单个调用的守卫
+
+先从仓库根目录运行下面的命令。直接读归档只需 Python 3.11 或更高版本。
+
+```powershell
+python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.json.gz `
+  --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;' `
+  --line 361 --change c28
+```
+
+先读 `DIRECT control of call site`。这里的第 357 行通过一条控制依赖边连到第 361 行的调用。再读 `OUTCOME only`，其中第 418、421、425 行位于 `close()` 内部，属于调用结果侧。最后读 `BOTH ports`，其中列出从调用点和调用结果都能反向追到的判断。调用点切片也会追踪参数和接收者的依赖，因此其中的守卫不能一概解释为调用执行的必要条件。旧归档缺少分组字段时，命令仍可展示原有守卫列表。
