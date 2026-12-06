@@ -9,7 +9,7 @@ import tempfile
 import unittest
 import zipfile
 
-from analyze_changes import M1, ROOT, method_id
+from analyze_changes import M1, ROOT, locate, method_id
 from change_set import OUT, digest
 from dependence import Graph
 from verify_b_evidence import ARCHIVE, SAMPLES, historical_statistics, read_report, verify
@@ -85,6 +85,55 @@ class AnalysisTests(unittest.TestCase):
         anchor['backward_slice'].append(len(report['graphs']['old']['nodes']))
         with self.assertRaisesRegex(ValueError, 'invalid slice node'):
             verify(report, 'fix', 'old', sha)
+
+    def test_if_header_candidates_and_change_seeds(self):
+        for sample, canceled_line, retry_line in [('fix', 233, 357), ('introduce', 279, 353)]:
+            report = read_report(ARCHIVE / sample)
+            graph = report['graphs']['new']
+            nodes = graph['nodes']
+            row = next(r for r in report['statement_mappings']
+                       if r['new_location']['method_name'] == 'getResponse'
+                       and r['new_location']['line'] == canceled_line)
+            loc = row['new_location']
+            raw, refined = row['new_raw_jimple'], row['new_jimple']
+            self.assertEqual('IF_HEADER', row['new_source_role'])
+            self.assertEqual((5, 3), (len(raw), len(refined)))
+            self.assertTrue(all(nodes[u]['text'].endswith(' := @caughtexception')
+                                for u in set(raw) - set(refined)))
+            self.assertTrue(any(nodes[u]['kind'] == 'GUARD' for u in refined))
+
+            # Feed the same location to B as a code change, with and without an A hint.
+            g = Graph({'methods': []}, self.fail)
+            g.nodes, g.traps = nodes, graph['traps']
+            g.lines[method_id(loc), canceled_line] = raw
+            hinted = dict(id='a', kind='ADD', scope='CODE', new_location=loc, new_source_role='IF_HEADER')
+            legacy = dict(id='b', kind='ADD', scope='CODE', new_location=loc)
+            seeds = locate(dict(changes=[hinted, legacy], statement_mappings=[]), 'new', g, self.fail)
+            self.assertEqual({'a': refined, 'b': raw}, dict(seeds))
+            self.assertNotIn('new_raw_jimple', legacy)
+
+            retry = next(r for r in report['statement_mappings']
+                         if r['new_location']['method_name'] == 'recover'
+                         and r['new_location']['line'] == retry_line
+                         and 'HttpEngine' in r['new_location']['binary_class_name'])
+            kinds = {nodes[u]['kind'] for u in retry['new_jimple']}
+            self.assertTrue({'GUARD', 'CALL'} <= kinds)
+            self.assertTrue(any(nodes[u].get('reads') for u in retry['new_jimple']))
+
+    def test_close_guard_ports_and_invalid_partition(self):
+        report = read_report(ARCHIVE / 'fix')
+        nodes = report['graphs']['new']['nodes']
+        hit = next(a for a in report['affected_calls'] if a['side'] == 'NEW'
+                   and nodes[a['anchor']].get('line') == 361 and 'c28' in a['change_ids']
+                   and 'close()' in nodes[a['anchor']].get('text', ''))
+        site, outcome = (set(hit['guards_by_port'][p]) for p in ('site', 'outcome'))
+        self.assertEqual(set(hit['guards']), site | outcome)
+        self.assertEqual([357], [nodes[u]['line'] for u in hit['direct_control_guards']])
+        self.assertTrue(set(hit['direct_control_guards']) <= site)
+        self.assertEqual({418, 421, 425}, {nodes[u]['line'] for u in outcome - site})
+        hit['guards_by_port']['site'] = sorted(outcome)
+        with self.assertRaisesRegex(ValueError, 'incorrect guards by port'):
+            verify(report, 'fix', 'new', SAMPLES['fix'][1])
 
     def test_history_statistics_count_production_locations_and_both_sides_of_pairs(self):
         report = read_report(ARCHIVE / 'fix')
@@ -193,6 +242,12 @@ class AnalysisTests(unittest.TestCase):
             base / 'retry.hooks'
         )
         for side in ('old', 'new'):
+            rows = r['statement_mappings']
+            self.assertTrue(any(row[side + '_location']['line'] == 9 and row.get(side + '_source_role') == 'IF_HEADER'
+                                for row in rows))
+            inline = [row for row in rows if row[side + '_location']['line'] == 21]
+            self.assertTrue(inline)
+            self.assertTrue(all(side + '_source_role' not in row for row in inline))
             graph = r['graphs'][side]
             ns = graph['nodes']
             site = next(c['site'] for c in graph['calls'] if '#send(' in c['declared'])
