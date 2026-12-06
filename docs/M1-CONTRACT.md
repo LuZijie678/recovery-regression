@@ -33,6 +33,10 @@
 
 提供参数索引的变更使用同侧、同一 JVM 方法的对应 `@parameter` 单元。该单元缺失时保留诊断。无参数索引时按源码行定位。
 
+多行表达式语句可在 `old_source_invocation` 或 `new_source_invocation` 中提供语句末行和首行调用的完整 JVM 签名。没有同源码行候选时，B 要求该签名在同一方法的类文件字节码和 Jimple 中各出现一次，字节码调用行等于语句首行，Jimple 调用行落在 AST 语句范围内。匹配结果按侧标为 `BYTECODE_INVOCATION`，该节点保留 `bytecode_call_line` 供复核。
+
 方法声明及其直接修饰符、字段声明可按侧提供 `declaration_targets`。直接 Jimple 候选为空时，B 用完整 JVM 方法标识匹配图的 `ENTRY`，或用声明类、字段名及类型匹配分析图内的读写单元。结果按侧存入 `old_declaration_evidence` 或 `new_declaration_evidence`，记录 `basis` 和图节点编号 `nodes`。前向分析使用这些节点作为种子。统计分别保留直接 Jimple 候选数和仅由声明取得证据的变更侧数。缺少读写点的字段保留空列表和诊断。
+
+未初始化的局部变量声明可以使用 `LOCAL_DEFINITION`。A 按 JDT 变量绑定记录可核验赋值的行号及右侧字段或调用签名。B 要求每处赋值只有一个匹配单元，且这些单元写入同一个 Jimple 局部变量。变量声明和独立报告的类型节点可以引用同一组赋值证据。
 
 输入缺少可确认的提交与工件对应关系时，相关分析结果标为 `PARTIAL` 或 `FAILED`。只有在所声明的分析范围内完成求解前的静态分析时，空的 `affected_calls` 才可解释为该范围内未找到受影响调用。

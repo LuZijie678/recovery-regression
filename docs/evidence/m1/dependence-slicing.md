@@ -39,12 +39,46 @@
 
 - 按 JAR 构建输入统计生产代码变更位置，引入组旧侧定位 80/88、新侧 58/64，修复组旧侧 8/8、新侧 12/12。分母为该侧适用的生产 `CODE` 变更。取得至少一个 Jimple 候选计为定位。另有测试变更侧引入组旧 9、新 35，修复组旧 0、新 11。
 - 引入组移除了 10 条内容相同的导入重排记录。引入组 1 处、修复组 4 处新增形参只在新侧计入，并按方法描述符和 JVM 参数序号取得 `@parameter` 节点。
-- 引入组旧侧另有 7 条方法入口证据、1 条字段读写证据，新侧分别为 2 条和 2 条。计入这些声明证据后，旧侧 88/88、新侧 62/64 个生产变更侧具有切片种子。剩余两条记录都指向新版 `StreamAllocation.findConnection` 第 142 行的局部变量声明。
-- 在已命中的生产语句对中，引入组有 281 对在两侧各有一个候选，857 对至少一侧有多个候选。修复组分别为 215 对和 531 对。12 月 5 日对应批次的工具版本、输入和复核结果见[复现日志](repro-declarations-20261205.log)。
-- 语句对按 A 的对应记录计数，两侧都有 Jimple 候选才计为一对已定位。生产代码语句对为引入组 1138/1189、修复组 746/785，另有测试语句对 2635、924 条。原始归档保留 A 全量记录，按生产和测试范围重新汇总的数据见 [history-statistics.json](history-statistics.json)。
+- 引入组旧侧另有 7 条方法入口证据、1 条字段读写证据。新侧另有 2 条方法入口、2 条字段读写和 2 条局部变量定义证据。两条局部变量记录均来自 `StreamAllocation.findConnection` 第 142 行的 `selectedRoute` 声明，并引用第 160、164 行对同一个 Jimple 局部变量的赋值。引入组旧侧 88/88、新侧 64/64 个生产变更侧具有切片种子。
+- 生产语句对双侧候选命中为引入组 1141/1189（96.0%）、修复组 748/785（95.3%）。两侧各有一个候选的分别为 284、217 对，至少一侧有多个候选的分别为 857、531 对。测试语句对分别为 2635、924 条。见[统计数据](history-statistics.json)和[本轮复现日志](repro-bytecode-evidence.log)。
 - JAR 只包含三个主代码模块。源代码变更中的测试类等没有同侧字节码。引入组每侧各有 8 个请求类未进入 JAR，修复组每侧各有 2 个。相关类、未映射的位置和所属变更保留在报告中。
 - 默认只展开所选类中的具体方法。外部 getter、开放虚分派、未解析调用、堆传播范围及深度截断均有诊断。实际取得的四侧方法图中，本次未出现 `GRAPH_UNAVAILABLE`。上述范围约束仍会扩大或缩小静态候选集合。
 - 每份归档均保留可解释的空结果语义。受控用例中，Git 提交与工件一致、所有变更均已定位的纯计算方法可得到 `OK` 和空的 `affected_calls`。在行号缺失的用例中则为 `PARTIAL`，两侧 JAR 均对调时为 `FAILED`。
+
+## 跨行漏配和多候选抽查
+
+用两侧 JAR 的 `javap -c -l -p`、Git 源码和归档 Jimple 核查了原先有字节码行号证据的九对语句。五对调用符合 AST 范围、完整调用签名和类文件行号约束，已补充 `BYTECODE_INVOCATION` 证据。
+
+| 样本 | 操作 | 旧侧字节码行 → Jimple 行 | 新侧字节码行 → Jimple 行 |
+|---|---|---|---|
+| 引入 | `HttpURLConnectionImpl.getHeaders` 中的 `Headers.newBuilder` | 157 → 158 | 157 → 158 |
+| 引入 | `WebSocketCall` 构造器中的 `Request.newBuilder` | 73 → 74 | 73 → 74 |
+| 引入 | `HttpEngine.readNetworkResponse` 中的 `Response.newBuilder` | 748 → 749 | 726 → 727 |
+| 修复 | `HttpURLConnectionImpl.getHeaders` 中的 `Headers.newBuilder` | 165 → 166 | 165 → 166 |
+| 修复 | `HttpEngine.readNetworkResponse` 中的 `Response.newBuilder` | 734 → 735 | 734 → 735 |
+
+其余四对在两侧均编译成布尔常量压栈和局部槽存储。补充核验沿字节码控制流追踪到同一个局部槽的后续读取，遇到槽被覆盖或退出变量作用域时停止。依据布尔值、条件指令以及跳转和直落目标的源码行，四对均在两侧取得唯一的对应 Jimple 条件使用点。这些记录仍缺少独立赋值单元，语句对命中率继续按原口径计算。
+
+| 样本和赋值位置 | 局部槽 | 两侧 Jimple 使用行 | 核对到的条件 |
+|---|---:|---:|---|
+| 引入 `Call.getResponse` 288 | 5 | 315 | `0 == 0` |
+| 引入 `RealConnection.connectTls` 173 | 6 | 223 | `0 != 0` |
+| 引入 `RealConnection.connectTls` 215 | 6 | 223 | `1 != 0` |
+| 修复 `RealCall.getResponse` 242 | 5 | 269 | `0 == 0` |
+
+其余 81 对均完成双侧核查。77 对取得结构证据，包括 34 对 `try` 的异常表及 Jimple trap 候选、22 对 `case/default` 的跳转目标、10 对循环的回边、11 对局部声明的槽及存储。另有 4 对 `continue` 找到了所属循环和回边，具体哪条边由该源码语句产生仍缺少可确认的证据。
+
+按调用、守卫、返回和异常四类，每组各追加抽查 8 对。14 对候选可解释为同一源码操作的组成指令。两组各有一对 `if (canceled)` 的行级候选混入了两个异常捕获单元。引入组 `Call.getResponse` 对应第 279 行，修复组 `RealCall.getResponse` 对应第 233 行。两组各有 6 对抽样候选出现在新版 `close()` 的代表性切片中。逐侧字节码位置、图节点及抽查文本见 [statement-evidence.json](statement-evidence.json)。
+
+抽查了下表五对多候选语句。各候选对应同一源码操作的组成指令，表中结论限于这五对。
+
+| 样本和源码位置（旧 → 新） | 核对到的 Jimple 操作 |
+|---|---|
+| 引入 `HttpEngine.recover` 375 → 353 | 读取 client、调用重试开关、按返回值跳转 |
+| 引入 `StreamAllocation.findConnection` 141 → 143 | 读取锁对象、复制局部变量、进入监视器 |
+| 引入 `StreamAllocation.isRecoverable` 349 → 326 | 旧侧返回常量，新侧执行类型判断并返回 |
+| 修复 `HttpEngine.recover` 353 → 353 | 读取接收者、调用 `recover`、按返回值跳转，调用签名反映新增布尔参数 |
+| 修复 `StreamAllocation.isRecoverable` 336 → 336 | 新侧类型判断后增加对布尔参数的短路判断，再返回结果 |
 
 ## 验证与复核
 
@@ -53,6 +87,13 @@
 ```powershell
 python work/m1/verify_b_evidence.py --statistics-output docs/evidence/m1/history-statistics.json
 python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.json.gz --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;' --line 361 --change c28
+```
+
+重建后的 JAR 位于 `work/m1/out/b-history` 时，可复跑补充核验。
+
+```powershell
+python work/m1/audit_statement_evidence.py --history .assets/work/upstream/okhttp-git `
+  --artifacts work/m1/out/b-history --output docs/evidence/m1/statement-evidence.json
 ```
 
 第一条命令对两组四侧进行检查，包括提交及声明哈希关联、图引用、每条前向证据的起点和终点、边连续性、调用返回配对、守卫的切片归属、hook 引用与四处指定的源码守卫。第二条命令把单个锚点的证据展开为带源码行的语句。需要独立重建时运行 `work/m1/run_b_history.ps1`，再将 `--root work/m1/out/b-history` 传给验证脚本。

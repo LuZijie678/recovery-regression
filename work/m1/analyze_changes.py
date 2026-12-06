@@ -117,6 +117,14 @@ def read_input(args, directory):
                     for field in fields
                 ):
                     raise ValueError(f"Invalid field target for {change['id']}.")
+            elif target.get('basis') == 'LOCAL_DEFINITION':
+                definitions = target.get('definitions')
+                if not isinstance(definitions, list) or not definitions or not all(
+                    isinstance(item, dict) and type(item.get('line')) is int and item['line'] > 0
+                    and any(isinstance(item.get(key), str) and item[key] for key in ('invoke', 'field'))
+                    for item in definitions
+                ):
+                    raise ValueError(f"Invalid local definition target for {change['id']}.")
             elif target.get('basis') != 'METHOD_ENTRY':
                 raise ValueError(f"Unknown declaration target for {change['id']}.")
         if 'parameter_indices' in change:
@@ -131,8 +139,41 @@ def read_input(args, directory):
     return report
 
 
+def invocation_candidate(hint, line, nodes, calls):
+    if not isinstance(hint, dict) or type(hint.get('end_line')) is not int or hint['end_line'] <= line:
+        return []
+    return [
+        node['id'] for node in nodes
+        if node.get('bytecode_call_line') == line and line < node.get('line', 0) <= hint['end_line']
+        and calls.get(node['id']) == hint.get('target')
+    ]
+
+
+def local_definition_candidates(target, nodes, calls):
+    definitions = []
+    for source in target['definitions']:
+        matches = [
+            node for node in nodes
+            if node.get('line') == source['line'] and node.get('local_definition')
+            and (calls.get(node['id']) == source['invoke'] if 'invoke' in source
+                 else source['field'] in node.get('reads', []))
+        ]
+        if len(matches) != 1:
+            return []
+        definitions.extend(matches)
+    if len({node['local_definition'] for node in definitions}) != 1:
+        return []
+    ids = sorted({node['id'] for node in definitions})
+    return ids if len(ids) == len(definitions) else []
+
+
 def locate(report, side, graph, note):
     seeds = defaultdict(list)
+    calls = {call['site']: call['declared'] for call in graph.calls}
+    method_nodes = defaultdict(list)
+    for node in graph.nodes:
+        if 'bytecode_call_line' in node or 'local_definition' in node:
+            method_nodes[node['method']].append(node)
     for group in ('changes', 'statement_mappings'):
         for index, row in enumerate(report[group]):
             loc = row.get(side + '_location')
@@ -160,6 +201,12 @@ def locate(report, side, graph, note):
                 formal = graph.entries.get(key, {}).get('formals', {}).get(str(parameter))
                 if formal is not None:
                     refs.append(formal)
+            if not refs and group == 'statement_mappings':
+                hint = row.get(side + '_source_invocation')
+                matches = invocation_candidate(hint, loc['line'], method_nodes[key], calls)
+                if len(matches) == 1:
+                    refs.extend(matches)
+                    row[side + '_jimple_basis'] = 'BYTECODE_INVOCATION'
             if not refs and declaration:
                 if field:
                     access = set()
@@ -168,13 +215,17 @@ def locate(report, side, graph, note):
                         access.update(writes)
                         access.update(reads)
                     candidates = sorted(access)
+                elif declaration['basis'] == 'LOCAL_DEFINITION':
+                    candidates = local_definition_candidates(declaration, method_nodes[key], calls)
                 else:
                     candidates = [graph.methods[key]['entry']] if key in graph.methods else []
                 row[side + '_declaration_evidence'] = dict(basis=declaration['basis'], nodes=candidates)
                 if candidates:
                     seeds[row['id']] = candidates
                 else:
-                    note('FIELD_ACCESS_UNMAPPED' if field else 'METHOD_NOT_ANALYZED', location=loc, **details)
+                    code = {'FIELD_ACCESS': 'FIELD_ACCESS_UNMAPPED', 'LOCAL_DEFINITION': 'LOCAL_DEFINITION_UNMAPPED',
+                            'METHOD_ENTRY': 'METHOD_NOT_ANALYZED'}[declaration['basis']]
+                    note(code, location=loc, **details)
                 continue
             if not refs:
                 if key not in graph.methods:
@@ -298,7 +349,12 @@ def analyze_side(report, side, args, directory):
             hook_table=getattr(args, side + '_hooks').name if rows else None,
             classpath=[Path(p).name for p in cp],
         )
-        raw = extract(dict(jar=str(jar), classpath=cp, owners=block['owners']), directory)
+        local_methods = sorted({
+            method_id(row.get(side + '_location')) for row in report['changes']
+            if row.get('declaration_targets', {}).get(side, {}).get('basis') == 'LOCAL_DEFINITION'
+            and method_id(row.get(side + '_location'))
+        })
+        raw = extract(dict(jar=str(jar), classpath=cp, owners=block['owners'], local_methods=local_methods), directory)
     except (ValueError, OSError, subprocess.CalledProcessError) as e:
         note('SIDE_INPUT_OR_GRAPH_FAILED', detail=str(e))
         return
@@ -347,6 +403,7 @@ MESSAGES = {
     'SOURCE_LINE_UNMAPPED': 'No tagged unit at this exact method and source line.',
     'FORMAL_PARAMETER_UNMAPPED': 'No formal identity unit at this JVM parameter index.',
     'FIELD_ACCESS_UNMAPPED': 'No read or write of the declared field in the analyzed method graphs.',
+    'LOCAL_DEFINITION_UNMAPPED': 'The source assignments could not be tied to one Jimple local.',
     'METHOD_NOT_ANALYZED': 'No graph for this exact binary owner, method and descriptor.',
     'SOURCE_LOCATION_INCOMPLETE': 'A required source coordinate is missing.',
     'HOOK_TABLE_UNAVAILABLE': 'No static hook rules supplied for this side.',
@@ -442,7 +499,8 @@ def main():
                         report['graphs'][side]['status'] = 'PARTIAL'
             report['jimple_match_basis'] = (
                 'Exact side, binary owner, method name, and JVM descriptor. '
-                'Use the JVM formal index when supplied, otherwise retain all tagged same-line candidates.'
+                'Use the JVM formal index when supplied, otherwise retain all tagged same-line candidates. '
+                'A statement without a same-line candidate can use a unique invocation corroborated by the class file.'
             )
             statuses = {v['status'] for v in report['graphs'].values()}
             report['status'] = next(iter(statuses)) if len(statuses) == 1 else 'PARTIAL'

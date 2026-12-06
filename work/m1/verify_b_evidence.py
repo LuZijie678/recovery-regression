@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import re
 
-from analyze_changes import INFORMATIONAL, method_id
+from analyze_changes import INFORMATIONAL, invocation_candidate, local_definition_candidates, method_id
 from build_okhttp_snapshot import MAIN_MODULES
 from change_set import ROOT, digest, git, git_changed_lines, resolve_commit
 
@@ -74,9 +74,11 @@ def historical_statistics(report):
     mappings = report['statement_mappings']
     files = Counter(main=0, test=0)
     change_counts = Counter(main=0, test=0)
-    pairs = defaultdict(lambda: dict(total=0, both_located=0, both_single=0, multiple=0, unlocated=0))
+    pairs = defaultdict(lambda: dict(total=0, both_located=0, both_single=0, multiple=0, unlocated=0,
+                                    bytecode_recovered=0))
     locations = {side: defaultdict(lambda: dict(eligible=0, located=0, single=0, multiple=0, unlocated=0,
-                                              method_entry=0, field_access=0, without_evidence=0)) for side in sides}
+                                              method_entry=0, field_access=0, local_definition=0,
+                                              without_evidence=0)) for side in sides}
     for row in report['file_mappings']:
         files[source_scope(*({'path': row[side + '_path']} for side in sides))] += 1
     for row in changes:
@@ -107,6 +109,7 @@ def historical_statistics(report):
         if all(sizes):
             counts['both_located'] += 1
             counts['both_single' if max(sizes) == 1 else 'multiple'] += 1
+            counts['bytecode_recovered'] += any(row.get(side + '_jimple_basis') == 'BYTECODE_INVOCATION' for side in sides)
         else:
             counts['unlocated'] += 1
 
@@ -148,12 +151,14 @@ def historical_statistics(report):
 def print_location_statistics(stats):
     pairs = stats['statement_pairs']
     print(f"  main statement pairs located on both sides={pairs['main']['both_located']}/{pairs['main']['total']}"
-          f"; both single={pairs['main']['both_single']}; multiple={pairs['main']['multiple']}; test pairs={pairs['test']['total']}")
+          f"; both single={pairs['main']['both_single']}; multiple={pairs['main']['multiple']}"
+          f"; bytecode recovered={pairs['main']['bytecode_recovered']}; test pairs={pairs['test']['total']}")
     for side, scopes in stats['change_location_sides'].items():
         main, test = scopes['main'], scopes['test']
         print(f"  {side} main changes located={main['located']}/{main['eligible']}"
               f"; single={main['single']}; multiple={main['multiple']}; method entry={main['method_entry']}"
-              f"; field access={main['field_access']}; no evidence={main['without_evidence']}; test change sides={test['eligible']}")
+              f"; field access={main['field_access']}; local definitions={main['local_definition']}"
+              f"; no evidence={main['without_evidence']}; test change sides={test['eligible']}")
 
 
 def coverage(report):
@@ -277,7 +282,11 @@ def verify_locations(report, side, nodes):
     by_formal = defaultdict(list)
     entries = {}
     accesses = defaultdict(set)
+    method_nodes = defaultdict(list)
+    calls = {call['site']: call['declared'] for call in report['graphs'][side]['calls']}
     for node in nodes:
+        if 'bytecode_call_line' in node or 'local_definition' in node:
+            method_nodes[node['method']].append(node)
         if node['kind'] == 'ENTRY':
             entries[node['method']] = node['id']
         for field in (*node.get('reads', []), *node.get('writes', [])):
@@ -291,7 +300,7 @@ def verify_locations(report, side, nodes):
         for d in report['diagnostics']
         if d.get('side') == side.upper()
         and d['code'] in ('METHOD_NOT_ANALYZED', 'SOURCE_LINE_UNMAPPED', 'SOURCE_LOCATION_INCOMPLETE',
-                          'FORMAL_PARAMETER_UNMAPPED', 'FIELD_ACCESS_UNMAPPED')
+                          'FORMAL_PARAMETER_UNMAPPED', 'FIELD_ACCESS_UNMAPPED', 'LOCAL_DEFINITION_UNMAPPED')
     }
     for group in ('changes', 'statement_mappings'):
         for index, row in enumerate(report[group]):
@@ -309,6 +318,14 @@ def verify_locations(report, side, nodes):
                 expected = by_line.get((method_id(loc), loc.get('line') if loc else None), [])
             else:
                 expected = by_formal.get((method_id(loc), parameter), [])
+            expected_basis = None
+            if not expected and group == 'statement_mappings' and loc and loc.get('line'):
+                matches = invocation_candidate(row.get(side + '_source_invocation'), loc['line'],
+                                               method_nodes[method_id(loc)], calls)
+                if len(matches) == 1:
+                    expected = matches
+                    expected_basis = 'BYTECODE_INVOCATION'
+            require(row.get(side + '_jimple_basis') == expected_basis, 'invalid Jimple match basis')
             require(refs == expected, f'{side} Jimple candidates for {group} {label}')
             target = row.get('declaration_targets', {}).get(side)
             evidence = row.get(side + '_declaration_evidence')
@@ -316,6 +333,8 @@ def verify_locations(report, side, nodes):
             if not refs and target and (method_id(loc) or target['basis'] == 'FIELD_ACCESS'):
                 if target['basis'] == 'FIELD_ACCESS':
                     declaration_nodes = sorted(set().union(*(accesses[field] for field in target['fields'])))
+                elif target['basis'] == 'LOCAL_DEFINITION':
+                    declaration_nodes = local_definition_candidates(target, method_nodes[method_id(loc)], calls)
                 elif method_id(loc) in entries:
                     declaration_nodes = [entries[method_id(loc)]]
                 require(evidence == dict(basis=target['basis'], nodes=declaration_nodes), 'invalid declaration evidence')

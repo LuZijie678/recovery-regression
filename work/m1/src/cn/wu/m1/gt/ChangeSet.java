@@ -29,6 +29,9 @@ public final class ChangeSet {
                           ParameterIndices parameter_indices, Map<String, Object> declaration_targets) {}
     private record ParameterIndices(Integer old_index, Integer new_index) {}
     private record Correspondence(Location old_location, Location new_location, String match_basis) {}
+    private record StatementCorrespondence(Location old_location, Location new_location, String match_basis,
+                                            JavaSource.SourceInvocation old_source_invocation,
+                                            JavaSource.SourceInvocation new_source_invocation) {}
     private record Diagnostic(String code, String side, String message, String change_id, Location location) {}
     private record MethodKey(String owner, String name, String descriptor) {}
     private record MoveCandidate(Location location, String text) {}
@@ -38,7 +41,7 @@ public final class ChangeSet {
     private final List<FilePair> files = new ArrayList<>();
     private final List<Change> changes = new ArrayList<>();
     private final List<Correspondence> methods = new ArrayList<>();
-    private final List<Correspondence> statements = new ArrayList<>();
+    private final List<StatementCorrespondence> statements = new ArrayList<>();
     private final List<Diagnostic> diagnostics = new ArrayList<>();
     private final List<MoveCandidate> deleted = new ArrayList<>();
     private final List<MoveCandidate> added = new ArrayList<>();
@@ -73,7 +76,14 @@ public final class ChangeSet {
             if (row.getAsJsonObject("declaration_targets").size() == 0) row.remove("declaration_targets");
         }
         output.add("changes", edits);
-        output.add("statement_mappings", gson.toJsonTree(result.statements));
+        JsonArray statementRows = gson.toJsonTree(result.statements).getAsJsonArray();
+        for (JsonElement item : statementRows) {
+            JsonObject row = item.getAsJsonObject();
+            for (String field : List.of("old_source_invocation", "new_source_invocation")) {
+                if (row.get(field).isJsonNull()) row.remove(field);
+            }
+        }
+        output.add("statement_mappings", statementRows);
         JsonArray diagnostics = request.getAsJsonArray("diagnostics");
         for (Diagnostic diagnostic : result.diagnostics) diagnostics.add(gson.toJsonTree(diagnostic));
         output.add("diagnostics", diagnostics);
@@ -180,7 +190,8 @@ public final class ChangeSet {
                 Location newLocation = next.at(after);
                 if (complete(oldLocation) && complete(newLocation)) {
                     String basis = sameText(old, before, next, after) ? "IDENTICAL_STATEMENT_TEXT" : "GUMTREE_STATEMENT";
-                    statements.add(new Correspondence(oldLocation, newLocation, basis));
+                    statements.add(new StatementCorrespondence(oldLocation, newLocation, basis,
+                            old.sourceInvocation(before), next.sourceInvocation(after)));
                     continue;
                 }
                 if (oldLines.contains(oldLocation.line()) || newLines.contains(newLocation.line())) {

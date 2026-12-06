@@ -1,6 +1,11 @@
 package cn.wu.m1.soot;
 
 import com.google.gson.*;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.Label;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
 import soot.*;
 import soot.jimple.*;
 import soot.options.Options;
@@ -20,6 +25,8 @@ public final class JimpleGraph {
     private final List<SootClass> owners = new ArrayList<>();
     private final List<Object> methods = new ArrayList<>();
     private final List<Object> diagnostics = new ArrayList<>();
+    private final Map<String, Map<String, List<Integer>>> bytecodeCalls = new HashMap<>();
+    private final Set<String> localMethods = new HashSet<>();
 
     private static String key(SootMethodRef ref) {
         return ref.getDeclaringClass().getName() + "#" + ref.getName() + ASMBackendUtils.toTypeDesc(ref);
@@ -40,6 +47,9 @@ public final class JimpleGraph {
 
     private void run(JsonObject req) throws Exception {
         String jar = req.get("jar").getAsString();
+        if (req.has("local_methods")) {
+            req.getAsJsonArray("local_methods").forEach(key -> localMethods.add(key.getAsString()));
+        }
         List<String> cp = new ArrayList<>(List.of(jar));
         req.getAsJsonArray("classpath").forEach(p -> cp.add(p.getAsString()));
         G.reset();
@@ -56,7 +66,8 @@ public final class JimpleGraph {
         try (JarFile archive = new JarFile(jar)) {
             for (JsonElement item : req.getAsJsonArray("owners")) {
                 String name = item.getAsString();
-                if (archive.getEntry(name.replace('.', '/') + ".class") == null) {
+                var classEntry = archive.getEntry(name.replace('.', '/') + ".class");
+                if (classEntry == null) {
                     note("CLASS_NOT_IN_ARTIFACT", name, "Requested owner has no class file in this JAR.");
                     continue;
                 }
@@ -67,6 +78,9 @@ public final class JimpleGraph {
                 }
                 owner.setApplicationClass();
                 owners.add(owner);
+                try (var stream = archive.getInputStream(classEntry)) {
+                    readBytecodeCalls(name, new ClassReader(stream));
+                }
             }
         }
         Scene.v().loadNecessaryClasses();
@@ -82,7 +96,27 @@ public final class JimpleGraph {
         }
     }
 
+    private void readBytecodeCalls(String owner, ClassReader reader) {
+        reader.accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override public MethodVisitor visitMethod(int access, String name, String descriptor,
+                                                       String signature, String[] exceptions) {
+                var calls = new HashMap<String, List<Integer>>();
+                bytecodeCalls.put(owner + "#" + name + descriptor, calls);
+                return new MethodVisitor(Opcodes.ASM9) {
+                    private int line;
+                    @Override public void visitLineNumber(int value, Label start) { line = value; }
+                    @Override public void visitMethodInsn(int opcode, String targetOwner, String targetName,
+                                                          String targetDescriptor, boolean isInterface) {
+                        String target = targetOwner.replace('/', '.') + "#" + targetName + targetDescriptor;
+                        calls.computeIfAbsent(target, ignored -> new ArrayList<>()).add(line);
+                    }
+                };
+            }
+        }, ClassReader.SKIP_FRAMES);
+    }
+
     private Map<String,Object> method(SootMethod m) {
+        String methodKey = key(m.makeRef());
         Body body = m.retrieveActiveBody();
         ExceptionalUnitGraph cfg = new ExceptionalUnitGraph(body);
         SimpleLocalDefs defs = new SimpleLocalDefs(cfg);
@@ -91,6 +125,12 @@ public final class JimpleGraph {
         for (Unit u : body.getUnits()) {
             index.put(u, units.size());
             units.add(u);
+        }
+        Map<String, Integer> invocationCounts = new HashMap<>();
+        for (Unit unit : units) {
+            if (unit instanceof Stmt statement && statement.containsInvokeExpr()) {
+                invocationCounts.merge(key(statement.getInvokeExpr().getMethodRef()), 1, Integer::sum);
+            }
         }
         List<Object> nodes = new ArrayList<>();
         List<Object> branches = new ArrayList<>();
@@ -110,7 +150,19 @@ public final class JimpleGraph {
                 if (id.getRightOp() instanceof ParameterRef p) n.put("formal", p.getIndex());
                 if (id.getRightOp() instanceof ThisRef) n.put("formal", -1);
             }
-            if (s.containsInvokeExpr()) n.put("invoke", call(s.getInvokeExpr(), s, m, defs, index));
+            if (s.containsInvokeExpr()) {
+                n.put("invoke", call(s.getInvokeExpr(), s, m, defs, index));
+                String target = key(s.getInvokeExpr().getMethodRef());
+                var lines = bytecodeCalls.getOrDefault(methodKey, Map.of()).getOrDefault(target, List.of());
+                if (invocationCounts.get(target) == 1 && lines.size() == 1 && lines.get(0) > 0 && lines.get(0) != line) {
+                    n.put("bytecode_call_line", lines.get(0));
+                }
+            }
+            if (localMethods.contains(methodKey) && s instanceof AssignStmt assignment
+                    && assignment.getLeftOp() instanceof Local local
+                    && (assignment.getRightOp() instanceof FieldRef || s.containsInvokeExpr())) {
+                n.put("local_definition", local.getName());
+            }
             if (s instanceof IfStmt branch) {
                 branches.add(List.of(i, index.get(branch.getTarget()), "TRUE"));
                 Unit next = body.getUnits().getSuccOf(s);

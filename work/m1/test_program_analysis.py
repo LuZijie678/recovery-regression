@@ -93,10 +93,34 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(11, stats['change_location_sides']['new']['test']['eligible'])
         self.assertEqual(1865, stats['diagnostics']['test_related'])
         pair = next(row for row in report['statement_mappings'] if row['old_jimple'] and row['new_jimple'])
+        baseline_pairs = stats['statement_pairs']['main']
         pair['old_jimple'] = []
         pairs = historical_statistics(report)['statement_pairs']['main']
-        self.assertEqual((785, 745, 40), (pairs['total'], pairs['both_located'], pairs['unlocated']))
+        self.assertEqual(785, pairs['total'])
+        self.assertEqual(baseline_pairs['both_located'] - 1, pairs['both_located'])
+        self.assertEqual(baseline_pairs['unlocated'] + 1, pairs['unlocated'])
         self.assertEqual(pairs['both_located'], pairs['both_single'] + pairs['multiple'])
+
+    def test_history_recovers_displaced_call_and_bound_local_definitions(self):
+        fix = read_report(ARCHIVE / 'fix')
+        pair = next(row for row in fix['statement_mappings']
+                    if row['new_location']['method_name'] == 'getHeaders' and row['new_location']['line'] == 165)
+        for side in ('old', 'new'):
+            self.assertEqual('BYTECODE_INVOCATION', pair[side + '_jimple_basis'])
+            [ref] = pair[side + '_jimple']
+            node = fix['graphs'][side]['nodes'][ref]
+            self.assertEqual((165, 166), (node['bytecode_call_line'], node['line']))
+            self.assertIn('newBuilder()', node['text'])
+
+        introduced = read_report(ARCHIVE / 'introduce')
+        rows = [row for row in introduced['changes']
+                if row.get('new_declaration_evidence', {}).get('basis') == 'LOCAL_DEFINITION'
+                and row['declaration_targets']['new']['name'] == 'selectedRoute']
+        self.assertEqual(2, len(rows))
+        for row in rows:
+            nodes = [introduced['graphs']['new']['nodes'][ref] for ref in row['new_declaration_evidence']['nodes']]
+            self.assertEqual([160, 164], [node['line'] for node in nodes])
+            self.assertEqual(1, len({node['local_definition'] for node in nodes}))
 
     def test_declarations_use_exact_method_and_field_evidence(self):
         old, new = self.tmp / 'old', self.tmp / 'new'

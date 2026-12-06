@@ -15,17 +15,19 @@
     "statement_pairs": {
       "main": {
         "total": 1189,
-        "both_located": 1138,
-        "both_single": 281,
+        "both_located": 1141,
+        "both_single": 284,
         "multiple": 857,
-        "unlocated": 51
+        "unlocated": 48,
+        "bytecode_recovered": 3
       },
       "test": {
         "total": 2635,
         "both_located": 0,
         "both_single": 0,
         "multiple": 0,
-        "unlocated": 2635
+        "unlocated": 2635,
+        "bytecode_recovered": 0
       }
     },
     "change_location_sides": {
@@ -38,6 +40,7 @@
           "unlocated": 8,
           "method_entry": 7,
           "field_access": 1,
+          "local_definition": 0,
           "without_evidence": 0
         },
         "test": {
@@ -48,6 +51,7 @@
           "unlocated": 9,
           "method_entry": 0,
           "field_access": 0,
+          "local_definition": 0,
           "without_evidence": 9
         }
       },
@@ -60,7 +64,8 @@
           "unlocated": 6,
           "method_entry": 2,
           "field_access": 2,
-          "without_evidence": 2
+          "local_definition": 2,
+          "without_evidence": 0
         },
         "test": {
           "eligible": 35,
@@ -70,6 +75,7 @@
           "unlocated": 35,
           "method_entry": 0,
           "field_access": 0,
+          "local_definition": 0,
           "without_evidence": 35
         }
       }
@@ -89,11 +95,11 @@
       }
     },
     "diagnostics": {
-      "total": 9549,
+      "total": 9543,
       "test_related": 5346,
-      "analysis_limits": 3704,
+      "analysis_limits": 3706,
       "informational": 3,
-      "other": 496
+      "other": 488
     }
   },
   "fix": {
@@ -112,17 +118,19 @@
     "statement_pairs": {
       "main": {
         "total": 785,
-        "both_located": 746,
-        "both_single": 215,
+        "both_located": 748,
+        "both_single": 217,
         "multiple": 531,
-        "unlocated": 39
+        "unlocated": 37,
+        "bytecode_recovered": 2
       },
       "test": {
         "total": 924,
         "both_located": 0,
         "both_single": 0,
         "multiple": 0,
-        "unlocated": 924
+        "unlocated": 924,
+        "bytecode_recovered": 0
       }
     },
     "change_location_sides": {
@@ -135,6 +143,7 @@
           "unlocated": 0,
           "method_entry": 0,
           "field_access": 0,
+          "local_definition": 0,
           "without_evidence": 0
         },
         "test": {
@@ -145,6 +154,7 @@
           "unlocated": 0,
           "method_entry": 0,
           "field_access": 0,
+          "local_definition": 0,
           "without_evidence": 0
         }
       },
@@ -157,6 +167,7 @@
           "unlocated": 0,
           "method_entry": 0,
           "field_access": 0,
+          "local_definition": 0,
           "without_evidence": 0
         },
         "test": {
@@ -167,6 +178,7 @@
           "unlocated": 11,
           "method_entry": 0,
           "field_access": 0,
+          "local_definition": 0,
           "without_evidence": 11
         }
       }
@@ -186,11 +198,11 @@
       }
     },
     "diagnostics": {
-      "total": 3934,
+      "total": 3930,
       "test_related": 1865,
       "analysis_limits": 1964,
       "informational": 6,
-      "other": 99
+      "other": 95
     }
   }
 }

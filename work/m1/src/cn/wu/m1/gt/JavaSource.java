@@ -129,25 +129,103 @@ final class JavaSource {
 
     private record NodeKey(String type, int position, int length) {}
 
+    record SourceInvocation(int end_line, String target) {}
+
+    SourceInvocation sourceInvocation(Tree tree) {
+        if (!(statements.get(tree) instanceof ExpressionStatement statement)) return null;
+        int first = unit.getLineNumber(statement.getStartPosition());
+        int last = unit.getLineNumber(statement.getStartPosition() + statement.getLength() - 1);
+        if (first >= last) return null;
+        List<MethodInvocation> calls = new ArrayList<>();
+        statement.accept(new ASTVisitor() {
+            @Override public boolean visit(MethodInvocation call) {
+                if (unit.getLineNumber(call.getName().getStartPosition()) == first) calls.add(call);
+                return true;
+            }
+            @Override public boolean visit(AnonymousClassDeclaration nested) { return false; }
+            @Override public boolean visit(LambdaExpression nested) { return false; }
+        });
+        if (calls.size() != 1) return null;
+        String target = invocationKey(calls.get(0).resolveMethodBinding());
+        return target == null ? null : new SourceInvocation(last, target);
+    }
+
+    private static String invocationKey(IMethodBinding binding) {
+        if (binding == null || binding.isRecovered()) return null;
+        binding = binding.getMethodDeclaration();
+        ITypeBinding owner = binding.getDeclaringClass();
+        if (owner == null || owner.getBinaryName() == null) return null;
+        String signature = descriptor(binding, false);
+        return signature == null ? null : owner.getBinaryName() + "#" + binding.getName() + signature;
+    }
+
+    private Map<String, Object> localTarget(Tree node) {
+        VariableDeclarationStatement declaration;
+        if (statements.get(node) instanceof VariableDeclarationStatement statement) {
+            declaration = statement;
+        } else if (statements.get(node.getParent()) instanceof VariableDeclarationStatement statement
+                && node.getPos() == statement.getType().getStartPosition()
+                && node.getLength() == statement.getType().getLength()) {
+            declaration = statement;
+        } else {
+            return null;
+        }
+        if (declaration.fragments().size() != 1) return null;
+        VariableDeclarationFragment variable = (VariableDeclarationFragment) declaration.fragments().get(0);
+        IVariableBinding binding = variable.resolveBinding();
+        if (binding == null || binding.isRecovered() || variable.getInitializer() != null) return null;
+        MethodDeclaration method = methods.get(methodOf(node));
+        if (method == null) return null;
+        List<Map<String, Object>> definitions = new ArrayList<>();
+        method.accept(new ASTVisitor() {
+            @Override public boolean visit(Assignment assignment) {
+                if (!(assignment.getLeftHandSide() instanceof SimpleName name)
+                        || !binding.isEqualTo(name.resolveBinding())) return true;
+                Expression rhs = assignment.getRightHandSide();
+                String invoke = rhs instanceof MethodInvocation call ? invocationKey(call.resolveMethodBinding()) : null;
+                IBinding reference = rhs instanceof SimpleName simple ? simple.resolveBinding()
+                        : rhs instanceof FieldAccess field ? field.resolveFieldBinding() : null;
+                String field = reference instanceof IVariableBinding fieldBinding ? fieldSignature(fieldBinding) : null;
+                if (assignment.getOperator() != Assignment.Operator.ASSIGN || invoke == null && field == null) {
+                    definitions.add(Map.of());
+                } else {
+                    int line = unit.getLineNumber(assignment.getStartPosition());
+                    definitions.add(invoke != null ? Map.of("line", line, "invoke", invoke) : Map.of("line", line, "field", field));
+                }
+                return true;
+            }
+            @Override public boolean visit(AnonymousClassDeclaration nested) { return false; }
+            @Override public boolean visit(LambdaExpression nested) { return false; }
+        });
+        if (definitions.isEmpty() || definitions.stream().anyMatch(Map::isEmpty)) return null;
+        return Map.of("basis", "LOCAL_DEFINITION", "name", variable.getName().getIdentifier(), "definitions", definitions);
+    }
+
     Map<String, Object> declarationTarget(Tree node) {
         if (node == null) return null;
         if (methods.containsKey(node) || node.getType().name.equals("Modifier") && methods.containsKey(node.getParent())) {
             return Map.of("basis", "METHOD_ENTRY");
         }
         FieldDeclaration field = fields.get(node);
-        if (field == null || binaryName(declaringType(field)) == null) return null;
+        if (field == null) return localTarget(node);
+        if (binaryName(declaringType(field)) == null) return null;
         List<String> signatures = new ArrayList<>();
         for (Object item : field.fragments()) {
-            IVariableBinding binding = ((VariableDeclarationFragment) item).resolveBinding();
-            if (binding == null || binding.isRecovered() || binding.getDeclaringClass() == null) return null;
-            ITypeBinding type = binding.getType().getErasure();
-            ITypeBinding base = type.isArray() ? type.getElementType() : type;
-            String name = base.isPrimitive() ? base.getName() : base.getBinaryName();
-            String owner = binding.getDeclaringClass().getBinaryName();
-            if (typeDescriptor(type) == null || name == null || owner == null) return null;
-            signatures.add("<" + owner + ": " + name + "[]".repeat(type.getDimensions()) + " " + binding.getName() + ">");
+            String signature = fieldSignature(((VariableDeclarationFragment) item).resolveBinding());
+            if (signature == null) return null;
+            signatures.add(signature);
         }
         return Map.of("basis", "FIELD_ACCESS", "fields", signatures);
+    }
+
+    private static String fieldSignature(IVariableBinding binding) {
+        if (binding == null || binding.isRecovered() || !binding.isField() || binding.getDeclaringClass() == null) return null;
+        ITypeBinding type = binding.getType().getErasure();
+        ITypeBinding base = type.isArray() ? type.getElementType() : type;
+        String name = base.isPrimitive() ? base.getName() : base.getBinaryName();
+        String owner = binding.getDeclaringClass().getBinaryName();
+        if (typeDescriptor(type) == null || name == null || owner == null) return null;
+        return "<" + owner + ": " + name + "[]".repeat(type.getDimensions()) + " " + binding.getName() + ">";
     }
 
     private static String[] strings(JsonObject side, String key) {
@@ -290,10 +368,15 @@ final class JavaSource {
         if (method == null) return null;
         IMethodBinding binding = method.resolveBinding();
         if (binding == null || binding.isRecovered()) return null;
+        if (method.isConstructor() && binaryName(declaringType(method)) == null) return null;
+        return descriptor(binding, method.isConstructor());
+    }
+
+    private static String descriptor(IMethodBinding binding, boolean constructor) {
         StringBuilder result = new StringBuilder("(");
-        if (method.isConstructor()) {
+        if (constructor) {
             ITypeBinding declaring = binding.getDeclaringClass();
-            if (declaring == null || binaryName(declaringType(method)) == null) return null;
+            if (declaring == null) return null;
             if (declaring.isEnum()) {
                 result.append("Ljava/lang/String;I");
             } else if (declaring.isMember() && !Modifier.isStatic(declaring.getModifiers())) {
@@ -307,7 +390,7 @@ final class JavaSource {
             if (type == null) return null;
             result.append(type);
         }
-        String returns = method.isConstructor() ? "V" : typeDescriptor(binding.getReturnType());
+        String returns = constructor ? "V" : typeDescriptor(binding.getReturnType());
         return returns == null ? null : result.append(')').append(returns).toString();
     }
 
