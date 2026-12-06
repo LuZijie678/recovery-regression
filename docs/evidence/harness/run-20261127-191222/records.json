@@ -14,7 +14,7 @@
    "outcome": "PASS",
    "reason": "normal_condition_returns_200",
    "detail": "seed=seed connection pool|seed_ex=none|code=200|body=ok|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-2.7.5-normal\\agent.jsonl,run=C1-2.7.5-normal,ver=2.7.5,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-2.7.5-normal\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C1-2.7.5-normal,ver=2.7.5,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=normal_condition_returns_200\ndetail=seed=seed connection pool|seed_ex=none|code=200|body=ok|ex=none\n"
   },
   "server_events": [
@@ -97,7 +97,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=2.7.5 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-2.7.5-normal\\hooks.txt"
+    "detail": "ver=2.7.5 hooks=hooks.txt"
    },
    {
     "t": 1795777942681,
@@ -498,7 +498,7 @@
    "outcome": "PASS",
    "reason": "read_timeout_surfaced_no_resend",
    "detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-2.7.5-fault\\agent.jsonl,run=C1-2.7.5-fault,ver=2.7.5,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-2.7.5-fault\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C1-2.7.5-fault,ver=2.7.5,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=read_timeout_surfaced_no_resend\ndetail=seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException\n"
   },
   "server_events": [
@@ -573,7 +573,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=2.7.5 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-2.7.5-fault\\hooks.txt"
+    "detail": "ver=2.7.5 hooks=hooks.txt"
    },
    {
     "t": 1795777944070,
@@ -996,7 +996,7 @@
    "outcome": "PASS",
    "reason": "normal_condition_returns_200",
    "detail": "seed=seed connection pool|seed_ex=none|code=200|body=ok|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.2.0-normal\\agent.jsonl,run=C1-3.2.0-normal,ver=3.2.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.2.0-normal\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C1-3.2.0-normal,ver=3.2.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=normal_condition_returns_200\ndetail=seed=seed connection pool|seed_ex=none|code=200|body=ok|ex=none\n"
   },
   "server_events": [
@@ -1079,7 +1079,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.2.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.2.0-normal\\hooks.txt"
+    "detail": "ver=3.2.0 hooks=hooks.txt"
    },
    {
     "t": 1795777945661,
@@ -1436,7 +1436,7 @@
    "outcome": "FAIL",
    "reason": "request_resent_after_read_timeout",
    "detail": "seed=seed connection pool|seed_ex=none|code=200|body=third call|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.2.0-fault\\agent.jsonl,run=C1-3.2.0-fault,ver=3.2.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.2.0-fault\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C1-3.2.0-fault,ver=3.2.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=FAIL\nreason=request_resent_after_read_timeout\ndetail=seed=seed connection pool|seed_ex=none|code=200|body=third call|ex=none\n"
   },
   "server_events": [
@@ -1545,7 +1545,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.2.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.2.0-fault\\hooks.txt"
+    "detail": "ver=3.2.0 hooks=hooks.txt"
    },
    {
     "t": 1795777947030,
@@ -1985,7 +1985,7 @@
    "outcome": "PASS",
    "reason": "normal_condition_returns_200",
    "detail": "seed=seed connection pool|seed_ex=none|code=200|body=ok|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.3.0-normal\\agent.jsonl,run=C1-3.3.0-normal,ver=3.3.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.3.0-normal\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C1-3.3.0-normal,ver=3.3.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=normal_condition_returns_200\ndetail=seed=seed connection pool|seed_ex=none|code=200|body=ok|ex=none\n"
   },
   "server_events": [
@@ -2068,7 +2068,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.3.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.3.0-normal\\hooks.txt"
+    "detail": "ver=3.3.0 hooks=hooks.txt"
    },
    {
     "t": 1795777948601,
@@ -2414,7 +2414,7 @@
    "outcome": "PASS",
    "reason": "read_timeout_surfaced_no_resend",
    "detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.3.0-fault\\agent.jsonl,run=C1-3.3.0-fault,ver=3.3.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.3.0-fault\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C1-3.3.0-fault,ver=3.3.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=read_timeout_surfaced_no_resend\ndetail=seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException\n"
   },
   "server_events": [
@@ -2489,7 +2489,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.3.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.3.0-fault\\hooks.txt"
+    "detail": "ver=3.3.0 hooks=hooks.txt"
    },
    {
     "t": 1795777949982,
@@ -2846,7 +2846,7 @@
    "outcome": "PASS",
    "reason": "alternate_route_used_and_succeeded",
    "detail": "mode=normal|code=200|body=pong|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-2.7.5-normal\\agent.jsonl,run=C2-2.7.5-normal,ver=2.7.5,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-2.7.5-normal\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C2-2.7.5-normal,ver=2.7.5,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=alternate_route_used_and_succeeded\ndetail=mode=normal|code=200|body=pong|ex=none\n"
   },
   "server_events": [
@@ -2903,7 +2903,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=2.7.5 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-2.7.5-normal\\hooks.txt"
+    "detail": "ver=2.7.5 hooks=hooks.txt"
    },
    {
     "t": 1795777951619,
@@ -3202,7 +3202,7 @@
    "outcome": "PASS",
    "reason": "alternate_route_used_and_succeeded",
    "detail": "mode=fault|code=200|body=pong|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-2.7.5-fault\\agent.jsonl,run=C2-2.7.5-fault,ver=2.7.5,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-2.7.5-fault\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C2-2.7.5-fault,ver=2.7.5,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=alternate_route_used_and_succeeded\ndetail=mode=fault|code=200|body=pong|ex=none\n"
   },
   "server_events": [
@@ -3259,7 +3259,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=2.7.5 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-2.7.5-fault\\hooks.txt"
+    "detail": "ver=2.7.5 hooks=hooks.txt"
    },
    {
     "t": 1795777952909,
@@ -3631,7 +3631,7 @@
    "outcome": "PASS",
    "reason": "alternate_route_used_and_succeeded",
    "detail": "mode=normal|code=200|body=pong|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.2.0-normal\\agent.jsonl,run=C2-3.2.0-normal,ver=3.2.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.2.0-normal\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C2-3.2.0-normal,ver=3.2.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=alternate_route_used_and_succeeded\ndetail=mode=normal|code=200|body=pong|ex=none\n"
   },
   "server_events": [
@@ -3688,7 +3688,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.2.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.2.0-normal\\hooks.txt"
+    "detail": "ver=3.2.0 hooks=hooks.txt"
    },
    {
     "t": 1795777954633,
@@ -3943,7 +3943,7 @@
    "outcome": "PASS",
    "reason": "alternate_route_used_and_succeeded",
    "detail": "mode=fault|code=200|body=pong|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.2.0-fault\\agent.jsonl,run=C2-3.2.0-fault,ver=3.2.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.2.0-fault\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C2-3.2.0-fault,ver=3.2.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=alternate_route_used_and_succeeded\ndetail=mode=fault|code=200|body=pong|ex=none\n"
   },
   "server_events": [
@@ -4000,7 +4000,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.2.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.2.0-fault\\hooks.txt"
+    "detail": "ver=3.2.0 hooks=hooks.txt"
    },
    {
     "t": 1795777955932,
@@ -4328,7 +4328,7 @@
    "outcome": "PASS",
    "reason": "alternate_route_used_and_succeeded",
    "detail": "mode=normal|code=200|body=pong|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.3.0-normal\\agent.jsonl,run=C2-3.3.0-normal,ver=3.3.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.3.0-normal\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C2-3.3.0-normal,ver=3.3.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=alternate_route_used_and_succeeded\ndetail=mode=normal|code=200|body=pong|ex=none\n"
   },
   "server_events": [
@@ -4385,7 +4385,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.3.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.3.0-normal\\hooks.txt"
+    "detail": "ver=3.3.0 hooks=hooks.txt"
    },
    {
     "t": 1795777957643,
@@ -4629,7 +4629,7 @@
    "outcome": "PASS",
    "reason": "alternate_route_used_and_succeeded",
    "detail": "mode=fault|code=200|body=pong|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.3.0-fault\\agent.jsonl,run=C2-3.3.0-fault,ver=3.3.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.3.0-fault\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C2-3.3.0-fault,ver=3.3.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=alternate_route_used_and_succeeded\ndetail=mode=fault|code=200|body=pong|ex=none\n"
   },
   "server_events": [
@@ -4686,7 +4686,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.3.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C2-3.3.0-fault\\hooks.txt"
+    "detail": "ver=3.3.0 hooks=hooks.txt"
    },
    {
     "t": 1795777959013,
@@ -4992,7 +4992,7 @@
    "outcome": "PASS",
    "reason": "normal_condition_returns_200",
    "detail": "mode=normal|code=200|body=ok|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-2.7.5-normal\\agent.jsonl,run=C3-2.7.5-normal,ver=2.7.5,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-2.7.5-normal\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C3-2.7.5-normal,ver=2.7.5,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=normal_condition_returns_200\ndetail=mode=normal|code=200|body=ok|ex=none\n"
   },
   "server_events": [
@@ -5049,7 +5049,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=2.7.5 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-2.7.5-normal\\hooks.txt"
+    "detail": "ver=2.7.5 hooks=hooks.txt"
    },
    {
     "t": 1795777960745,
@@ -5348,7 +5348,7 @@
    "outcome": "PASS",
    "reason": "408_returned_to_caller",
    "detail": "mode=fault|code=408|body=request-timeout|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-2.7.5-fault\\agent.jsonl,run=C3-2.7.5-fault,ver=2.7.5,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-2.7.5-fault\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C3-2.7.5-fault,ver=2.7.5,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=408_returned_to_caller\ndetail=mode=fault|code=408|body=request-timeout|ex=none\n"
   },
   "server_events": [
@@ -5405,7 +5405,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=2.7.5 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-2.7.5-fault\\hooks.txt"
+    "detail": "ver=2.7.5 hooks=hooks.txt"
    },
    {
     "t": 1795777962043,
@@ -5704,7 +5704,7 @@
    "outcome": "PASS",
    "reason": "normal_condition_returns_200",
    "detail": "mode=normal|code=200|body=ok|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.2.0-normal\\agent.jsonl,run=C3-3.2.0-normal,ver=3.2.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.2.0-normal\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C3-3.2.0-normal,ver=3.2.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=normal_condition_returns_200\ndetail=mode=normal|code=200|body=ok|ex=none\n"
   },
   "server_events": [
@@ -5761,7 +5761,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.2.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.2.0-normal\\hooks.txt"
+    "detail": "ver=3.2.0 hooks=hooks.txt"
    },
    {
     "t": 1795777963379,
@@ -6016,7 +6016,7 @@
    "outcome": "FAIL",
    "reason": "post_resent_after_408",
    "detail": "mode=fault|code=200|body=second call|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.2.0-fault\\agent.jsonl,run=C3-3.2.0-fault,ver=3.2.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.2.0-fault\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C3-3.2.0-fault,ver=3.2.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=FAIL\nreason=post_resent_after_408\ndetail=mode=fault|code=200|body=second call|ex=none\n"
   },
   "server_events": [
@@ -6099,7 +6099,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.2.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.2.0-fault\\hooks.txt"
+    "detail": "ver=3.2.0 hooks=hooks.txt"
    },
    {
     "t": 1795777964659,
@@ -6415,7 +6415,7 @@
    "outcome": "PASS",
    "reason": "normal_condition_returns_200",
    "detail": "mode=normal|code=200|body=ok|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-normal\\agent.jsonl,run=C3-3.3.0-normal,ver=3.3.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-normal\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C3-3.3.0-normal,ver=3.3.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=PASS\nreason=normal_condition_returns_200\ndetail=mode=normal|code=200|body=ok|ex=none\n"
   },
   "server_events": [
@@ -6472,7 +6472,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.3.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-normal\\hooks.txt"
+    "detail": "ver=3.3.0 hooks=hooks.txt"
    },
    {
     "t": 1795777965988,
@@ -6716,7 +6716,7 @@
    "outcome": "FAIL",
    "reason": "post_resent_after_408",
    "detail": "mode=fault|code=200|body=second call|ex=none",
-   "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-fault\\agent.jsonl,run=C3-3.3.0-fault,ver=3.3.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-fault\\hooks.txt\n",
+   "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C3-3.3.0-fault,ver=3.3.0,hooks=hooks.txt\n",
    "stdout_tail": "===RESULT===\noutcome=FAIL\nreason=post_resent_after_408\ndetail=mode=fault|code=200|body=second call|ex=none\n"
   },
   "server_events": [
@@ -6799,7 +6799,7 @@
     "logical": "-",
     "attempt": 0,
     "thread": "main",
-    "detail": "ver=3.3.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-fault\\hooks.txt"
+    "detail": "ver=3.3.0 hooks=hooks.txt"
    },
    {
     "t": 1795777967378,

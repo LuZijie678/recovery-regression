@@ -20,21 +20,19 @@ work/m1/
 
 ## 用法
 
-```bash
-cd E:/课题2/work/m1
-bash build.sh
+从主仓根目录执行：
 
-# AST diff：旧版文件、新版文件、报告路径、[关注的方法名...]
-bash run-gumtree.sh \
-  E:/课题2/work/upstream/okhttp-BEFORE-c9ad163/okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java \
-  E:/课题2/work/upstream/okhttp-AFTER-51e4e398/okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java \
-  report/gumtree-2394.txt recover isRecoverable
+```powershell
+./tools/m1.ps1 -Action Build
 
-# 字节码分析：类路径（分号分隔）、全限定类名、方法名、[报告路径]
-bash run-soot.sh \
-  "E:/课题2/work/jars/okhttp-2.7.5.jar;E:/课题2/work/jars/okio-1.6.0.jar" \
-  com.squareup.okhttp.internal.http.StreamAllocation isRecoverable \
-  report/soot-275-isRecoverable.txt
+$assets = if ($env:RECOVERY_ASSETS) { $env:RECOVERY_ASSETS } else { '.assets' }
+$source = 'okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java'
+./tools/m1.ps1 -Action GumTree `
+  -OldSource "$assets/work/upstream/okhttp-BEFORE-c9ad163/$source" `
+  -NewSource "$assets/work/upstream/okhttp-AFTER-51e4e398/$source"
+./tools/m1.ps1 -Action Soot `
+  -TargetClassPath @("$assets/work/jars/okhttp-3.2.0.jar", "$assets/work/jars/okio-1.7.0.jar") `
+  -ClassName okhttp3.internal.http.StreamAllocation -Method isRecoverable
 ```
 
 **报告一律写文件，不打印到控制台。** Windows 控制台是 GBK、Git Bash 捕获是 UTF-8，
@@ -111,7 +109,7 @@ bash run-soot.sh \
 ## 踩过的坑（都是会静默出错的）
 
 1. **`javac` 默认用 GBK 读源码**。源码是 UTF-8 时，中文字符串和含中文的路径常量会在编译期就变成乱码
-   （`E:\课题2` -> `E:\璇鹃2`），运行时表现为"文件找不到"。`build.sh` 里强制 `-encoding UTF-8`。
+   （`课题2` -> `璇鹃2`），运行时表现为"文件找不到"。`build.sh` 里强制 `-encoding UTF-8`。
 2. **控制台编码**：`System.out` 按 `sun.stdout.encoding`（本机 GBK）编码，而 CI/管道捕获按 UTF-8 解码。
    `-Dsun.stdout.encoding=UTF-8` 和 `-Dstdout.encoding=UTF-8` 在 JDK17 上都**被忽略**。
    唯一稳的办法是自己 `new PrintStream(..., "UTF-8")` 写文件。

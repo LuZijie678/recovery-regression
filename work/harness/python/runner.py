@@ -17,7 +17,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from environment import HARNESS, JARS, LIB, jdk_tool
+from environment import HARNESS, JARS, LIB, REPO, jdk_tool
 
 JAVA = jdk_tool("java")
 
@@ -136,7 +136,7 @@ def run_one(run_dir: Path, case: str, version: str, mode: str) -> dict:
     case_dir.mkdir(parents=True, exist_ok=True)
 
     # 关键：-javaagent 的选项串会被 JVM 按平台编码解码，中文路径会变成乱码目录。
-    # 所有传给 agent 的路径必须走纯 ASCII 的临时目录，跑完再搬回工作区。
+    # 客户端以用例临时目录为工作目录，agent 参数只需 ASCII 文件名。
     workdir = Path(tempfile.gettempdir()) / "wu-harness" / run_dir.name / run_id
     if workdir.exists():
         shutil.rmtree(workdir)
@@ -185,7 +185,7 @@ def run_one(run_dir: Path, case: str, version: str, mode: str) -> dict:
     )
     hooks_copy = workdir / "hooks.txt"
     shutil.copy(ver["hooks"], hooks_copy)
-    agent_arg = f"out={agent_log},run={run_id},ver={version},hooks={hooks_copy}"
+    agent_arg = f"out={agent_log.name},run={run_id},ver={version},hooks={hooks_copy.name}"
     client_cmd = [
         str(JAVA), *JVM_OPENS,
         f"-javaagent:{HARNESS / 'build' / 'agent.jar'}={agent_arg}",
@@ -195,7 +195,7 @@ def run_one(run_dir: Path, case: str, version: str, mode: str) -> dict:
     timed_out = False
     try:
         proc = subprocess.run(
-            client_cmd, capture_output=True, text=True, encoding="utf-8",
+            client_cmd, cwd=workdir, capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=CLIENT_TIMEOUT,
         )
         stdout, stderr, code = proc.stdout, proc.stderr, proc.returncode
@@ -281,7 +281,7 @@ def main() -> None:
         latest.symlink_to(run_dir.name, target_is_directory=True)
     except (OSError, NotImplementedError):
         (HARNESS / "runs" / "LATEST.txt").write_text(run_dir.name, encoding="utf-8")
-    print(f"\nrun dir: {run_dir}")
+    print(f"\nrun dir (repository root): {run_dir.relative_to(REPO).as_posix()}")
 
 
 if __name__ == "__main__":

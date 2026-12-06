@@ -452,7 +452,9 @@ def main():
                 json.dump(report, f, ensure_ascii=False, separators=(',', ':'))
                 f.write('\n')
             os.replace(temp, output)
-            print(f"{report['status']}  {output}  anchors={len(report['affected_calls'])}")
+            output_label = (output.relative_to(ROOT).as_posix() if output.is_relative_to(ROOT)
+                            else f"<output directory>/{output.name}")
+            print(f"{report['status']}  {output_label}  anchors={len(report['affected_calls'])}")
             return int(report['status'] == 'FAILED')
     except (KeyError, ValueError, OSError, subprocess.CalledProcessError) as e:
         parser.exit(2, f'analyze_changes: {e}\n')

@@ -98,8 +98,8 @@ attempt 序号由 agent 自己数 `SEND_REQ`，服务端独立数到达次数，
 ## 三个踩过的环境坑
 
 1. **中文路径不能进 `-javaagent` 选项串。** `-javaagent:jar=out=<路径>` 里的路径会被 JVM 按平台编码
-   解码，`E:/课题2/...` 变成乱码目录，文件写进一个“影子目录”，看起来像 agent 没生效。
-   现在所有传给 agent 的路径都走 `%TEMP%/wu-harness/...`（纯 ASCII），跑完再由 Python 搬回工作区。
+   解码，含中文的目录名可能变成乱码，导致文件写入错误的目录。
+   客户端在每次用例的临时目录中启动，agent 参数使用 `agent.jsonl` 和 `hooks.txt` 两个相对文件名。跑完后由 Python 归档。
    这个坑值得记住：它不是权限问题，报错也没有。
 2. **okhttp 3.2.0 在 JDK17 上初始化即抛 `InaccessibleObjectException`**，因为它反射读
    `sun.security.ssl` 的私有字段。加 `--add-opens java.base/sun.security.ssl=ALL-UNNAMED` 解决。

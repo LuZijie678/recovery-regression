@@ -13,7 +13,7 @@
   "outcome": "FAIL",
   "reason": "post_resent_after_408",
   "detail": "mode=fault|code=200|body=second call|ex=none",
-  "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-fault\\agent.jsonl,run=C3-3.3.0-fault,ver=3.3.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-fault\\hooks.txt\n",
+  "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C3-3.3.0-fault,ver=3.3.0,hooks=hooks.txt\n",
   "stdout_tail": "===RESULT===\noutcome=FAIL\nreason=post_resent_after_408\ndetail=mode=fault|code=200|body=second call|ex=none\n"
  },
  "server_events": [
@@ -96,7 +96,7 @@
    "logical": "-",
    "attempt": 0,
    "thread": "main",
-   "detail": "ver=3.3.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-fault\\hooks.txt"
+   "detail": "ver=3.3.0 hooks=hooks.txt"
   },
   {
    "t": 1795777967378,

@@ -75,6 +75,7 @@ if ($Action -eq 'GumTree') {
         throw 'Soot requires -TargetClassPath, -ClassName and -Method.'
     }
     $targetPaths = foreach ($entry in $TargetClassPath) { (Resolve-Path -LiteralPath $entry).ProviderPath }
-    $javaArgs += @('cn.wu.m1.soot.SootMin', ($targetPaths -join [IO.Path]::PathSeparator), $ClassName, $Method)
+    $javaArgs += @("-Dm1.repoRoot=$repo", "-Dm1.assetsRoot=$assets",
+        'cn.wu.m1.soot.SootMin', ($targetPaths -join [IO.Path]::PathSeparator), $ClassName, $Method)
 }
 Invoke-Jdk 'java' $javaArgs

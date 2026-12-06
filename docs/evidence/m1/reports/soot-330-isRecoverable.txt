@@ -1,5 +1,6 @@
 === 0. 载入 ===
-  soot classpath=E:/课题2/work/harness/lib/okhttp-3.3.0.jar;E:/课题2/work/jars/okio-1.7.0.jar;VIRTUAL_FS_FOR_JDK
+  classpath base=repository root (.)
+  soot classpath=.assets/work/harness/lib/okhttp-3.3.0.jar;.assets/work/jars/okio-1.7.0.jar;VIRTUAL_FS_FOR_JDK
   载入后 phantom=false 方法数=37
   loadNecessaryClasses 后 phantom=false 方法数=37
   类=okhttp3.internal.http.HttpEngine  是否应用类=true

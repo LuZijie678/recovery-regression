@@ -119,6 +119,39 @@ $OutputRoot = Resolve-RepoPath $OutputRoot
 if (-not $Log) { $Log = Join-Path $OutputRoot 'repro.log' }
 $Log = Resolve-RepoPath $Log
 
+# Keep runtime paths intact. Render repository paths relative to its root and
+# refer to external locations by the parameter or environment variable used.
+$logRoots = [ordered]@{}
+$repoPrefix = $repo.TrimEnd([char[]]'/\') + [IO.Path]::DirectorySeparatorChar
+foreach ($root in @(
+    @{ Path = $repo; Name = '.' },
+    @{ Path = $assets; Name = '<RECOVERY_ASSETS>' },
+    @{ Path = $jdk; Name = '<JavaHome or JAVA_HOME>' },
+    @{ Path = $OutputRoot; Name = '<OutputRoot>' },
+    @{ Path = $Log; Name = '<Log>' },
+    @{ Path = $(if ($InputRoot) { Resolve-RepoPath $InputRoot }); Name = '<InputRoot>' }
+)) {
+    if (-not $root.Path) { continue }
+    $fullPath = $root.Path.Replace('/', [IO.Path]::DirectorySeparatorChar)
+    if ($logRoots.Contains($fullPath)) { continue }
+    $label = if ($fullPath.StartsWith($repoPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+        $fullPath.Substring($repoPrefix.Length).Replace('\', '/')
+    } else { $root.Name }
+    $logRoots[$fullPath] = $label
+}
+$logPathPrefixes = @($logRoots.Keys | Sort-Object Length -Descending)
+
+function Format-LogText([string] $line) {
+    foreach ($prefix in $logPathPrefixes) {
+        $pattern = (($prefix -split '[/\\]' | ForEach-Object { [regex]::Escape($_) }) -join '[/\\]')
+        $label = $logRoots[$prefix]
+        $withSeparator = if ($label -eq '.') { '' } else { $label + '/' }
+        $line = $line -ireplace ($pattern + '[/\\]'), $withSeparator.Replace('$', '$$')
+        $line = $line -ireplace ($pattern + '(?=$|[\s''"])'), $label.Replace('$', '$$')
+    }
+    return $line
+}
+
 $env:JAVA_HOME = $jdk
 $started = Get-Date
 
@@ -162,16 +195,16 @@ New-Item -ItemType Directory -Force -Path $OutputRoot | Out-Null
 Set-Content -LiteralPath $Log -Value @(
     'M1 reproduction run'
     "started    : $($started.ToString('yyyy-MM-dd HH:mm:ss zzz'))"
-    "repo       : $repo"
+    'path base  : repository root (.)'
     "powershell : $($PSVersionTable.PSVersion)"
     "os         : $([Environment]::OSVersion.VersionString)"
     "git        : $(& git --version)"
     "java       : $javaVersion"
-    "java home  : $jdk"
+    "java home  : $(Format-LogText $jdk)"
     "python     : $((& $python.Source --version 2>&1))"
     "pairs      : $($pairs -join ', ')"
     "depth      : $Depth"
-    "output     : $OutputRoot"
+    "output     : $(Format-LogText $OutputRoot)"
 ) -Encoding utf8
 
 foreach ($name in $pairs) {
@@ -191,7 +224,12 @@ function Invoke-Step {
         [switch] $AllowFailure
     )
 
-    $display = "python $($Arguments -join ' ')"
+    $displayArgs = foreach ($argument in $Arguments) {
+        $shown = Format-LogText $argument
+        if ($shown -match '[\s;()<>''&|#]') { "'" + $shown.Replace("'", "''") + "'" }
+        else { $shown }
+    }
+    $display = "python $($displayArgs -join ' ')"
     Write-Host ''
     Write-Host "=== $Label ===" -ForegroundColor Cyan
     Write-Host $display -ForegroundColor DarkGray
@@ -213,7 +251,7 @@ function Invoke-Step {
         $ErrorActionPreference = $previousEap
     }
 
-    $lines = @($output | ForEach-Object { "$_" })
+    $lines = @($output | ForEach-Object { Format-LogText "$_" })
     if ($lines.Count -gt 0) {
         # 一次性输出：逐行 Write-Host 会在末行无换行符时把下一行标题粘上来。
         Write-Host ($lines -join [Environment]::NewLine)
@@ -280,8 +318,8 @@ $summary = @(
 ) + @($results | ForEach-Object {
     '  {0,-10} {1,-16} exit {2}' -f $_.Pair, $_.Step, $_.Code
 }) + @(
-    "  output  : $OutputRoot"
-    "  log     : $Log"
+    "  output  : $(Format-LogText $OutputRoot)"
+    "  log     : $(Format-LogText $Log)"
 )
 
 $summary | ForEach-Object { Write-Host $_ }

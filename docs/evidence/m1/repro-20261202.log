@@ -1,25 +1,25 @@
 M1 reproduction run
 started    : 2026-12-02 16:29:32 +08:00
-repo       : E:\课题\recovery-regression
+path base  : repository root (.)
 powershell : 7.7.0
 java       : openjdk version "17.0.21" 2026-10-20
-java home  : E:\课题\recovery-regression\.assets\tools\jdk17
+java home  : .assets\tools\jdk17
 python     : Python 3.13.17
 pairs      : fix, introduce
 depth      : 1
-output     : E:\课题\recovery-regression\work\m1\out\repro-20261202
+output     : work\m1\out\repro-20261202
 inputs[fix] : old.jar ac83d8057edfec80  new.jar b08c83910d053e5b  change_set.json 31af5944e2e3cacf
 inputs[introduce] : old.jar 6488bec7bb780b41  new.jar 0803e171f738d923  change_set.json a9467f6fc85d15e6
 
-python E:\课题\recovery-regression\work\m1\analyze_changes.py --change-set E:\课题\recovery-regression\work\m1\out\okhttp-fix\change_set.json --old-jar E:\课题\recovery-regression\work\m1\out\okhttp-fix\old.jar --new-jar E:\课题\recovery-regression\work\m1\out\okhttp-fix\new.jar --old-classpath E:\课题\recovery-regression\.assets\work\jars\okio-1.6.0.jar --new-classpath E:\课题\recovery-regression\.assets\work\jars\okio-1.6.0.jar --old-hooks E:\课题\recovery-regression\work\harness\hooks\okhttp-3.2.0.hooks --new-hooks E:\课题\recovery-regression\work\harness\hooks\okhttp-3.3.0.hooks --depth 1 --output E:\课题\recovery-regression\work\m1\out\repro-20261202\fix\program_analysis.json.gz
+python work\m1\analyze_changes.py --change-set work\m1\out\okhttp-fix\change_set.json --old-jar work\m1\out\okhttp-fix\old.jar --new-jar work\m1\out\okhttp-fix\new.jar --old-classpath .assets\work\jars\okio-1.6.0.jar --new-classpath .assets\work\jars\okio-1.6.0.jar --old-hooks work\harness\hooks\okhttp-3.2.0.hooks --new-hooks work\harness\hooks\okhttp-3.3.0.hooks --depth 1 --output work\m1\out\repro-20261202\fix\program_analysis.json.gz
 SLF4J: No SLF4J providers were found.
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
 SLF4J: No SLF4J providers were found.
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
-PARTIAL  E:\课题\recovery-regression\work\m1\out\repro-20261202\fix\program_analysis.json.gz  anchors=488
-python E:\课题\recovery-regression\work\m1\verify_b_evidence.py --root E:\课题\recovery-regression\work\m1\out\repro-20261202 --pair fix --mode result --compare-archive
+PARTIAL  work\m1\out\repro-20261202\fix\program_analysis.json.gz  anchors=488
+python work\m1\verify_b_evidence.py --root work\m1\out\repro-20261202 --pair fix --mode result --compare-archive
 fix coverage
   category                         OLD    NEW SHARED
   ARTIFACT_PROVENANCE_DECLARED        1      1      0
@@ -40,7 +40,7 @@ fix        new   244 anchors   535 exception edges  close L361 <- retry guard L3
   statement mapping sides located=746 / 1709
 fix        analysis matches the versioned archive apart from compiler and JAR hashes
 Verified fix historical pair.
-python E:\课题\recovery-regression\work\m1\review_anchor.py E:\课题\recovery-regression\work\m1\out\repro-20261202\fix\program_analysis.json.gz --side new --exact-method okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; --line 361 --change c28
+python work\m1\review_anchor.py work\m1\out\repro-20261202\fix\program_analysis.json.gz --side new --exact-method okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; --line 361 --change c28
 NEW  status=PARTIAL  commit=51e4e39842596ece3d0d2c327911a7702607cb3e
 
 ANCHOR 1724  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L361  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
@@ -77,15 +77,15 @@ BACKWARD 157 nodes; 21 guards
   okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L319  if $z2 == 0 goto $z7 = 0
   okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L319  if z0 != 0 goto return 1
 STAGES ['RECOVER', 'RECOVER_EXCEPTION']
-python E:\课题\recovery-regression\work\m1\analyze_changes.py --change-set E:\课题\recovery-regression\work\m1\out\okhttp-introduce\change_set.json --old-jar E:\课题\recovery-regression\work\m1\out\okhttp-introduce\old.jar --new-jar E:\课题\recovery-regression\work\m1\out\okhttp-introduce\new.jar --old-classpath E:\课题\recovery-regression\.assets\work\jars\okio-1.6.0.jar --new-classpath E:\课题\recovery-regression\.assets\work\jars\okio-1.6.0.jar --old-hooks E:\课题\recovery-regression\work\harness\hooks\okhttp-3.2.0-early.hooks --new-hooks E:\课题\recovery-regression\work\harness\hooks\okhttp-3.2.0-early.hooks --depth 1 --output E:\课题\recovery-regression\work\m1\out\repro-20261202\introduce\program_analysis.json.gz
+python work\m1\analyze_changes.py --change-set work\m1\out\okhttp-introduce\change_set.json --old-jar work\m1\out\okhttp-introduce\old.jar --new-jar work\m1\out\okhttp-introduce\new.jar --old-classpath .assets\work\jars\okio-1.6.0.jar --new-classpath .assets\work\jars\okio-1.6.0.jar --old-hooks work\harness\hooks\okhttp-3.2.0-early.hooks --new-hooks work\harness\hooks\okhttp-3.2.0-early.hooks --depth 1 --output work\m1\out\repro-20261202\introduce\program_analysis.json.gz
 SLF4J: No SLF4J providers were found.
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
 SLF4J: No SLF4J providers were found.
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
-PARTIAL  E:\课题\recovery-regression\work\m1\out\repro-20261202\introduce\program_analysis.json.gz  anchors=886
-python E:\课题\recovery-regression\work\m1\verify_b_evidence.py --root E:\课题\recovery-regression\work\m1\out\repro-20261202 --pair introduce --mode result --compare-archive
+PARTIAL  work\m1\out\repro-20261202\introduce\program_analysis.json.gz  anchors=886
+python work\m1\verify_b_evidence.py --root work\m1\out\repro-20261202 --pair introduce --mode result --compare-archive
 introduce coverage
   category                         OLD    NEW SHARED
   ARTIFACT_PROVENANCE_DECLARED        1      1      0
@@ -108,7 +108,7 @@ introduce  new   433 anchors   745 exception edges  close L357 <- retry guard L3
   statement mapping sides located=1138 / 3824
 introduce  analysis matches the versioned archive apart from compiler and JAR hashes
 Verified introduce historical pair.
-python E:\课题\recovery-regression\work\m1\review_anchor.py E:\课题\recovery-regression\work\m1\out\repro-20261202\introduce\program_analysis.json.gz --side new --exact-method okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; --line 357 --change c44
+python work\m1\review_anchor.py work\m1\out\repro-20261202\introduce\program_analysis.json.gz --side new --exact-method okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; --line 357 --change c44
 NEW  status=PARTIAL  commit=3b44fa37675c1d68298283ae4b8b45cd5771888d
 
 ANCHOR 3608  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
@@ -149,5 +149,5 @@ summary
   introduce  1/3 静态分析         exit 0
   introduce  2/3 归档比对         exit 0
   introduce  3/3 锚点展开         exit 0
-  output  : E:\课题\recovery-regression\work\m1\out\repro-20261202
-  log     : E:\课题\recovery-regression\work\m1\out\repro-20261202\repro.log
+  output  : work\m1\out\repro-20261202
+  log     : work\m1\out\repro-20261202\repro.log

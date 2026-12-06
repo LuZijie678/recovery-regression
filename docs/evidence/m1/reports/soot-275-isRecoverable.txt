@@ -1,5 +1,6 @@
 === 0. 载入 ===
-  soot classpath=E:/课题2/work/jars/okhttp-2.7.5.jar;E:/课题2/work/jars/okio-1.6.0.jar;VIRTUAL_FS_FOR_JDK
+  classpath base=repository root (.)
+  soot classpath=.assets/work/jars/okhttp-2.7.5.jar;.assets/work/jars/okio-1.6.0.jar;VIRTUAL_FS_FOR_JDK
   载入后 phantom=false 方法数=21
   loadNecessaryClasses 后 phantom=false 方法数=21
   类=com.squareup.okhttp.internal.http.StreamAllocation  是否应用类=true

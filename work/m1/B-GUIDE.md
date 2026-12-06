@@ -17,7 +17,7 @@ python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.
 
 1. 在 VS Code 中打开含 `tools/m1.ps1`、`work/m1` 和 `.git` 的项目根目录。新建 PowerShell 7 终端。运行 `git rev-parse --show-toplevel` 可以确认当前位置。
 2. 用 `python --version`、`pwsh --version` 和 `javac -version` 检查 Python 3.11+、PowerShell 7 和 JDK 17。工具优先使用 `JAVA_HOME`，其次使用资产目录下的 `tools/jdk17`。如果 `javac` 在 PATH 且指向你的真实 JDK 17 的 bin 目录，可用下列命令设定当前终端。若输出为启动器或快捷入口，请将 `JAVA_HOME` 直接设为 D 盘实际的 JDK 根目录。
-3. 运行构建和测试。默认依赖落在本仓库的 `.assets`。若 A 已共享资产目录，可先把 `RECOVERY_ASSETS` 设为那个目录的绝对路径。下载脚本逐个核对仓库锁定的 SHA-256；重复运行会复用已校验文件。
+3. 运行构建和测试。默认依赖落在本仓库的 `.assets`。使用共享资产目录时，通过 `RECOVERY_ASSETS` 配置。下载脚本逐个核对仓库锁定的 SHA-256，重复运行会复用已校验文件。
 
 ```powershell
 $env:JAVA_HOME = Split-Path (Split-Path (Get-Command javac).Source)

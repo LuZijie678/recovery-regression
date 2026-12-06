@@ -24,13 +24,16 @@ import soot.toolkits.scalar.SimpleLocalDefs;
 
 import java.io.FileOutputStream;
 import java.io.PrintStream;
+import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * M1 最小示例：用 Soot 把 OkHttp 的某个方法变成 Jimple，抽出 CFG（含异常边），
@@ -68,6 +71,28 @@ public final class SootMin {
         System.out.println("[ok] report -> " + f.getName());
     }
 
+    private static String displayClasspath(String classpath) {
+        Path workingDirectory = Path.of("").toAbsolutePath();
+        Path repo = Path.of(System.getProperty("m1.repoRoot", workingDirectory.toString()));
+        Path assets = Path.of(System.getProperty("m1.assetsRoot", repo.resolve(".assets").toString()));
+        List<String> display = new ArrayList<>();
+        for (String entry : classpath.split(Pattern.quote(File.pathSeparator))) {
+            if (entry.equals("VIRTUAL_FS_FOR_JDK")) {
+                display.add(entry);
+                continue;
+            }
+            Path path = workingDirectory.resolve(entry).normalize();
+            if (path.startsWith(repo)) {
+                display.add(repo.relativize(path).toString().replace('\\', '/'));
+            } else if (path.startsWith(assets)) {
+                display.add("<RECOVERY_ASSETS>/" + assets.relativize(path).toString().replace('\\', '/'));
+            } else {
+                display.add("<TargetClassPath>/" + path.getFileName());
+            }
+        }
+        return String.join(File.pathSeparator, display);
+    }
+
     static void run(String classpath, String className, String methodName) {
         // ---- 载入 ----
         G.reset();
@@ -84,7 +109,8 @@ public final class SootMin {
 
         SootClass sc = Scene.v().loadClassAndSupport(className);
         out.println("=== 0. 载入 ===");
-        out.println("  soot classpath=" + Scene.v().getSootClassPath());
+        out.println("  classpath base=repository root (direct Java invocation: working directory)");
+        out.println("  soot classpath=" + displayClasspath(Scene.v().getSootClassPath()));
         out.println("  载入后 phantom=" + sc.isPhantom() + " 方法数=" + sc.getMethodCount());
         sc.setApplicationClass();
         Scene.v().loadNecessaryClasses();

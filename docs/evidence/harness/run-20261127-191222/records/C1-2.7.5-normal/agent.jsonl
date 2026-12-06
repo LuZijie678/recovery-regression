@@ -1,4 +1,4 @@
-{"t":1795777942671,"src":"agent","run":"C1-2.7.5-normal","ver":"2.7.5","ev":"AGENT_START","logical":"-","attempt":0,"thread":"main","detail":"ver=2.7.5 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-2.7.5-normal\\hooks.txt"}
+{"t":1795777942671,"src":"agent","run":"C1-2.7.5-normal","ver":"2.7.5","ev":"AGENT_START","logical":"-","attempt":0,"thread":"main","detail":"ver=2.7.5 hooks=hooks.txt"}
 {"t":1795777942681,"src":"agent","run":"C1-2.7.5-normal","ver":"2.7.5","ev":"HOOK_TABLE_LOADED","logical":"-","attempt":0,"thread":"main","detail":"entries=15"}
 {"t":1795777942752,"src":"agent","run":"C1-2.7.5-normal","ver":"2.7.5","ev":"CALL_BEGIN","logical":"L0","attempt":0,"thread":"main"}
 {"t":1795777942803,"src":"agent","run":"C1-2.7.5-normal","ver":"2.7.5","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"LIB_CALL/enter <- com/squareup/okhttp/Call#execute()Lcom/squareup/okhttp/Response;"}

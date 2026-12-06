@@ -13,7 +13,7 @@
   "outcome": "FAIL",
   "reason": "request_resent_after_read_timeout",
   "detail": "seed=seed connection pool|seed_ex=none|code=200|body=third call|ex=none",
-  "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.2.0-fault\\agent.jsonl,run=C1-3.2.0-fault,ver=3.2.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.2.0-fault\\hooks.txt\n",
+  "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C1-3.2.0-fault,ver=3.2.0,hooks=hooks.txt\n",
   "stdout_tail": "===RESULT===\noutcome=FAIL\nreason=request_resent_after_read_timeout\ndetail=seed=seed connection pool|seed_ex=none|code=200|body=third call|ex=none\n"
  },
  "server_events": [
@@ -122,7 +122,7 @@
    "logical": "-",
    "attempt": 0,
    "thread": "main",
-   "detail": "ver=3.2.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.2.0-fault\\hooks.txt"
+   "detail": "ver=3.2.0 hooks=hooks.txt"
   },
   {
    "t": 1795777947030,

@@ -1,4 +1,4 @@
-{"t":1795777948593,"src":"agent","run":"C1-3.3.0-normal","ver":"3.3.0","ev":"AGENT_START","logical":"-","attempt":0,"thread":"main","detail":"ver=3.3.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C1-3.3.0-normal\\hooks.txt"}
+{"t":1795777948593,"src":"agent","run":"C1-3.3.0-normal","ver":"3.3.0","ev":"AGENT_START","logical":"-","attempt":0,"thread":"main","detail":"ver=3.3.0 hooks=hooks.txt"}
 {"t":1795777948601,"src":"agent","run":"C1-3.3.0-normal","ver":"3.3.0","ev":"HOOK_TABLE_LOADED","logical":"-","attempt":0,"thread":"main","detail":"entries=10"}
 {"t":1795777949048,"src":"agent","run":"C1-3.3.0-normal","ver":"3.3.0","ev":"CALL_BEGIN","logical":"L0","attempt":0,"thread":"main"}
 {"t":1795777949102,"src":"agent","run":"C1-3.3.0-normal","ver":"3.3.0","ev":"HOOK_APPLIED","logical":"-","attempt":0,"thread":"main","detail":"LIB_CALL/enter <- okhttp3/RealCall#execute()Lokhttp3/Response;"}

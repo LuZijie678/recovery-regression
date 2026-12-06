@@ -208,8 +208,8 @@ C2 的故障是“首条路由连接超时”，请求根本没到服务端，`S
 ## 5. 复现
 
 ```bash
-cd E:/课题2/work/harness
-"D:/Program Files (x86)/python/python.exe" python/run_all.py
+# 从主仓根目录运行
+python work/harness/python/run_all.py
 ```
 
-产物：`runs/<ts>/summary.md`（关卡 1）、`runs/<ts>/align.md`（关卡 2）、`runs/<ts>/records/*/`（原始证据）。
+主仓根目录下的产物位于 `work/harness/runs/<ts>/`。其中 `summary.md` 汇总关卡 1，`align.md` 汇总关卡 2，`records/*/` 保存原始证据。记录里的 `agent.jsonl` 和 `hooks.txt` 以该次用例的运行目录为基准。

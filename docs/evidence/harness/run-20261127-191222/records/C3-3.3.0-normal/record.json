@@ -13,7 +13,7 @@
   "outcome": "PASS",
   "reason": "normal_condition_returns_200",
   "detail": "mode=normal|code=200|body=ok|ex=none",
-  "stderr_tail": "[stage-agent] premain invoked, args=out=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-normal\\agent.jsonl,run=C3-3.3.0-normal,ver=3.3.0,hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-normal\\hooks.txt\n",
+  "stderr_tail": "[stage-agent] premain invoked, args=out=agent.jsonl,run=C3-3.3.0-normal,ver=3.3.0,hooks=hooks.txt\n",
   "stdout_tail": "===RESULT===\noutcome=PASS\nreason=normal_condition_returns_200\ndetail=mode=normal|code=200|body=ok|ex=none\n"
  },
  "server_events": [
@@ -70,7 +70,7 @@
    "logical": "-",
    "attempt": 0,
    "thread": "main",
-   "detail": "ver=3.3.0 hooks=C:\\Users\\26434\\AppData\\Local\\Temp\\wu-harness\\20261127-191222\\C3-3.3.0-normal\\hooks.txt"
+   "detail": "ver=3.3.0 hooks=hooks.txt"
   },
   {
    "t": 1795777965988,
