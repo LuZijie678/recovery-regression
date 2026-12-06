@@ -174,6 +174,8 @@ def locate(report, side, graph, note):
     for node in graph.nodes:
         if 'bytecode_call_line' in node or 'local_definition' in node:
             method_nodes[node['method']].append(node)
+    handlers = {handler for _, _, _, handler, _ in graph.traps
+                if graph.nodes[handler]['text'].endswith(' := @caughtexception')}
     for group in ('changes', 'statement_mappings'):
         for index, row in enumerate(report[group]):
             loc = row.get(side + '_location')
@@ -196,7 +198,13 @@ def locate(report, side, graph, note):
                 continue
             parameter = row.get('parameter_indices', {}).get(side + '_index') if group == 'changes' else None
             if parameter is None and key and loc.get('line'):
-                refs.extend(graph.lines.get((key, loc['line']), []))
+                raw = graph.lines.get((key, loc['line']), [])
+                refs.extend(raw)
+                if (row.get(side + '_source_role') == 'IF_HEADER' and handlers.intersection(raw)
+                        and any(graph.nodes[u]['kind'] == 'GUARD' for u in raw)):
+                    row[side + '_raw_jimple'] = list(raw)
+                    row[side + '_jimple_basis'] = 'IF_HEADER_EXCLUDES_HANDLER'
+                    refs[:] = [u for u in raw if u not in handlers]
             elif parameter is not None:
                 formal = graph.entries.get(key, {}).get('formals', {}).get(str(parameter))
                 if formal is not None:
@@ -253,22 +261,27 @@ def slice_anchors(graph, seeds, depth, note):
                 by_anchor[anchor][cid] = witness(hit, prev)
     result = []
     for anchor, evidence in sorted(by_anchor.items()):
-        start = [anchor]
+        ports = {'site': anchor}
         if anchor in graph.outcomes:
-            start.append(graph.outcomes[anchor])
-        first, _, cuts, used = graph.walk(start, depth, backward=True)
-        maximum = max(maximum, used)
-        if cuts:
-            note('DEPTH_LIMIT', direction='BACKWARD', anchor=anchor, sites=cuts)
-        result.append(
-            dict(
-                anchor=anchor,
-                change_ids=list(evidence),
-                forward_evidence=evidence,
-                backward_slice=sorted(first),
-                guards=sorted(u for u in first if graph.nodes[u]['kind'] == 'GUARD'),
-            )
-        )
+            ports['outcome'] = graph.outcomes[anchor]
+        sliced, cut_sites = set(), set()
+        guards_by_port = {}
+        for port, node in ports.items():
+            first, _, cuts, used = graph.walk([node], depth, backward=True)
+            sliced.update(first)
+            cut_sites.update(cuts)
+            maximum = max(maximum, used)
+            guards_by_port[port] = sorted(u for u in first if graph.nodes[u]['kind'] == 'GUARD')
+        if cut_sites:
+            note('DEPTH_LIMIT', direction='BACKWARD', anchor=anchor, sites=sorted(cut_sites))
+        hit = dict(anchor=anchor, change_ids=list(evidence), forward_evidence=evidence,
+                   backward_slice=sorted(sliced), guards=sorted(u for u in sliced if graph.nodes[u]['kind'] == 'GUARD'))
+        if anchor in graph.outcomes:
+            hit['guards_by_port'] = guards_by_port
+            incoming = (graph.pdg[index] for index in graph.incoming[anchor])
+            hit['direct_control_guards'] = sorted({u for u, _, kind, *_ in incoming
+                                                  if kind == 'CONTROL' and graph.nodes[u]['kind'] == 'GUARD'})
+        result.append(hit)
     return result, maximum
 
 
@@ -449,7 +462,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix='m1-analysis-', dir=output.parent) as d:
             directory = Path(d)
             report = read_input(args, directory)
-            report.update(graphs={}, affected_calls=[], stage_candidates=[])
+            report.update(guard_analysis_version=1, graphs={}, affected_calls=[], stage_candidates=[])
             for side in SIDES:
                 analyze_side(report, side, args, directory)
                 if report['graphs'][side]['status'] == 'FAILED' and not any(
@@ -499,7 +512,7 @@ def main():
                         report['graphs'][side]['status'] = 'PARTIAL'
             report['jimple_match_basis'] = (
                 'Exact side, binary owner, method name, and JVM descriptor. '
-                'Use the JVM formal index when supplied, otherwise retain all tagged same-line candidates. '
+                'Use the JVM formal index when supplied, otherwise use tagged same-line candidates. An isolated if header with a guard excludes trap-handler identities and retains the raw list. '
                 'A statement without a same-line candidate can use a unique invocation corroborated by the class file.'
             )
             statuses = {v['status'] for v in report['graphs'].values()}
