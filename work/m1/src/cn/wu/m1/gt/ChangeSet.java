@@ -38,6 +38,8 @@ public final class ChangeSet {
     private record EditAnchor(Tree counterpart, String basis) {}
     private static final Pattern DESCRIPTOR_TYPE = Pattern.compile("\\[*(?:[BCDFIJSZ]|L[^;]+;)");
 
+    private final Set<Location> oldGuardLocations = new HashSet<>();
+    private final Set<Location> newGuardLocations = new HashSet<>();
     private final List<FilePair> files = new ArrayList<>();
     private final List<Change> changes = new ArrayList<>();
     private final List<Correspondence> methods = new ArrayList<>();
@@ -55,6 +57,8 @@ public final class ChangeSet {
             result.files.add(pair);
             JavaSource old = result.read(request, "old", pair.old_path());
             JavaSource next = result.read(request, "new", pair.new_path());
+            collectGuardLocations(old, result.oldGuardLocations);
+            collectGuardLocations(next, result.newGuardLocations);
             if (old != null && next != null) {
                 result.compare(old, next, pair, lines(file.get(3)), lines(file.get(4)));
             }
@@ -70,15 +74,19 @@ public final class ChangeSet {
         output.add("file_mappings", gson.toJsonTree(result.files));
         output.add("method_mappings", gson.toJsonTree(result.methods));
         JsonArray edits = gson.toJsonTree(result.changes).getAsJsonArray();
-        for (JsonElement edit : edits) {
-            JsonObject row = edit.getAsJsonObject();
+        for (int i = 0; i < edits.size(); i++) {
+            JsonObject row = edits.get(i).getAsJsonObject();
+            Change change = result.changes.get(i);
+            if ("CODE".equals(change.scope())) result.markGuards(row, change.old_location(), change.new_location());
             if (row.get("parameter_indices").isJsonNull()) row.remove("parameter_indices");
             if (row.getAsJsonObject("declaration_targets").size() == 0) row.remove("declaration_targets");
         }
         output.add("changes", edits);
         JsonArray statementRows = gson.toJsonTree(result.statements).getAsJsonArray();
-        for (JsonElement item : statementRows) {
-            JsonObject row = item.getAsJsonObject();
+        for (int i = 0; i < statementRows.size(); i++) {
+            JsonObject row = statementRows.get(i).getAsJsonObject();
+            StatementCorrespondence pair = result.statements.get(i);
+            result.markGuards(row, pair.old_location(), pair.new_location());
             for (String field : List.of("old_source_invocation", "new_source_invocation")) {
                 if (row.get(field).isJsonNull()) row.remove(field);
             }
@@ -88,6 +96,34 @@ public final class ChangeSet {
         for (Diagnostic diagnostic : result.diagnostics) diagnostics.add(gson.toJsonTree(diagnostic));
         output.add("diagnostics", diagnostics);
         Files.writeString(Path.of(args[1]), gson.toJson(output) + "\n");
+    }
+
+    // Restrict the hint to a standalone, single-line if header. A handler or another
+    // statement explicitly written on the same line must keep its original candidates.
+    private static void collectGuardLocations(JavaSource source, Set<Location> locations) {
+        if (source == null) return;
+        for (Tree statement : source.statements.keySet()) {
+            Tree condition = ifCondition(statement);
+            if (condition == null) continue;
+            int start = statement.getPos(), end = condition.getEndPos();
+            int first = source.unit.getLineNumber(start);
+            if (first != source.unit.getLineNumber(end - 1)) continue;
+            int lineStart = source.unit.getPosition(first, 0);
+            int lineEnd = source.unit.getPosition(first + 1, 0);
+            if (lineEnd < 0) lineEnd = source.text.length();
+            String tail = source.text.substring(end, lineEnd).strip();
+            if (!source.text.substring(lineStart, start).isBlank() || !tail.matches("\\)\\s*\\{?")) continue;
+            // Nested executable bodies can contain statements with their own source roles.
+            if (condition.getDescendants().stream().anyMatch(n -> Set.of("LambdaExpression",
+                    "AnonymousClassDeclaration", "SwitchExpression").contains(n.getType().name))) continue;
+            locations.add(source.at(statement));
+            for (Tree node : condition.preOrder()) locations.add(source.at(node));
+        }
+    }
+
+    private void markGuards(JsonObject row, Location old, Location next) {
+        if (oldGuardLocations.contains(old)) row.addProperty("old_source_role", "IF_HEADER");
+        if (newGuardLocations.contains(next)) row.addProperty("new_source_role", "IF_HEADER");
     }
 
     private static String string(JsonArray array, int index) {
