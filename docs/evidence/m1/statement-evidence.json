@@ -6,10 +6,10 @@
         "old": "00c9db7859ed4edac380b25c3be61afd9ece0e5d",
         "new": "3b44fa37675c1d68298283ae4b8b45cd5771888d"
       },
-      "archive_sha256": "fb01b9f5fd2688a26ab23b1ad6147badb67597c971c84401c1531ecc0db1e079",
+      "archive_sha256": "7776dc65442890aec0f635588957d0ffa6640958fc4fe6a4e24649be711526bc",
       "jar_sha256": {
-        "old": "6488bec7bb780b415bae9093d6f74ca693d343912a8ba5af8b45ee5a501e4a9a",
-        "new": "0803e171f738d923409b25cd45be3948d25af4cb5e29da654051024710764343"
+        "old": "cc8c1f0553f90c0947ef7ec42dfda67d052c4485194f2c0b389ecfdde68a9b32",
+        "new": "42e163369e231d8f51e4686669fa7607b8667b2c804b77aeaf7a746f1a8dc8a5"
       },
       "gap_summary": {
         "structural": 43,
@@ -4349,10 +4349,9 @@
         {
           "category": "guard",
           "in_recovery_slice": [
-            175,
-            177,
-            179,
-            199
+            148,
+            149,
+            150
           ],
           "old": {
             "location": {
@@ -4360,60 +4359,37 @@
               "binary_class_name": "okhttp3.Call",
               "method_name": "getResponse",
               "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 279,
+              "line": 263,
               "column": 7
             },
-            "source": "if (canceled) {",
+            "source": "if (contentLength != -1) {",
             "nodes": [
               {
-                "id": 175,
+                "id": 148,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 40,
-                "text": "$r64 = r1",
-                "line": 279
+                "unit_index": 13,
+                "text": "$l2 = l3",
+                "line": 263
               },
               {
-                "id": 177,
+                "id": 149,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 42,
-                "text": "$z5 = $r65.<okhttp3.Call: boolean canceled>",
-                "line": 279,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.Call: boolean canceled>"
-                ]
+                "unit_index": 14,
+                "text": "$b0 = $l2 cmp -1L",
+                "line": 263
               },
               {
-                "id": 179,
+                "id": 150,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "GUARD",
-                "unit_index": 44,
-                "text": "if $z6 == 0 goto z7 = 1",
-                "line": 279
-              },
-              {
-                "id": 195,
-                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 60,
-                "text": "$r49 := @caughtexception",
-                "line": 279
-              },
-              {
-                "id": 199,
-                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 64,
-                "text": "$r45 := @caughtexception",
-                "line": 279
+                "unit_index": 15,
+                "text": "if $b0 == 0 goto virtualinvoke r52.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>(\"Transfer-Encoding\", \"chunked\")",
+                "line": 263
               }
             ],
-            "caught_exception_nodes": [
-              195,
-              199
-            ]
+            "caught_exception_nodes": []
           },
           "new": {
             "location": {
@@ -4421,60 +4397,37 @@
               "binary_class_name": "okhttp3.Call",
               "method_name": "getResponse",
               "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 279,
+              "line": 263,
               "column": 7
             },
-            "source": "if (canceled) {",
+            "source": "if (contentLength != -1) {",
             "nodes": [
               {
-                "id": 175,
+                "id": 148,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 40,
-                "text": "$r65 = r1",
-                "line": 279
+                "unit_index": 13,
+                "text": "$l2 = l3",
+                "line": 263
               },
               {
-                "id": 177,
+                "id": 149,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 42,
-                "text": "$z5 = $r66.<okhttp3.Call: boolean canceled>",
-                "line": 279,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.Call: boolean canceled>"
-                ]
+                "unit_index": 14,
+                "text": "$b0 = $l2 cmp -1L",
+                "line": 263
               },
               {
-                "id": 179,
+                "id": 150,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "GUARD",
-                "unit_index": 44,
-                "text": "if $z6 == 0 goto z7 = 1",
-                "line": 279
-              },
-              {
-                "id": 195,
-                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 60,
-                "text": "$r50 := @caughtexception",
-                "line": 279
-              },
-              {
-                "id": 199,
-                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 64,
-                "text": "$r45 := @caughtexception",
-                "line": 279
+                "unit_index": 15,
+                "text": "if $b0 == 0 goto virtualinvoke r53.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>(\"Transfer-Encoding\", \"chunked\")",
+                "line": 263
               }
             ],
-            "caught_exception_nodes": [
-              195,
-              199
-            ]
+            "caught_exception_nodes": []
           }
         },
         {
@@ -4841,10 +4794,10 @@
         "old": "c9ad163e92fe252f23b743d694f68967a29eae7c",
         "new": "51e4e39842596ece3d0d2c327911a7702607cb3e"
       },
-      "archive_sha256": "9f01c841e220a5c7d53c2cb93f1544a7cd935accf2a8b475e641632a79b51349",
+      "archive_sha256": "d675ad1f88c77bd6867aaeb6b4e1074e66203039e9cc24b9ffb4489169db6a51",
       "jar_sha256": {
-        "old": "ac83d8057edfec80756c9721191691e1ded14f7256b9f446489a78b8ad35bd2e",
-        "new": "b08c83910d053e5bc7f3bf02f34b1ea92a704a032260766de283a53422d7393b"
+        "old": "5e08850b948743cb9ba7695e28abf693bee1e5b3bb45087b92b7e631fd9f515d",
+        "new": "f911234986b99c8a85f3b01d12589a34e2aae15cc07731da11f8450f4a02b9dc"
       },
       "gap_summary": {
         "structural": 34,
@@ -8203,10 +8156,9 @@
         {
           "category": "guard",
           "in_recovery_slice": [
-            173,
-            175,
-            177,
-            197
+            146,
+            147,
+            148
           ],
           "old": {
             "location": {
@@ -8214,60 +8166,37 @@
               "binary_class_name": "okhttp3.RealCall",
               "method_name": "getResponse",
               "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 233,
+              "line": 217,
               "column": 7
             },
-            "source": "if (canceled) {",
+            "source": "if (contentLength != -1) {",
             "nodes": [
               {
-                "id": 173,
+                "id": 146,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 40,
-                "text": "$r65 = r1",
-                "line": 233
+                "unit_index": 13,
+                "text": "$l2 = l3",
+                "line": 217
               },
               {
-                "id": 175,
+                "id": 147,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 42,
-                "text": "$z5 = $r66.<okhttp3.RealCall: boolean canceled>",
-                "line": 233,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.RealCall: boolean canceled>"
-                ]
+                "unit_index": 14,
+                "text": "$b0 = $l2 cmp -1L",
+                "line": 217
               },
               {
-                "id": 177,
+                "id": 148,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "GUARD",
-                "unit_index": 44,
-                "text": "if $z6 == 0 goto z7 = 1",
-                "line": 233
-              },
-              {
-                "id": 193,
-                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 60,
-                "text": "$r50 := @caughtexception",
-                "line": 233
-              },
-              {
-                "id": 197,
-                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 64,
-                "text": "$r45 := @caughtexception",
-                "line": 233
+                "unit_index": 15,
+                "text": "if $b0 == 0 goto virtualinvoke r53.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>(\"Transfer-Encoding\", \"chunked\")",
+                "line": 217
               }
             ],
-            "caught_exception_nodes": [
-              193,
-              197
-            ]
+            "caught_exception_nodes": []
           },
           "new": {
             "location": {
@@ -8275,60 +8204,37 @@
               "binary_class_name": "okhttp3.RealCall",
               "method_name": "getResponse",
               "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 233,
+              "line": 217,
               "column": 7
             },
-            "source": "if (canceled) {",
+            "source": "if (contentLength != -1) {",
             "nodes": [
               {
-                "id": 173,
+                "id": 146,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 40,
-                "text": "$r65 = r1",
-                "line": 233
+                "unit_index": 13,
+                "text": "$l2 = l3",
+                "line": 217
               },
               {
-                "id": 175,
+                "id": 147,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 42,
-                "text": "$z5 = $r66.<okhttp3.RealCall: boolean canceled>",
-                "line": 233,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.RealCall: boolean canceled>"
-                ]
+                "unit_index": 14,
+                "text": "$b0 = $l2 cmp -1L",
+                "line": 217
               },
               {
-                "id": 177,
+                "id": 148,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "GUARD",
-                "unit_index": 44,
-                "text": "if $z6 == 0 goto z7 = 1",
-                "line": 233
-              },
-              {
-                "id": 193,
-                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 60,
-                "text": "$r50 := @caughtexception",
-                "line": 233
-              },
-              {
-                "id": 197,
-                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 64,
-                "text": "$r45 := @caughtexception",
-                "line": 233
+                "unit_index": 15,
+                "text": "if $b0 == 0 goto virtualinvoke r53.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>(\"Transfer-Encoding\", \"chunked\")",
+                "line": 217
               }
             ],
-            "caught_exception_nodes": [
-              193,
-              197
-            ]
+            "caught_exception_nodes": []
           }
         },
         {
