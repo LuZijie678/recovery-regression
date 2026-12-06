@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 
+from dependence import Graph
 from analyze_changes import INFORMATIONAL, invocation_candidate, local_definition_candidates, method_id
 from build_okhttp_snapshot import MAIN_MODULES
 from change_set import ROOT, digest, git, git_changed_lines, resolve_commit
@@ -278,6 +279,8 @@ def verify_artifact(report, side, folder, okio):
 
 
 def verify_locations(report, side, nodes):
+    handlers = {t[3] for t in report['graphs'][side]['traps']
+                if nodes[t[3]]['text'].endswith(' := @caughtexception')}
     by_line = defaultdict(list)
     by_formal = defaultdict(list)
     entries = {}
@@ -319,6 +322,13 @@ def verify_locations(report, side, nodes):
             else:
                 expected = by_formal.get((method_id(loc), parameter), [])
             expected_basis = None
+            raw = None
+            if (parameter is None and row.get(side + '_source_role') == 'IF_HEADER'
+                    and any(nodes[u]['kind'] == 'GUARD' for u in expected) and handlers.intersection(expected)):
+                raw = expected
+                expected = [u for u in raw if u not in handlers]
+                expected_basis = 'IF_HEADER_EXCLUDES_HANDLER'
+            require(row.get(side + '_raw_jimple') == raw, 'invalid raw Jimple candidates')
             if not expected and group == 'statement_mappings' and loc and loc.get('line'):
                 matches = invocation_candidate(row.get(side + '_source_invocation'), loc['line'],
                                                method_nodes[method_id(loc)], calls)
@@ -396,6 +406,13 @@ def verify(report, sample, side, sha, mode='archive'):
     guard_line = guard_lines(sample)[side == 'new']
     close_line = guard_line + 4
     guard_check = None
+    # Rebuild the adjacency index from serialized edges and check each port separately.
+    split = report.get('guard_analysis_version')
+    require(split in (None, 1), 'unknown guard analysis version')
+    if split:
+        replay = Graph({'methods': []}, lambda *args, **kwargs: None)
+        for edge in pdg:
+            replay.edge(*edge)
     for hit in hits:
         site = hit['anchor']
         sliced = set(hit['backward_slice'])
@@ -408,6 +425,20 @@ def verify(report, sample, side, sha, mode='archive'):
                 f'{side} anchor {site} is neither a call nor an exception exit')
         require(not call or call['outcome'] in sliced, f'{side} anchor {site} lost its call outcome')
         require(hit['guards'] == sorted(u for u in sliced if nodes[u]['kind'] == 'GUARD'), 'invalid guard set')
+        if split and call:
+            expected_ports = {}
+            union = set()
+            for port, start in [('site', site), ('outcome', call['outcome'])]:
+                reached = replay.walk([start], graph['max_call_depth'], backward=True)[0]
+                expected_ports[port] = sorted(u for u in reached if nodes[u]['kind'] == 'GUARD')
+                union.update(reached)
+            require(hit.get('guards_by_port') == expected_ports, 'incorrect guards by port')
+            require(sliced == union, 'incorrect combined backward slice')
+            direct = sorted({pdg[i][0] for i in replay.incoming[site]
+                             if pdg[i][2] == 'CONTROL' and nodes[pdg[i][0]]['kind'] == 'GUARD'})
+            require(hit.get('direct_control_guards') == direct, 'incorrect direct control guards')
+        else:
+            require('guards_by_port' not in hit and 'direct_control_guards' not in hit, 'unexpected guard ports')
         if (call and call['declared'].startswith(HTTP_ENGINE + '#close(')
                 and anchor['method'].startswith(f'{HTTP_ENGINE}#recover({IO_EXCEPTION}')
                 and anchor.get('line') == close_line):
