@@ -61,8 +61,17 @@ def main():
             _, target, kind, *_ = g['pdg_edges'][index]
             print(f"  {kind} -> {label(target)}")
         print(f"BACKWARD {len(a['backward_slice'])} nodes; {len(a['guards'])} guards")
-        for i in a['guards']:
-            print(f"  {label(i)}")
+        if 'guards_by_port' in a:
+            site, outcome = (set(a['guards_by_port'][k]) for k in ('site', 'outcome'))
+            for title, group in [('DIRECT control of call site', a['direct_control_guards']),
+                                 ('SITE only', site - outcome), ('OUTCOME only', outcome - site),
+                                 ('BOTH ports', site & outcome)]:
+                print(f"  {title} ({len(group)})")
+                for i in sorted(group):
+                    print(f"    {label(i)}")
+        else:
+            for i in a['guards']:
+                print(f"  {label(i)}")
         print('STAGES', sorted({result['stage_candidates'][i]['stage'] for i in a['stage_candidate_indices']}))
 
 
