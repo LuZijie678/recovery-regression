@@ -149,6 +149,12 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(baseline_pairs['both_located'] - 1, pairs['both_located'])
         self.assertEqual(baseline_pairs['unlocated'] + 1, pairs['unlocated'])
         self.assertEqual(pairs['both_located'], pairs['both_single'] + pairs['multiple'])
+        self.assertEqual(baseline_pairs['total'], baseline_pairs['structural'] + baseline_pairs['executable_total'])
+        self.assertEqual(baseline_pairs['executable_total'],
+                         baseline_pairs['executable_both_located'] + baseline_pairs['executable_unlocated'])
+        self.assertEqual(34, baseline_pairs['structural'])
+        self.assertEqual(748, baseline_pairs['executable_both_located'])
+        self.assertEqual(751, baseline_pairs['executable_total'])
 
     def test_history_recovers_displaced_call_and_bound_local_definitions(self):
         fix = read_report(ARCHIVE / 'fix')

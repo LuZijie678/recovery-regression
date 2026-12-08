@@ -76,7 +76,8 @@ def historical_statistics(report):
     files = Counter(main=0, test=0)
     change_counts = Counter(main=0, test=0)
     pairs = defaultdict(lambda: dict(total=0, both_located=0, both_single=0, multiple=0, unlocated=0,
-                                    bytecode_recovered=0))
+                                     bytecode_recovered=0, structural=0,
+                                     executable_total=0, executable_both_located=0, executable_unlocated=0))
     locations = {side: defaultdict(lambda: dict(eligible=0, located=0, single=0, multiple=0, unlocated=0,
                                               method_entry=0, field_access=0, local_definition=0,
                                               without_evidence=0)) for side in sides}
@@ -107,12 +108,21 @@ def historical_statistics(report):
         counts = pairs[source_scope(row['old_location'], row['new_location'])]
         counts['total'] += 1
         sizes = [len(row[side + '_jimple']) for side in sides]
+        structural = all(row.get(side + '_source_role') == 'STRUCTURAL_ONLY' for side in sides)
+        if structural:
+            counts['structural'] += 1
+        else:
+            counts['executable_total'] += 1
         if all(sizes):
             counts['both_located'] += 1
             counts['both_single' if max(sizes) == 1 else 'multiple'] += 1
             counts['bytecode_recovered'] += any(row.get(side + '_jimple_basis') == 'BYTECODE_INVOCATION' for side in sides)
+            if not structural:
+                counts['executable_both_located'] += 1
         else:
             counts['unlocated'] += 1
+            if not structural:
+                counts['executable_unlocated'] += 1
 
     owner_scopes = {side: defaultdict(set) for side in sides}
     for row in [*changes, *mappings]:
@@ -151,9 +161,11 @@ def historical_statistics(report):
 
 def print_location_statistics(stats):
     pairs = stats['statement_pairs']
-    print(f"  main statement pairs located on both sides={pairs['main']['both_located']}/{pairs['main']['total']}"
-          f"; both single={pairs['main']['both_single']}; multiple={pairs['main']['multiple']}"
-          f"; bytecode recovered={pairs['main']['bytecode_recovered']}; test pairs={pairs['test']['total']}")
+    main = pairs['main']
+    print(f"  main statement pairs located on both sides={main['both_located']}/{main['total']}"
+          f" (executable={main['executable_both_located']}/{main['executable_total']}, structural={main['structural']})"
+          f"; both single={main['both_single']}; multiple={main['multiple']}"
+          f"; bytecode recovered={main['bytecode_recovered']}; test pairs={pairs['test']['total']}")
     for side, scopes in stats['change_location_sides'].items():
         main, test = scopes['main'], scopes['test']
         print(f"  {side} main changes located={main['located']}/{main['eligible']}"

@@ -6,7 +6,7 @@
         "old": "00c9db7859ed4edac380b25c3be61afd9ece0e5d",
         "new": "3b44fa37675c1d68298283ae4b8b45cd5771888d"
       },
-      "archive_sha256": "63a06a9b29ee04cc7389db2477a092f9ae678be732b74b3130aa2cca9d48fb7f",
+      "archive_sha256": "63e5355424a9607409cbf1b7f19fa28e5b735a3eec5f55cee48140bc3623bfc2",
       "jar_sha256": {
         "old": "6488bec7bb780b415bae9093d6f74ca693d343912a8ba5af8b45ee5a501e4a9a",
         "new": "0803e171f738d923409b25cd45be3948d25af4cb5e29da654051024710764343"
@@ -68,7 +68,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2639,
@@ -129,7 +130,8 @@
                 "kind": "BRANCH"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2644,
@@ -212,7 +214,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2662,
@@ -279,7 +282,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2665,
@@ -346,7 +350,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2668,
@@ -413,7 +418,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2671,
@@ -480,7 +486,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2712,
@@ -547,7 +554,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2749,
@@ -630,7 +638,8 @@
                 "kind": "BRANCH"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2772,
@@ -809,7 +818,8 @@
                 "caught": "java.lang.Throwable"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2837,
@@ -876,7 +886,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2901,
@@ -943,7 +954,8 @@
                 "caught": "java.lang.Throwable"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2929,
@@ -1066,7 +1078,8 @@
                 "caught": "java.lang.Throwable"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2974,
@@ -1215,7 +1228,8 @@
                 "kind": "BRANCH"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2979,
@@ -1394,7 +1408,8 @@
                 "caught": "java.lang.Throwable"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 2982,
@@ -1774,7 +1789,8 @@
                 "caught": "java.io.EOFException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3052,
@@ -1835,7 +1851,8 @@
                 "kind": "BRANCH"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3181,
@@ -1902,7 +1919,8 @@
                 "caught": "java.lang.NumberFormatException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3380,
@@ -1969,7 +1987,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3431,
@@ -2058,7 +2077,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3549,
@@ -2117,7 +2137,8 @@
                 "407"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3553,
@@ -2176,7 +2197,8 @@
                 "401"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3555,
@@ -2235,7 +2257,8 @@
                 "308"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3556,
@@ -2294,7 +2317,8 @@
                 "307"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3559,
@@ -2353,7 +2377,8 @@
                 "300"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3560,
@@ -2412,7 +2437,8 @@
                 "301"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3561,
@@ -2471,7 +2497,8 @@
                 "302"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3562,
@@ -2530,7 +2557,8 @@
                 "303"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3585,
@@ -2589,7 +2617,8 @@
                 "DEFAULT"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3599,
@@ -2684,7 +2713,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3601,
@@ -2755,7 +2785,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3612,
@@ -2816,7 +2847,8 @@
                 "kind": "BRANCH"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3665,
@@ -2869,7 +2901,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3666,
@@ -2922,7 +2955,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3708,
@@ -2989,7 +3023,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3725,
@@ -3056,7 +3091,8 @@
                 "caught": "java.net.ConnectException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3743,
@@ -3258,7 +3294,8 @@
                 "caught": "java.lang.Throwable"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3762,
@@ -3398,7 +3435,8 @@
                 "kind": "BRANCH"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3787,
@@ -3457,7 +3495,8 @@
                 "200"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3791,
@@ -3516,7 +3555,8 @@
                 "407"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3796,
@@ -3575,7 +3615,8 @@
                 "DEFAULT"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3810,
@@ -3782,7 +3823,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 3812,
@@ -3933,7 +3975,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         }
       ],
       "multi_candidate_samples": [
@@ -5036,7 +5079,7 @@
         "old": "c9ad163e92fe252f23b743d694f68967a29eae7c",
         "new": "51e4e39842596ece3d0d2c327911a7702607cb3e"
       },
-      "archive_sha256": "27120a91648e2d01d14dbe95355c1139cf9d640f36818ea144db9f80e9793873",
+      "archive_sha256": "367604d5b66078e5d16dbc719bcae94203a6a9cf0c1612ebfa94b8303e32b69c",
       "jar_sha256": {
         "old": "ac83d8057edfec80756c9721191691e1ded14f7256b9f446489a78b8ad35bd2e",
         "new": "b08c83910d053e5bc7f3bf02f34b1ea92a704a032260766de283a53422d7393b"
@@ -5098,7 +5141,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 930,
@@ -5159,7 +5203,8 @@
                 "kind": "BRANCH"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 935,
@@ -5242,7 +5287,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 953,
@@ -5337,7 +5383,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 959,
@@ -5404,7 +5451,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 962,
@@ -5499,7 +5547,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 968,
@@ -5566,7 +5615,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1009,
@@ -5633,7 +5683,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1046,
@@ -5716,7 +5767,8 @@
                 "kind": "BRANCH"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1071,
@@ -5895,7 +5947,8 @@
                 "caught": "java.lang.Throwable"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1136,
@@ -5962,7 +6015,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1159,
@@ -6029,7 +6083,8 @@
                 "caught": "java.lang.Throwable"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1187,
@@ -6152,7 +6207,8 @@
                 "caught": "java.lang.Throwable"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1231,
@@ -6301,7 +6357,8 @@
                 "kind": "BRANCH"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1236,
@@ -6480,7 +6537,8 @@
                 "caught": "java.lang.Throwable"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1239,
@@ -6832,7 +6890,8 @@
                 "caught": "java.lang.Throwable"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1353,
@@ -6899,7 +6958,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1409,
@@ -6988,7 +7048,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1531,
@@ -7047,7 +7108,8 @@
                 "407"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1536,
@@ -7106,7 +7168,8 @@
                 "401"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1538,
@@ -7165,7 +7228,8 @@
                 "308"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1539,
@@ -7224,7 +7288,8 @@
                 "307"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1542,
@@ -7283,7 +7348,8 @@
                 "300"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1543,
@@ -7342,7 +7408,8 @@
                 "301"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1544,
@@ -7401,7 +7468,8 @@
                 "302"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1545,
@@ -7460,7 +7528,8 @@
                 "303"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1568,
@@ -7519,7 +7588,8 @@
                 "408"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1573,
@@ -7578,7 +7648,8 @@
                 "DEFAULT"
               ]
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1588,
@@ -7673,7 +7744,8 @@
                 "caught": "java.io.IOException"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1590,
@@ -7744,7 +7816,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1601,
@@ -7805,7 +7878,8 @@
                 "kind": "BRANCH"
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1609,
@@ -7876,7 +7950,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1669,
@@ -7929,7 +8004,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         },
         {
           "mapping_index": 1670,
@@ -7982,7 +8058,8 @@
                 ]
               }
             ]
-          }
+          },
+          "source_role": "STRUCTURAL_ONLY"
         }
       ],
       "multi_candidate_samples": [

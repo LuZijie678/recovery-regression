@@ -42,6 +42,8 @@ public final class ChangeSet {
 
     private final Set<Location> oldGuardLocations = new HashSet<>();
     private final Set<Location> newGuardLocations = new HashSet<>();
+    private final Set<Location> oldStructuralLocations = new HashSet<>();
+    private final Set<Location> newStructuralLocations = new HashSet<>();
     private final List<FilePair> files = new ArrayList<>();
     private final List<Change> changes = new ArrayList<>();
     private final List<Correspondence> methods = new ArrayList<>();
@@ -61,6 +63,8 @@ public final class ChangeSet {
             JavaSource next = result.read(request, "new", pair.new_path());
             collectGuardLocations(old, result.oldGuardLocations);
             collectGuardLocations(next, result.newGuardLocations);
+            collectStructuralLocations(old, result.oldStructuralLocations);
+            collectStructuralLocations(next, result.newStructuralLocations);
             if (old != null && next != null) {
                 result.compare(old, next, pair, lines(file.get(3)), lines(file.get(4)));
             }
@@ -126,9 +130,18 @@ public final class ChangeSet {
         }
     }
 
+    private static void collectStructuralLocations(JavaSource source, Set<Location> locations) {
+        if (source == null) return;
+        for (Tree statement : source.statements.keySet()) {
+            if (source.isStructuralOnly(statement)) locations.add(source.at(statement));
+        }
+    }
+
     private void markGuards(JsonObject row, Location old, Location next) {
         if (oldGuardLocations.contains(old)) row.addProperty("old_source_role", "IF_HEADER");
+        else if (oldStructuralLocations.contains(old)) row.addProperty("old_source_role", "STRUCTURAL_ONLY");
         if (newGuardLocations.contains(next)) row.addProperty("new_source_role", "IF_HEADER");
+        else if (newStructuralLocations.contains(next)) row.addProperty("new_source_role", "STRUCTURAL_ONLY");
     }
 
     private static String string(JsonArray array, int index) {

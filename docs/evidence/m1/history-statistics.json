@@ -19,7 +19,11 @@
         "both_single": 284,
         "multiple": 857,
         "unlocated": 48,
-        "bytecode_recovered": 3
+        "bytecode_recovered": 3,
+        "structural": 43,
+        "executable_total": 1146,
+        "executable_both_located": 1141,
+        "executable_unlocated": 5
       },
       "test": {
         "total": 2635,
@@ -27,7 +31,11 @@
         "both_single": 0,
         "multiple": 0,
         "unlocated": 2635,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "structural": 94,
+        "executable_total": 2541,
+        "executable_both_located": 0,
+        "executable_unlocated": 2541
       }
     },
     "change_location_sides": {
@@ -122,7 +130,11 @@
         "both_single": 217,
         "multiple": 531,
         "unlocated": 37,
-        "bytecode_recovered": 2
+        "bytecode_recovered": 2,
+        "structural": 34,
+        "executable_total": 751,
+        "executable_both_located": 748,
+        "executable_unlocated": 3
       },
       "test": {
         "total": 924,
@@ -130,7 +142,11 @@
         "both_single": 0,
         "multiple": 0,
         "unlocated": 924,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "structural": 23,
+        "executable_total": 901,
+        "executable_both_located": 0,
+        "executable_unlocated": 901
       }
     },
     "change_location_sides": {

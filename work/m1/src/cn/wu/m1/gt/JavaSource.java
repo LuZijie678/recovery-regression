@@ -150,6 +150,50 @@ final class JavaSource {
         return target == null ? null : new SourceInvocation(last, target);
     }
 
+    /** Standalone AST statement headers that emit no independent JVM bytecode instruction on their line. */
+    boolean isStructuralOnly(Tree node) {
+        Statement statement = statements.get(node);
+        if (statement == null) return false;
+        int start = statement.getStartPosition();
+        int first = unit.getLineNumber(start);
+        int lineStart = unit.getPosition(first, 0);
+        int lineEnd = unit.getPosition(first + 1, 0);
+        if (lineEnd < 0) lineEnd = text.length();
+        if (!text.substring(lineStart, start).isBlank()) return false;
+        String rest = text.substring(start, lineEnd).strip();
+        if (statement instanceof TryStatement tryStmt) {
+            return tryStmt.resources().isEmpty() && rest.matches("try\\s*\\{\\s*(?://.*)?");
+        }
+        if (statement instanceof SwitchCase) {
+            int end = start + statement.getLength();
+            if (unit.getLineNumber(end - 1) != first) return false;
+            return text.substring(end, lineEnd).strip().matches("(?:|//.*)");
+        }
+        if (statement instanceof DoStatement) {
+            return rest.matches("do\\s*\\{\\s*(?://.*)?");
+        }
+        if (statement instanceof WhileStatement whileStmt) {
+            return whileStmt.getExpression() instanceof BooleanLiteral literal && literal.booleanValue()
+                    && rest.matches("while\\s*\\(\\s*true\\s*\\)\\s*\\{\\s*(?://.*)?");
+        }
+        if (statement instanceof ForStatement forStmt) {
+            return forStmt.initializers().isEmpty() && forStmt.getExpression() == null && forStmt.updaters().isEmpty()
+                    && rest.matches("for\\s*\\(\\s*;\\s*;\\s*\\)\\s*\\{\\s*(?://.*)?");
+        }
+        if (statement instanceof VariableDeclarationStatement decl) {
+            int end = start + statement.getLength();
+            if (unit.getLineNumber(end - 1) != first) return false;
+            for (Object fragment : decl.fragments()) {
+                if (((VariableDeclarationFragment) fragment).getInitializer() != null) return false;
+            }
+            return text.substring(end, lineEnd).strip().matches("(?:|//.*)");
+        }
+        if (statement instanceof EmptyStatement) {
+            return rest.matches(";\\s*(?://.*)?");
+        }
+        return false;
+    }
+
     private static String invocationKey(IMethodBinding binding) {
         if (binding == null || binding.isRecovered()) return null;
         binding = binding.getMethodDeclaration();

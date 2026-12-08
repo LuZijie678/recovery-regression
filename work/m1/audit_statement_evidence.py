@@ -368,6 +368,10 @@ def main():
                 entry[side] = audit_side(loc, source(commit, loc['path']), method,
                                          by_method[side][method_id(loc)], graphs[side],
                                          imported_constants(jars[side], commit, loc['path']))
+            if all(row.get(side + '_source_role') == 'STRUCTURAL_ONLY' for side in SIDES):
+                require(entry['old']['status'] == 'structural' and entry['new']['status'] == 'structural',
+                        f'{sample}: STRUCTURAL_ONLY pair {index} lacks bytecode structural confirmation')
+                entry['source_role'] = 'STRUCTURAL_ONLY'
             gaps.append(entry)
         statuses = Counter(
             entry['old']['status'] if entry['old']['status'] == entry['new']['status'] else 'mixed_evidence'

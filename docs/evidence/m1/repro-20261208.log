@@ -1,5 +1,5 @@
 M1 reproduction run
-started    : 2026-12-08 15:52:34 +08:00
+started    : 2026-12-08 16:42:37 +08:00
 path base  : repository root (.)
 powershell : 7.7.0
 os         : Microsoft Windows NT 10.0.26300.0
@@ -9,19 +9,19 @@ java home  : .assets/tools/jdk17
 python     : Python 3.13.17
 pairs      : fix, introduce
 depth      : 1
-output     : work/m1/out/repro-merged-20261208
-inputs[fix] : old.jar ac83d8057edfec80  new.jar b08c83910d053e5b  change_set.json 0d46e518cf87e53e
-inputs[introduce] : old.jar 6488bec7bb780b41  new.jar 0803e171f738d923  change_set.json 0ea2efe6b9598d1e
+output     : work/m1/out/repro-structural-20261208
+inputs[fix] : old.jar ac83d8057edfec80  new.jar b08c83910d053e5b  change_set.json 3bb818183ec8727c
+inputs[introduce] : old.jar 6488bec7bb780b41  new.jar 0803e171f738d923  change_set.json 38dd4a7d87b466ba
 
-python work\m1\analyze_changes.py --change-set work/m1/out/m1-merged-20261208/fix\change_set.json --old-jar work/m1/out/m1-merged-20261208/fix\old.jar --new-jar work/m1/out/m1-merged-20261208/fix\new.jar --old-classpath .assets/work\jars\okio-1.6.0.jar --new-classpath .assets/work\jars\okio-1.6.0.jar --old-hooks work\harness\hooks\okhttp-3.2.0.hooks --new-hooks work\harness\hooks\okhttp-3.3.0-early.hooks --depth 1 --output work/m1/out/repro-merged-20261208/fix\program_analysis.json.gz
+python work\m1\analyze_changes.py --change-set work/m1/out/m1-structural-20261208/fix\change_set.json --old-jar work/m1/out/m1-structural-20261208/fix\old.jar --new-jar work/m1/out/m1-structural-20261208/fix\new.jar --old-classpath .assets/work\jars\okio-1.6.0.jar --new-classpath .assets/work\jars\okio-1.6.0.jar --old-hooks work\harness\hooks\okhttp-3.2.0.hooks --new-hooks work\harness\hooks\okhttp-3.3.0-early.hooks --depth 1 --output work/m1/out/repro-structural-20261208/fix\program_analysis.json.gz
 SLF4J: No SLF4J providers were found.
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
 SLF4J: No SLF4J providers were found.
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
-PARTIAL  work/m1/out/repro-merged-20261208/fix/program_analysis.json.gz  anchors=524
-python work\m1\verify_b_evidence.py --root work/m1/out/repro-merged-20261208 --pair fix --mode result --compare-archive
+PARTIAL  work/m1/out/repro-structural-20261208/fix/program_analysis.json.gz  anchors=524
+python work\m1\verify_b_evidence.py --root work/m1/out/repro-structural-20261208 --pair fix --mode result --compare-archive
 fix all-source diagnostics
   category                         OLD    NEW SHARED
   ARTIFACT_PROVENANCE_DECLARED        1      1      0
@@ -37,11 +37,11 @@ fix all-source diagnostics
 fix        old   262 anchors   535 exception edges  close L361 <- retry guard L357 (221 nodes, 8 caught edges)
 fix        new   262 anchors   535 exception edges  close L361 <- retry guard L357 (225 nodes, 8 caught edges)
 fix        analysis matches the versioned archive apart from compiler and JAR hashes
-  main statement pairs located on both sides=748/785; both single=217; multiple=531; bytecode recovered=2; test pairs=924
+  main statement pairs located on both sides=748/785 (executable=748/751, structural=34); both single=217; multiple=531; bytecode recovered=2; test pairs=924
   old main changes located=8/8; single=0; multiple=8; method entry=0; field access=0; local definitions=0; no evidence=0; test change sides=0
   new main changes located=12/12; single=4; multiple=8; method entry=0; field access=0; local definitions=0; no evidence=0; test change sides=11
 Verified fix historical pair.
-python work\m1\review_anchor.py work/m1/out/repro-merged-20261208/fix\program_analysis.json.gz --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;' --line 361 --change c28
+python work\m1\review_anchor.py work/m1/out/repro-structural-20261208/fix\program_analysis.json.gz --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;' --line 361 --change c28
 NEW  status=PARTIAL  commit=51e4e39842596ece3d0d2c327911a7702607cb3e
 
 ANCHOR 1724  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L361  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
@@ -86,15 +86,15 @@ BACKWARD 225 nodes; 24 guards
     okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L319  if $z2 == 0 goto $z7 = 0
     okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L319  if z0 != 0 goto return 1
 STAGES ['RECOVER', 'RECOVER_EXCEPTION', 'SA_RECOVER_DECISION']
-python work\m1\analyze_changes.py --change-set work/m1/out/m1-merged-20261208/introduce\change_set.json --old-jar work/m1/out/m1-merged-20261208/introduce\old.jar --new-jar work/m1/out/m1-merged-20261208/introduce\new.jar --old-classpath .assets/work\jars\okio-1.6.0.jar --new-classpath .assets/work\jars\okio-1.6.0.jar --old-hooks work\harness\hooks\okhttp-3.2.0-early.hooks --new-hooks work\harness\hooks\okhttp-3.2.0-early.hooks --depth 1 --output work/m1/out/repro-merged-20261208/introduce\program_analysis.json.gz
+python work\m1\analyze_changes.py --change-set work/m1/out/m1-structural-20261208/introduce\change_set.json --old-jar work/m1/out/m1-structural-20261208/introduce\old.jar --new-jar work/m1/out/m1-structural-20261208/introduce\new.jar --old-classpath .assets/work\jars\okio-1.6.0.jar --new-classpath .assets/work\jars\okio-1.6.0.jar --old-hooks work\harness\hooks\okhttp-3.2.0-early.hooks --new-hooks work\harness\hooks\okhttp-3.2.0-early.hooks --depth 1 --output work/m1/out/repro-structural-20261208/introduce\program_analysis.json.gz
 SLF4J: No SLF4J providers were found.
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
 SLF4J: No SLF4J providers were found.
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
-PARTIAL  work/m1/out/repro-merged-20261208/introduce/program_analysis.json.gz  anchors=934
-python work\m1\verify_b_evidence.py --root work/m1/out/repro-merged-20261208 --pair introduce --mode result --compare-archive
+PARTIAL  work/m1/out/repro-structural-20261208/introduce/program_analysis.json.gz  anchors=934
+python work\m1\verify_b_evidence.py --root work/m1/out/repro-structural-20261208 --pair introduce --mode result --compare-archive
 introduce all-source diagnostics
   category                         OLD    NEW SHARED
   ARTIFACT_PROVENANCE_DECLARED        1      1      0
@@ -113,11 +113,11 @@ introduce all-source diagnostics
 introduce  old   476 anchors   738 exception edges  close L379 <- retry guard L375 (223 nodes, 8 caught edges)
 introduce  new   458 anchors   745 exception edges  close L357 <- retry guard L353 (221 nodes, 8 caught edges)
 introduce  analysis matches the versioned archive apart from compiler and JAR hashes
-  main statement pairs located on both sides=1141/1189; both single=284; multiple=857; bytecode recovered=3; test pairs=2635
+  main statement pairs located on both sides=1141/1189 (executable=1141/1146, structural=43); both single=284; multiple=857; bytecode recovered=3; test pairs=2635
   old main changes located=80/88; single=30; multiple=50; method entry=7; field access=1; local definitions=0; no evidence=0; test change sides=9
   new main changes located=58/64; single=23; multiple=35; method entry=2; field access=2; local definitions=2; no evidence=0; test change sides=35
 Verified introduce historical pair.
-python work\m1\review_anchor.py work/m1/out/repro-merged-20261208/introduce\program_analysis.json.gz --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;' --line 357 --change c44
+python work\m1\review_anchor.py work/m1/out/repro-structural-20261208/introduce\program_analysis.json.gz --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;' --line 357 --change c44
 NEW  status=PARTIAL  commit=3b44fa37675c1d68298283ae4b8b45cd5771888d
 
 ANCHOR 3608  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
@@ -158,7 +158,7 @@ BACKWARD 221 nodes; 24 guards
 STAGES ['RECOVER', 'RECOVER_EXCEPTION', 'SA_RECOVER_DECISION']
 
 summary
-  elapsed : 11.1 s
+  elapsed : 10.1 s
   result  : ALL STEPS EXIT 0
   fix        1/3 静态分析         exit 0
   fix        2/3 归档比对         exit 0
@@ -166,5 +166,5 @@ summary
   introduce  1/3 静态分析         exit 0
   introduce  2/3 归档比对         exit 0
   introduce  3/3 锚点展开         exit 0
-  output  : work/m1/out/repro-merged-20261208
+  output  : work/m1/out/repro-structural-20261208
   log     : docs/evidence/m1/repro-20261208.log

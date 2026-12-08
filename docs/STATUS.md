@@ -6,7 +6,7 @@
 |---|---|---|
 | §10 第 1 步，回放 | 三案例、三版本、正常与故障条件共 18 次有效执行，已有断言结果和服务端记录。见 [验收报告](evidence/harness/ACCEPTANCE-step1-2.md) 和 [结果矩阵](evidence/harness/run-20261127-191222/summary.md)。 | 首轮验收完成。正式实验所需的重复执行与版本顺序交替待做。 |
 | §10 第 2 步，运行阶段对齐 | 11-27 归档批次 `191222` 按阶段判定为 18/18。11-30 `093241` 批次为 16/18，C2 连接超时条件未复验通过。阶段由版本族 hook 表映射，注入坐标为 `(logical, attempt, boundary)`。见 [11-27 对齐报告](evidence/harness/run-20261127-191222/align.md)。 | 首轮验收完成。源码语句与运行阶段的对应待 M1 接入。 |
-| §10 第 3 步，M1 | 两组 OkHttp 历史提交已通过正式 A+B 入口复跑与 29 项自动化测试验证。已合入 12-06 的条件头候选筛选（`IF_HEADER_EXCLUDES_HANDLER`）与分端口守卫（`guard_analysis_version: 1`），并于 2026-12-08 补齐 `DEPTH_CUTOFF_SUMMARY` 截断连通性、固定 `change_set.json` 有序输出并接入修复提交专用的 `okhttp-3.3.0-early.hooks`。生产 `CODE` 变更侧 100% 取得切片种子。见 [A+B 联合复验](evidence/m1/dependence-slicing.md#ab-联合复验) 与 [交叉审核记录](evidence/m1/dependence-slicing.md#交叉审核记录)。 | 两组联合技术验收与问题修复完成，静态报告均为 `PARTIAL`。A 方已于 2026-12-08 完成 A 侧复核及本轮跨模块修复自检并签字，B 侧改动与契约修订待 B 方独立评审签字后定稿。 |
+| §10 第 3 步，M1 | 两组 OkHttp 历史提交已通过正式 A+B 入口复跑与 30 项自动化测试验证。已合入 12-06 的条件头候选筛选（`IF_HEADER_EXCLUDES_HANDLER`）与分端口守卫（`guard_analysis_version: 1`），并于 2026-12-08 补齐 `DEPTH_CUTOFF_SUMMARY` 截断连通性、固定 `change_set.json` 有序输出、接入修复提交专用的 `okhttp-3.3.0-early.hooks` 并补充 `STRUCTURAL_ONLY` 双口径语句统计（全量 96.0%/95.3%，可执行语句 99.6%/99.6%）。生产 `CODE` 变更侧 100% 取得切片种子。见 [A+B 联合复验](evidence/m1/dependence-slicing.md#ab-联合复验) 与 [交叉审核记录](evidence/m1/dependence-slicing.md#交叉审核记录)。 | 两组联合技术验收与问题修复完成，静态报告均为 `PARTIAL`。A 方已于 2026-12-08 完成 A 侧复核及本轮跨模块修复自检并签字，B 侧改动与契约修订待 B 方独立评审签字后定稿。 |
 | §10 第 4 步，M2 | 已有 [独立 Z3 示例](../work/m2_pc_demo.py)。 | 有界 Java 路径执行及与 M1、运行回放的衔接待实现。 |
 | §10 第 5–7 步 | 回放已具备手工案例执行和初步分类。历史 C3 分类仍把有意行为变更列为回归候选。 | M3 测试选择、M4 测试增强、完整 M5 判定与缩减、独立评估待做。 |
 

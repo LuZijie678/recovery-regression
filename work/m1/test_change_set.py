@@ -320,6 +320,42 @@ class ChangeSetTests(unittest.TestCase):
         }
         self.assertTrue({'FIELD_ACCESS', 'LOCAL_DEFINITION'} <= bases)
 
+    def test_structural_only_role_marks_only_instructionless_headers(self):
+        source = (
+            'class C {\n'
+            '  int f(int kind, boolean flag) {\n'
+            '    int uninitialized;\n'
+            '    int initialized = 0;\n'
+            '    do {\n'
+            '      try {\n'
+            '        while (true) {\n'
+            '          switch (kind) {\n'
+            '            case 1:\n'
+            '              uninitialized = 1;\n'
+            '              break;\n'
+            '            case 2: return 2;\n'
+            '            default:\n'
+            '              continue;\n'
+            '          }\n'
+            '          break;\n'
+            '        }\n'
+            '      } catch (RuntimeException e) {\n'
+            '        uninitialized = 3;\n'
+            '      }\n'
+            '    } while (flag);\n'
+            '    return uninitialized + initialized;\n'
+            '  }\n'
+            '}\n'
+        )
+        result = self.run_sources(source, source.replace('return uninitialized + initialized;',
+                                                         'return uninitialized + initialized + 1;'))
+        roles = {row['old_location']['line']: row.get('old_source_role')
+                 for row in result['statement_mappings']}
+        for line in (3, 5, 6, 7, 9, 13):
+            self.assertEqual('STRUCTURAL_ONLY', roles[line], f'expected STRUCTURAL_ONLY at line {line}')
+        for line in (4, 10, 12, 14, 16):
+            self.assertIsNone(roles.get(line), f'unexpected source role at executable line {line}')
+
 
 if __name__ == '__main__':
     unittest.main()
