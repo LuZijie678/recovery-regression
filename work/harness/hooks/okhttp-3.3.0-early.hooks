@@ -1,0 +1,12 @@
+# 3.3.0-early (okhttp3, 修复提交 51e4e398)：recover 加 boolean routeException；StreamAllocation 仍保留带 boolean 的 recover
+LIB_CALL|enter|okhttp3/RealCall|execute|()Lokhttp3/Response;
+NEW_STREAM|enter|okhttp3/internal/http/StreamAllocation|newStream|(IIIZZ)Lokhttp3/internal/http/HttpStream;
+CONNECT|enter|okhttp3/internal/http/HttpEngine|connect|()Lokhttp3/internal/http/HttpStream;
+SEND_REQ|enter|okhttp3/internal/http/HttpEngine|sendRequest|()V
+READ_RESP|enter|okhttp3/internal/http/HttpEngine|readResponse|()V
+FOLLOWUP|enter|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;
+FOLLOWUP_RESULT|exit|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;
+RECOVER|enter|okhttp3/internal/http/HttpEngine|recover|(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;
+RECOVER_RESULT|exit|okhttp3/internal/http/HttpEngine|recover|(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;
+RECOVER_EXCEPTION|arg0|okhttp3/internal/http/HttpEngine|recover|(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;
+SA_RECOVER_DECISION|exit|okhttp3/internal/http/StreamAllocation|recover|(Ljava/io/IOException;ZLokio/Sink;)Z

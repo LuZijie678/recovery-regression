@@ -190,7 +190,9 @@ final class JavaSource {
                     definitions.add(Map.of());
                 } else {
                     int line = unit.getLineNumber(assignment.getStartPosition());
-                    definitions.add(invoke != null ? Map.of("line", line, "invoke", invoke) : Map.of("line", line, "field", field));
+                    definitions.add(invoke != null
+                            ? orderedMap("line", line, "invoke", invoke)
+                            : orderedMap("line", line, "field", field));
                 }
                 return true;
             }
@@ -198,13 +200,13 @@ final class JavaSource {
             @Override public boolean visit(LambdaExpression nested) { return false; }
         });
         if (definitions.isEmpty() || definitions.stream().anyMatch(Map::isEmpty)) return null;
-        return Map.of("basis", "LOCAL_DEFINITION", "name", variable.getName().getIdentifier(), "definitions", definitions);
+        return orderedMap("basis", "LOCAL_DEFINITION", "name", variable.getName().getIdentifier(), "definitions", definitions);
     }
 
     Map<String, Object> declarationTarget(Tree node) {
         if (node == null) return null;
         if (methods.containsKey(node) || node.getType().name.equals("Modifier") && methods.containsKey(node.getParent())) {
-            return Map.of("basis", "METHOD_ENTRY");
+            return orderedMap("basis", "METHOD_ENTRY");
         }
         FieldDeclaration field = fields.get(node);
         if (field == null) return localTarget(node);
@@ -215,7 +217,15 @@ final class JavaSource {
             if (signature == null) return null;
             signatures.add(signature);
         }
-        return Map.of("basis", "FIELD_ACCESS", "fields", signatures);
+        return orderedMap("basis", "FIELD_ACCESS", "fields", signatures);
+    }
+
+    private static Map<String, Object> orderedMap(Object... pairs) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            map.put((String) pairs[i], pairs[i + 1]);
+        }
+        return map;
     }
 
     private static String fieldSignature(IVariableBinding binding) {

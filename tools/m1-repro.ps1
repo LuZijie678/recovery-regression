@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     用已构建的快照复现 M1 的 A+B 静态分析，并与入库归档核对。
@@ -79,7 +79,7 @@ $pairs = if ($Pair -eq 'both') { @('fix', 'introduce') } else { @($Pair) }
 
 # hook 表按历史样本区分，与 work/m1/run_b_history.ps1 保持一致。
 $hooks = @{
-    fix       = @{ old = 'okhttp-3.2.0.hooks';       new = 'okhttp-3.3.0.hooks' }
+    fix       = @{ old = 'okhttp-3.2.0.hooks';       new = 'okhttp-3.3.0-early.hooks' }
     introduce = @{ old = 'okhttp-3.2.0-early.hooks'; new = 'okhttp-3.2.0-early.hooks' }
 }
 

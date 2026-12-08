@@ -46,6 +46,7 @@ function Invoke-Jdk([string] $tool, [string[]] $arguments) {
 }
 
 if ($Action -eq 'Build') {
+    if (Test-Path -LiteralPath $classes) { Remove-Item -LiteralPath $classes -Recurse -Force }
     New-Item -ItemType Directory -Path $classes -Force | Out-Null
     $sources = @(Get-ChildItem -LiteralPath (Join-Path $m1 'src/cn/wu/m1/gt') -Filter '*.java' -File |
         ForEach-Object FullName)

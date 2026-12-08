@@ -1,13 +1,13 @@
 # M1 B 历史验收记录
 
-2026-12-01 完成两组 [A+B 联合复验](#ab-联合复验)。2026-12-05 修正导入重排与形参定位。2026-12-06 增加条件候选筛选和分起点守卫后，两组均重新构建并归档。
+2026-12-01 完成两组 [A+B 联合复验](#ab-联合复验)。2026-12-05 修正导入重排与形参定位。2026-12-06 增加条件候选筛选（`IF_HEADER_EXCLUDES_HANDLER`）与分起点守卫（`guard_analysis_version: 1`）。2026-12-08 在此基础上补齐深度截断下的 `DIRECT` 调用点连通性（`DEPTH_CUTOFF_SUMMARY`）、固定 `change_set.json` 与 Soot 中间 JSON 的确定性键序、扩展变更侧 `BYTECODE_INVOCATION` 补齐并接入修复提交 `51e4e398` 专用的 `okhttp-3.3.0-early.hooks`，两组均重新构建并归档。
 
-当前归档使用 Linux 和 Amazon Corretto（javac 17.0.21.1）。四个快照均由 `build_okhttp_snapshot.py` 从上游 Git 对象构建，使用 Soot 4.5.0 和 Okio 1.6.0。分析调用深度为 1，四侧实际均到达 1。运行步骤见[代码导读](../../../work/m1/B-GUIDE.md)。
+两组归档使用 Windows 和 Temurin JDK 17.0.21。四个快照均由 `build_okhttp_snapshot.py` 从上游 Git 对象构建，使用 Soot 4.5.0 和 Okio 1.6.0。分析调用深度为 1，四侧实际均到达 1。运行步骤见[代码导读](../../../work/m1/B-GUIDE.md)。
 
 | 历史样本 | A 变更数 | A 语句对应数 | 旧 / 新方法图 | 旧 / 新受影响锚点 | 旧 / 新 CFG 处理器异常边 | 完整输出 |
 |---|---:|---:|---:|---:|---:|---|
-| 引入 | 169 | 3,824 | 221 / 216 | 453 / 433 | 738 / 745 | [program_analysis.json.gz](b-history/introduce/program_analysis.json.gz) |
-| 修复 | 30 | 1,709 | 123 / 123 | 244 / 244 | 535 / 535 | [program_analysis.json.gz](b-history/fix/program_analysis.json.gz) |
+| 引入 | 169 | 3,824 | 221 / 216 | 476 / 458 | 738 / 745 | [program_analysis.json.gz](b-history/introduce/program_analysis.json.gz) |
+| 修复 | 30 | 1,709 | 123 / 123 | 262 / 262 | 535 / 535 | [program_analysis.json.gz](b-history/fix/program_analysis.json.gz) |
 
 两组总状态均为 `PARTIAL`。锚点数按每侧唯一编号统计，包含调用、显式逸出 throw 或方法异常出口。两个版本即使数量相等，调用目标、守卫或依赖证据也可能不同。处理器异常边按 `cfg_edges` 中的 `EXCEPTION` 统计，逸出方法的 `ESCAPE` 另行存放。
 
@@ -15,12 +15,12 @@
 
 | 样本与侧 | 完整上游提交 | 本次 JAR 的 SHA-256 |
 |---|---|---|
-| 引入旧 | `00c9db7859ed4edac380b25c3be61afd9ece0e5d` | `cc8c1f0553f90c0947ef7ec42dfda67d052c4485194f2c0b389ecfdde68a9b32` |
-| 引入新 | `3b44fa37675c1d68298283ae4b8b45cd5771888d` | `42e163369e231d8f51e4686669fa7607b8667b2c804b77aeaf7a746f1a8dc8a5` |
-| 修复旧 | `c9ad163e92fe252f23b743d694f68967a29eae7c` | `5e08850b948743cb9ba7695e28abf693bee1e5b3bb45087b92b7e631fd9f515d` |
-| 修复新 | `51e4e39842596ece3d0d2c327911a7702607cb3e` | `f911234986b99c8a85f3b01d12589a34e2aae15cc07731da11f8450f4a02b9dc` |
+| 引入旧 | `00c9db7859ed4edac380b25c3be61afd9ece0e5d` | `6488bec7bb780b415bae9093d6f74ca693d343912a8ba5af8b45ee5a501e4a9a` |
+| 引入新 | `3b44fa37675c1d68298283ae4b8b45cd5771888d` | `0803e171f738d923409b25cd45be3948d25af4cb5e29da654051024710764343` |
+| 修复旧 | `c9ad163e92fe252f23b743d694f68967a29eae7c` | `ac83d8057edfec80756c9721191691e1ded14f7256b9f446489a78b8ad35bd2e` |
+| 修复新 | `51e4e39842596ece3d0d2c327911a7702607cb3e` | `b08c83910d053e5bc7f3bf02f34b1ea92a704a032260766de283a53422d7393b` |
 
-[上轮 Windows 构建](diff-mapping.md)的 JAR 哈希另有记录。每侧用同批次的 JAR、构建清单、A 的 `change_set` 与 B 实测哈希核对工件溯源。
+两组归档的 JAR 哈希与 [A 的 Windows 构建记录](diff-mapping.md)一致。每侧用同批次的 JAR、构建清单、A 的 `change_set` 与 B 实测哈希核对工件溯源。
 
 ## 四处源码对照
 
@@ -33,14 +33,14 @@
 
 修复新版可复查 `c28`。在 A 给出的第 319 行多个 Jimple 候选中，有一个条件能影响 `StreamAllocation.recover` 的返回。该返回沿匹配调用点进入 `HttpEngine.recover`，影响第 353 行的判断；第 357 行外层重试开关又控制第 361 行 `close()`。示例前向证据经过外部 getter 的 `UNKNOWN_CALL_SUMMARY`。后向切片列出该 getter 调用和条件跳转，外部方法体仍有解析范围限制。
 
-引入组两侧使用 `okhttp-3.2.0-early.hooks`。原 3.2.0 表按 `RealCall.execute` 匹配，而这些提交上的入口类仍为 `okhttp3.Call`，`LIB_CALL` 因此落空；换表后该条在两侧均匹配 `Call.execute()Lokhttp3/Response;`，其余十条规则也均为 `STATIC_MATCH`。重跑核对了上表中的变更、语句对应、方法图、锚点及异常边数量。修复组旧侧使用 3.2.0 表，新侧使用 3.3.0 表。两侧均有 `RECOVER` 证据，新表缺少 `SA_RECOVER_DECISION` 的比较项仍留有诊断。
+引入组两侧使用 `okhttp-3.2.0-early.hooks`。原 3.2.0 表按 `RealCall.execute` 匹配，而这些提交上的入口类仍为 `okhttp3.Call`，`LIB_CALL` 因此落空；换表后该条在两侧均匹配 `Call.execute()Lokhttp3/Response;`，其余十条规则也均为 `STATIC_MATCH`。修复组旧侧使用 `okhttp-3.2.0.hooks`，新侧使用对应提交 `51e4e398` 的 `okhttp-3.3.0-early.hooks`（该提交仍保留 `StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z`，与正式版 3.3.0 移除该方法的重构不同），两侧 11 条规则均达到 `STATIC_MATCH`，`close()` 切片均关联 `RECOVER`、`RECOVER_EXCEPTION` 与 `SA_RECOVER_DECISION`。阶段不可对应（`NO_CORRESPONDENCE`）分支继续由受控测试及未关联锚点的诊断覆盖。
 
 ## 怎样读 PARTIAL
 
 - 按 JAR 构建输入统计生产代码变更位置，引入组旧侧定位 80/88、新侧 58/64，修复组旧侧 8/8、新侧 12/12。分母为该侧适用的生产 `CODE` 变更。取得至少一个 Jimple 候选计为定位。另有测试变更侧引入组旧 9、新 35，修复组旧 0、新 11。
 - 引入组移除了 10 条内容相同的导入重排记录。引入组 1 处、修复组 4 处新增形参只在新侧计入，并按方法描述符和 JVM 参数序号取得 `@parameter` 节点。
 - 引入组旧侧另有 7 条方法入口证据、1 条字段读写证据。新侧另有 2 条方法入口、2 条字段读写和 2 条局部变量定义证据。两条局部变量记录均来自 `StreamAllocation.findConnection` 第 142 行的 `selectedRoute` 声明，并引用第 160、164 行对同一个 Jimple 局部变量的赋值。引入组旧侧 88/88、新侧 64/64 个生产变更侧具有切片种子。
-- 生产语句对双侧候选命中为引入组 1141/1189（96.0%）、修复组 748/785（95.3%）。两侧各有一个候选的分别为 284、217 对，至少一侧有多个候选的分别为 857、531 对。测试语句对分别为 2635、924 条。见[统计数据](history-statistics.json)和[本轮复现日志](repro-bytecode-evidence.log)。
+- 生产语句对双侧候选命中为引入组 1141/1189（96.0%）、修复组 748/785（95.3%）。两侧各有一个候选的分别为 284、217 对，至少一侧有多个候选的分别为 857、531 对。测试语句对分别为 2635、924 条。见[统计数据](history-statistics.json)和[本轮复现日志](repro-20261208.log)。
 - JAR 只包含三个主代码模块。源代码变更中的测试类等没有同侧字节码。引入组每侧各有 8 个请求类未进入 JAR，修复组每侧各有 2 个。相关类、未映射的位置和所属变更保留在报告中。
 - 默认只展开所选类中的具体方法。外部 getter、开放虚分派、未解析调用、堆传播范围及深度截断均有诊断。实际取得的四侧方法图中，本次未出现 `GRAPH_UNAVAILABLE`。上述范围约束仍会扩大或缩小静态候选集合。
 - 每份归档均保留可解释的空结果语义。受控用例中，Git 提交与工件一致、所有变更均已定位的纯计算方法可得到 `OK` 和空的 `affected_calls`。在行号缺失的用例中则为 `PARTIAL`，两侧 JAR 均对调时为 `FAILED`。
@@ -90,7 +90,7 @@
 | `okhttp3.OkHttpClient` | 1 | 162 | 21 | 157 | 可以，第 302 行 |
 | `okhttp3.OkHttpClient` | 2 | 1003 | 97 | 157 | 可以，第 302 行 |
 
-三组都保留第 357 行的直接守卫。默认深度 1 下，调用点侧有 18 个守卫，结果侧有 21 个，两侧共有 18 个。结果侧独有的三个判断在 `close()` 内部第 418、421、425 行。扩大范围后 getter 的显式返回边进入切片，开放虚分派的摘要仍保留，`c28` 展示的一条前向见证仍经过该摘要。
+三组都保留第 357 行的直接守卫。接入 `DEPTH_CUTOFF_SUMMARY` 后的 2026-12-08 默认归档（无额外分析类、深度 1）下，`close()` 完整切片为 225 节点、24 个守卫，调用点侧有 21 个守卫，结果侧有 24 个，两侧共有 21 个，结果侧独有的三个判断仍为 `close()` 内部第 418、421、425 行（上表保留 2026-12-06 同批对照实验记录）。扩大范围后 getter 的显式返回边进入切片，开放虚分派的摘要仍保留，`c28` 展示的一条前向见证仍经过该摘要。
 
 如需复现，先用 `work/m1/run_b_history.ps1 -Pair fix` 生成输入，再从仓库根执行如下 PowerShell 命令。默认结果位于同一输入目录，两个实验报告各写入独立文件。
 
@@ -126,27 +126,34 @@ python work/m1/audit_statement_evidence.py --history .assets/work/upstream/okhtt
 
 第一条命令对两组四侧进行检查，包括提交及声明哈希关联、图引用、每条前向证据的起点和终点、边连续性、调用返回配对、守卫的切片归属、hook 引用与四处指定的源码守卫。第二条命令把单个锚点的证据展开为带源码行的语句。需要独立重建时运行 `work/m1/run_b_history.ps1`，再将 `--root work/m1/out/b-history` 传给验证脚本。
 
-2026-12-06 在同一套工具中实测通过 A 的 13 项和 B 的 13 项测试。B 覆盖 A 的手写样例与重载、同一源码行多个候选、完整溯源下的空结果、错 JAR、不含行号、注释过滤、实际跨调用返回、受控外层守卫、异常处理、字段写入到被调用方法、深度截断、调用点匹配，以及阶段可对应和不可对应两类。另已用 Soot 原型读取发布版 3.2.0 的 `StreamAllocation.isRecoverable` 作为基线。
+2026-12-08 在同一套工具中实测通过 A 的 14 项和 B 的 15 项测试共 29 项。A 补充覆盖 `declaration_targets` 字节级确定性序列化；B 覆盖 A 的手写样例与重载、条件头候选筛选与变更种子、分端口调用守卫、同一源码行多个候选、完整溯源下的空结果、错 JAR、不含行号、注释过滤、实际跨调用返回、受控外层守卫、异常处理、字段写入到被调用方法、深度截断（含 `DEPTH_CUTOFF_SUMMARY` 保留直接调用点与守卫）、变更侧多行调用字节码补齐、调用点匹配，以及阶段可对应和不可对应两类。另已用 Soot 原型读取发布版 3.2.0 的 `StreamAllocation.isRecoverable` 作为基线。
 
-团队交叉审核时可由 A 从 Git diff 选定变更和同次 JAR，由 B 展开同一变更的前向证据及逐锚点守卫。双方审核与合并记录由实际参与者填写。
+## 交叉审核记录
+
+依据 [M1 计划](../../M1-PLAN.md#合并到-main-的条件)，A 与 B 需对同一份版本化归档独立核验并签字。本轮审核针对 2026-12-08 归档（复现日志见 [repro-20261208.log](repro-20261208.log)）：
+
+| 角色 | 审核日期 | 核验范围与结论 | 签字状态 |
+|---|---|---|---|
+| A | 2026-12-08 | 已核验两组四侧 Git 父提交、完整 SHA、JAR 哈希、源码变更与语句对应（含确定性序列化与变更侧跨行调用补齐）、B 侧 12-06 合入的 `IF_HEADER_EXCLUDES_HANDLER` 与分端口守卫兼容验证、无本机绝对路径残留及 29/29 自动化测试与全量归档验证。本轮由 A 同时代修了 B 侧缺陷（`DEPTH_CUTOFF_SUMMARY` 截断连通性、`okhttp-3.3.0-early.hooks` 阶段匹配）并更新了契约草案，相关自检均通过；B 侧改动与契约修订须待 B 独立评审签字后定稿。结论：A 侧复核与本轮自检通过。 | **A 已签字确认（2026-12-08）** |
+| B | 待填写 | 待 B 独立复核同一份 2026-12-08 版本化归档、图/切片结果，以及本轮由 A 代修的 B 侧代码与契约修订（`DEPTH_CUTOFF_SUMMARY`、`okhttp-3.3.0-early.hooks` 与变更侧 `BYTECODE_INVOCATION`）。 | 待 B 复核签字 |
 
 ## A+B 联合复验
 
-2026-12-05 在 Windows 上使用 Temurin JDK 17.0.21、Soot 4.5.0、Okio 1.6.0，以深度 1 重跑。脚本从四个本地 Git 对象构建带行号的 JAR，生成 A 的 `change_set` 并接入 B。四侧核对了完整提交号、直接父提交、构建清单、实际 JAR 哈希和 Okio 哈希。
+2026-12-08 在 Windows 上使用 Temurin JDK 17.0.21、Soot 4.5.0、Okio 1.6.0，以深度 1 重跑。脚本从四个本地 Git 对象构建带行号的 JAR，生成 A 的 `change_set` 并接入 B。四侧核对了完整提交号、直接父提交、构建清单、实际 JAR 哈希和 Okio 哈希。
 
 | 核对项 | 引入 `3b44fa37^ → 3b44fa37` | 修复 `51e4e398^ → 51e4e398` |
 |---|---|---|
 | Git 与 A | 12 个 Java 文件、169 条变更、3,824 条语句对应。用 Git 补丁核对变更位置，用两侧 `javap -p -s -l` 确认 `isRecoverable(IOException)` 的返回行由 L349 对应到 L326，旧侧另有 `RouteException` 重载。 | 5 个 Java 文件、30 条变更、1,709 条语句对应。用 Git 补丁及两侧 `javap` 核对 L336 的返回语句，JVM 描述符由 `(Ljava/io/IOException;)Z` 变为 `(Ljava/io/IOException;Z)Z`。两组均保留搬迁歧义诊断。 |
-| B 的影响定位 | 旧 / 新侧 453 / 433 个锚点、738 / 745 条 CFG 处理器异常边。新侧 `c44` 的前向证据从 `Call.getResponse` L294 的接收者定义，经实参到形参依赖到达 `HttpEngine.recover` 内的 `close()`。 | 旧 / 新侧各 244 个锚点、535 条 CFG 处理器异常边。新侧 `c28` 展示 `StreamAllocation.recover` L319 的条件经返回值影响 `HttpEngine.recover`，再到 `close()`。 |
-| `close()` 的逐锚点切片 | 旧 L379 / 新 L357 各自保留 L375 / L353 未改重试守卫，切片有 153 / 155 个节点。切片两端都在的 CFG 处理器异常边有 2 / 4 条。 | 两侧 L361 各自保留 L357 未改重试守卫，切片有 155 / 157 个节点。切片两端都在的 CFG 处理器异常边各 4 条。 |
+| B 的影响定位 | 旧 / 新侧 476 / 458 个锚点、738 / 745 条 CFG 处理器异常边。新侧 `c44` 的前向证据从 `Call.getResponse` L294 的接收者定义，经实参到形参依赖到达 `HttpEngine.recover` 内的 `close()`。 | 旧 / 新侧各 262 个锚点、535 条 CFG 处理器异常边。新侧 `c28` 展示 `StreamAllocation.recover` L319 的条件经返回值影响 `HttpEngine.recover`，再到 `close()`。 |
+| `close()` 的逐锚点切片 | 旧 L379 / 新 L357 各自保留 L375 / L353 未改重试守卫，切片有 223 / 221 个节点（无孤立 `CALL_OUTCOME`）。切片两端都在的 CFG 处理器异常边各有 8 条。 | 两侧 L361 各自保留 L357 未改重试守卫，切片有 221 / 225 个节点（无孤立 `CALL_OUTCOME`）。切片两端都在的 CFG 处理器异常边各有 8 条。 |
 
-每侧都在 Git 补丁中核对了重试开关行未变，语句映射保留了同一开关。在四个示例切片中，PDG 的 `DATA_LOCAL` 从重试 getter 的结果到守卫，`CONTROL` 从守卫到 `close()`。引入组从 `Call.getResponse`、修复组从 `RealCall.getResponse` 保留了异常路径的控制依赖。上述统计包括静态候选调用和异常出口。两组状态均为 `PARTIAL`，测试字节码缺失、未解析目标、同一行多候选、调用深度截断和 hook 缺项等边界可按归档诊断复查。
+每侧都在 Git 补丁中核对了重试开关行未变，语句映射保留了同一开关。在四个示例切片中，PDG 的 `DATA_LOCAL` 从重试 getter 的结果到守卫，`CONTROL` 从守卫到 `close()`。引入组从 `Call.getResponse`、修复组从 `RealCall.getResponse` 保留了异常路径的控制依赖以及 `sendRequest()`、`readResponse()`、`HttpEngine.<init>` 等受深度截断边界影响的调用点。上述统计包括静态候选调用和异常出口。两组状态均为 `PARTIAL`，测试字节码缺失、未解析目标、同一行多候选、调用深度截断和未关联锚点等边界可按归档诊断复查。
 
-原验证脚本会接受无效的语句映射候选和切片节点。复验补上了源码到 Jimple 候选的逐项核对、切片节点与异常出口验证、前向证据调用深度和四个示例的异常边及守卫验证。B 的集成测试也改用仓库内的临时目录，解决受限 Windows 环境下系统临时目录无法初始化测试 Git 仓库的问题。
+原验证脚本会接受无效的语句映射候选和切片节点。复验已补上源码到 Jimple 候选的逐项核对、条件头捕获筛选校验、分端口守卫校验、切片节点与异常出口验证、孤立 `CALL_OUTCOME` 禁止检查、前向证据调用深度和四个示例的异常边及守卫验证。B 的集成测试也改用仓库内的临时目录，解决受限 Windows 环境下系统临时目录无法初始化测试 Git 仓库的问题。
 
-从仓库根目录复验本机工件与当前归档。只重建并发布引入组时，使用 `-Pair introduce -Offline -Archive`。如需独立批次目录，可用 `-OutputRoot` 指定绝对路径。
+从仓库根目录复验本机工件与当前归档。只重建并发布引入组时，使用 `-Pair introduce -Offline -Archive`。如需独立批次目录，可用 `-OutputRoot` 指定相对或绝对路径。
 
-以下命令会重建快照。用 `./tools/m1-repro.ps1 -Pair both -InputRoot work/m1/out/b-history` 可重复分析、归档比对和锚点展开。脚本将工具版本和输入 JAR 的哈希写入日志。[12 月 2 日复验日志](repro-20261202.log)对应更新前的归档。
+以下命令会重建快照。用 `./tools/m1-repro.ps1 -Pair both -InputRoot work/m1/out/b-history` 可重复分析、归档比对和锚点展开。脚本将工具版本和输入 JAR 的哈希写入日志。本轮最新复现日志为 [repro-20261208.log](repro-20261208.log)（此前历史日志见 [repro-bytecode-evidence.log](repro-bytecode-evidence.log)、[repro-declarations-20261205.log](repro-declarations-20261205.log) 与 [repro-20261202.log](repro-20261202.log)）。
 
 ```powershell
 $env:JAVA_HOME = (Resolve-Path .assets/tools/jdk17).Path

@@ -329,7 +329,7 @@ def verify_locations(report, side, nodes):
                 expected = [u for u in raw if u not in handlers]
                 expected_basis = 'IF_HEADER_EXCLUDES_HANDLER'
             require(row.get(side + '_raw_jimple') == raw, 'invalid raw Jimple candidates')
-            if not expected and group == 'statement_mappings' and loc and loc.get('line'):
+            if not expected and parameter is None and loc and loc.get('line'):
                 matches = invocation_candidate(row.get(side + '_source_invocation'), loc['line'],
                                                method_nodes[method_id(loc)], calls)
                 if len(matches) == 1:
@@ -424,6 +424,8 @@ def verify(report, sample, side, sha, mode='archive'):
         require(call or anchor['kind'] == 'EXCEPTION_EXIT' or (anchor['kind'] == 'THROW' and site in escapes),
                 f'{side} anchor {site} is neither a call nor an exception exit')
         require(not call or call['outcome'] in sliced, f'{side} anchor {site} lost its call outcome')
+        require(not any(c['outcome'] in sliced and c['site'] not in sliced for c in calls.values()),
+                f'{side} anchor {site} has an orphan CALL_OUTCOME without its call site')
         require(hit['guards'] == sorted(u for u in sliced if nodes[u]['kind'] == 'GUARD'), 'invalid guard set')
         if split and call:
             expected_ports = {}
@@ -542,9 +544,20 @@ def main():
                                 and s['method'] == 'okhttp3.Call#execute()Lokhttp3/Response;' for s in stages),
                         f'{side} introduce hooks must match all 11 early rules')
         elif args.mode == 'archive':
+            for side in ('OLD', 'NEW'):
+                stages = [s for s in report['stage_candidates'] if s['side'] == side]
+                expected_sa = (
+                    'okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z'
+                    if side == 'OLD' else
+                    'okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z'
+                )
+                require(len(stages) == 11 and {s.get('hook_line') for s in stages} == set(range(2, 13))
+                        and all(s['status'] == 'STATIC_MATCH' for s in stages)
+                        and any(s['stage'] == 'SA_RECOVER_DECISION' and s['method'] == expected_sa for s in stages),
+                        f'{side} fix hooks must match all 11 rules including SA_RECOVER_DECISION')
             require(
-                any(s['status'] == 'NO_CORRESPONDENCE' for s in report['stage_comparison']),
-                'missing cross-version diagnostic',
+                all(s['status'] == 'STATIC_CANDIDATES' for s in report['stage_comparison']),
+                'fix cross-version stage comparison should align all 11 rules',
             )
         if args.compare_archive:
             verify_archive_match(report, sample)

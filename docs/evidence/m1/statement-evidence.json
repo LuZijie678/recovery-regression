@@ -6,10 +6,10 @@
         "old": "00c9db7859ed4edac380b25c3be61afd9ece0e5d",
         "new": "3b44fa37675c1d68298283ae4b8b45cd5771888d"
       },
-      "archive_sha256": "7776dc65442890aec0f635588957d0ffa6640958fc4fe6a4e24649be711526bc",
+      "archive_sha256": "63a06a9b29ee04cc7389db2477a092f9ae678be732b74b3130aa2cca9d48fb7f",
       "jar_sha256": {
-        "old": "cc8c1f0553f90c0947ef7ec42dfda67d052c4485194f2c0b389ecfdde68a9b32",
-        "new": "42e163369e231d8f51e4686669fa7607b8667b2c804b77aeaf7a746f1a8dc8a5"
+        "old": "6488bec7bb780b415bae9093d6f74ca693d343912a8ba5af8b45ee5a501e4a9a",
+        "new": "0803e171f738d923409b25cd45be3948d25af4cb5e29da654051024710764343"
       },
       "gap_summary": {
         "structural": 43,
@@ -3940,151 +3940,221 @@
         {
           "category": "call",
           "in_recovery_slice": [
-            4657,
-            4658,
-            4659,
-            4660,
-            4661,
-            4662
+            271,
+            272,
+            273,
+            274,
+            275,
+            276,
+            277,
+            278,
+            279,
+            280
           ],
           "old": {
             "location": {
-              "path": "okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java",
-              "binary_class_name": "okhttp3.internal.http.StreamAllocation",
-              "method_name": "recover",
-              "method_descriptor": "(Ljava/io/IOException;Lokio/Sink;)Z",
-              "line": 332,
-              "column": 5
+              "path": "okhttp/src/main/java/okhttp3/Call.java",
+              "binary_class_name": "okhttp3.Call",
+              "method_name": "getResponse",
+              "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
+              "line": 344,
+              "column": 7
             },
-            "source": "if ((routeSelector != null && !routeSelector.hasNext()) // No more routes to attempt.",
+            "source": "engine = new HttpEngine(client, request, false, false, forWebSocket, streamAllocation, null,",
             "nodes": [
               {
-                "id": 4711,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "id": 270,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 18,
-                "text": "$r11 = r0",
-                "line": 332
+                "unit_index": 135,
+                "text": "$r16 = r1",
+                "line": 344
               },
               {
-                "id": 4712,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "id": 271,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 19,
-                "text": "$r4 = $r11.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
-                "line": 332,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
-                ]
-              },
-              {
-                "id": 4713,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "GUARD",
-                "unit_index": 20,
-                "text": "if $r4 == null goto $r9 = r0",
-                "line": 332
-              },
-              {
-                "id": 4714,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "UNIT",
-                "unit_index": 21,
-                "text": "$r7 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
-                "line": 332,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
-                ]
-              },
-              {
-                "id": 4715,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "CALL",
-                "unit_index": 22,
-                "text": "$z1 = virtualinvoke $r7.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()",
-                "line": 332,
+                "unit_index": 136,
+                "text": "$r9 = new okhttp3.internal.http.HttpEngine",
+                "line": 344,
                 "escapes": true
               },
               {
-                "id": 4716,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "GUARD",
-                "unit_index": 23,
-                "text": "if $z1 == 0 goto $z5 = 0",
-                "line": 332
+                "id": 272,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 137,
+                "text": "$r12 = r1",
+                "line": 344
+              },
+              {
+                "id": 273,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 138,
+                "text": "$r10 = $r12.<okhttp3.Call: okhttp3.OkHttpClient client>",
+                "line": 344,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.Call: okhttp3.OkHttpClient client>"
+                ]
+              },
+              {
+                "id": 274,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 139,
+                "text": "$r13 = r77",
+                "line": 344
+              },
+              {
+                "id": 275,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 140,
+                "text": "$z2 = z0",
+                "line": 344
+              },
+              {
+                "id": 276,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 141,
+                "text": "$r14 = r76",
+                "line": 344
+              },
+              {
+                "id": 277,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 142,
+                "text": "$r15 = r74",
+                "line": 344
+              },
+              {
+                "id": 278,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "CALL",
+                "unit_index": 143,
+                "text": "specialinvoke $r9.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boolean,boolean,boolean,okhttp3.internal.http.StreamAllocation,okhttp3.internal.http.RetryableSink,okhttp3.Response)>($r10, $r13, 0, 0, $z2, $r14, null, $r15)",
+                "line": 344,
+                "escapes": true
+              },
+              {
+                "id": 279,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 144,
+                "text": "$r16.<okhttp3.Call: okhttp3.internal.http.HttpEngine engine> = $r9",
+                "line": 344,
+                "escapes": true,
+                "writes": [
+                  "<okhttp3.Call: okhttp3.internal.http.HttpEngine engine>"
+                ]
               }
             ],
             "caught_exception_nodes": []
           },
           "new": {
             "location": {
-              "path": "okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java",
-              "binary_class_name": "okhttp3.internal.http.StreamAllocation",
-              "method_name": "recover",
-              "method_descriptor": "(Ljava/io/IOException;Lokio/Sink;)Z",
-              "line": 308,
-              "column": 5
+              "path": "okhttp/src/main/java/okhttp3/Call.java",
+              "binary_class_name": "okhttp3.Call",
+              "method_name": "getResponse",
+              "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
+              "line": 344,
+              "column": 7
             },
-            "source": "if ((routeSelector != null && !routeSelector.hasNext()) // No more routes to attempt.",
+            "source": "engine = new HttpEngine(client, request, false, false, forWebSocket, streamAllocation, null,",
             "nodes": [
               {
-                "id": 4657,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "id": 271,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 14,
-                "text": "$r10 = r0",
-                "line": 308
+                "unit_index": 136,
+                "text": "$r16 = r1",
+                "line": 344
               },
               {
-                "id": 4658,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "id": 272,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 15,
-                "text": "$r3 = $r10.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
-                "line": 308,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
-                ]
-              },
-              {
-                "id": 4659,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "GUARD",
-                "unit_index": 16,
-                "text": "if $r3 == null goto $r8 = r0",
-                "line": 308
-              },
-              {
-                "id": 4660,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "UNIT",
-                "unit_index": 17,
-                "text": "$r6 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
-                "line": 308,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
-                ]
-              },
-              {
-                "id": 4661,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "CALL",
-                "unit_index": 18,
-                "text": "$z2 = virtualinvoke $r6.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()",
-                "line": 308,
+                "unit_index": 137,
+                "text": "$r9 = new okhttp3.internal.http.HttpEngine",
+                "line": 344,
                 "escapes": true
               },
               {
-                "id": 4662,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "GUARD",
-                "unit_index": 19,
-                "text": "if $z2 == 0 goto $z5 = 0",
-                "line": 308
+                "id": 273,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 138,
+                "text": "$r12 = r1",
+                "line": 344
+              },
+              {
+                "id": 274,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 139,
+                "text": "$r10 = $r12.<okhttp3.Call: okhttp3.OkHttpClient client>",
+                "line": 344,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.Call: okhttp3.OkHttpClient client>"
+                ]
+              },
+              {
+                "id": 275,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 140,
+                "text": "$r13 = r78",
+                "line": 344
+              },
+              {
+                "id": 276,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 141,
+                "text": "$z2 = z0",
+                "line": 344
+              },
+              {
+                "id": 277,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 142,
+                "text": "$r14 = r77",
+                "line": 344
+              },
+              {
+                "id": 278,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 143,
+                "text": "$r15 = r75",
+                "line": 344
+              },
+              {
+                "id": 279,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "CALL",
+                "unit_index": 144,
+                "text": "specialinvoke $r9.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boolean,boolean,boolean,okhttp3.internal.http.StreamAllocation,okhttp3.internal.http.RetryableSink,okhttp3.Response)>($r10, $r13, 0, 0, $z2, $r14, null, $r15)",
+                "line": 344,
+                "escapes": true
+              },
+              {
+                "id": 280,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 145,
+                "text": "$r16.<okhttp3.Call: okhttp3.internal.http.HttpEngine engine> = $r9",
+                "line": 344,
+                "escapes": true,
+                "writes": [
+                  "<okhttp3.Call: okhttp3.internal.http.HttpEngine engine>"
+                ]
               }
             ],
             "caught_exception_nodes": []
@@ -4093,9 +4163,14 @@
         {
           "category": "call",
           "in_recovery_slice": [
-            145,
-            146,
-            147
+            160,
+            162,
+            164,
+            166,
+            168,
+            170,
+            172,
+            173
           ],
           "old": {
             "location": {
@@ -4103,35 +4178,84 @@
               "binary_class_name": "okhttp3.Call",
               "method_name": "getResponse",
               "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 262,
-              "column": 7
+              "line": 275,
+              "column": 5
             },
-            "source": "long contentLength = body.contentLength();",
+            "source": "engine = new HttpEngine(client, request, false, false, forWebSocket, null, null, null);",
             "nodes": [
               {
-                "id": 145,
+                "id": 160,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 10,
-                "text": "$r36 = r0",
-                "line": 262
+                "unit_index": 25,
+                "text": "$r54 = r1",
+                "line": 275
               },
               {
-                "id": 146,
+                "id": 162,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "CALL",
-                "unit_index": 11,
-                "text": "$l1 = virtualinvoke $r36.<okhttp3.RequestBody: long contentLength()>()",
-                "line": 262,
+                "kind": "UNIT",
+                "unit_index": 27,
+                "text": "$r56 = new okhttp3.internal.http.HttpEngine",
+                "line": 275,
                 "escapes": true
               },
               {
-                "id": 147,
+                "id": 164,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 12,
-                "text": "l3 = $l1",
-                "line": 262
+                "unit_index": 29,
+                "text": "$r58 = r1",
+                "line": 275
+              },
+              {
+                "id": 166,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 31,
+                "text": "$r60 = $r59.<okhttp3.Call: okhttp3.OkHttpClient client>",
+                "line": 275,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.Call: okhttp3.OkHttpClient client>"
+                ]
+              },
+              {
+                "id": 168,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 33,
+                "text": "$r62 = r51",
+                "line": 275
+              },
+              {
+                "id": 170,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 35,
+                "text": "$z3 = z0",
+                "line": 275
+              },
+              {
+                "id": 172,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "CALL",
+                "unit_index": 37,
+                "text": "specialinvoke $r57.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boolean,boolean,boolean,okhttp3.internal.http.StreamAllocation,okhttp3.internal.http.RetryableSink,okhttp3.Response)>($r61, $r63, 0, 0, $z4, null, null, null)",
+                "line": 275,
+                "escapes": true
+              },
+              {
+                "id": 173,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 38,
+                "text": "$r55.<okhttp3.Call: okhttp3.internal.http.HttpEngine engine> = $r57",
+                "line": 275,
+                "escapes": true,
+                "writes": [
+                  "<okhttp3.Call: okhttp3.internal.http.HttpEngine engine>"
+                ]
               }
             ],
             "caught_exception_nodes": []
@@ -4142,35 +4266,84 @@
               "binary_class_name": "okhttp3.Call",
               "method_name": "getResponse",
               "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 262,
-              "column": 7
+              "line": 275,
+              "column": 5
             },
-            "source": "long contentLength = body.contentLength();",
+            "source": "engine = new HttpEngine(client, request, false, false, forWebSocket, null, null, null);",
             "nodes": [
               {
-                "id": 145,
+                "id": 160,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 10,
-                "text": "$r36 = r0",
-                "line": 262
+                "unit_index": 25,
+                "text": "$r55 = r1",
+                "line": 275
               },
               {
-                "id": 146,
+                "id": 162,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "CALL",
-                "unit_index": 11,
-                "text": "$l1 = virtualinvoke $r36.<okhttp3.RequestBody: long contentLength()>()",
-                "line": 262,
+                "kind": "UNIT",
+                "unit_index": 27,
+                "text": "$r57 = new okhttp3.internal.http.HttpEngine",
+                "line": 275,
                 "escapes": true
               },
               {
-                "id": 147,
+                "id": 164,
                 "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 12,
-                "text": "l3 = $l1",
-                "line": 262
+                "unit_index": 29,
+                "text": "$r59 = r1",
+                "line": 275
+              },
+              {
+                "id": 166,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 31,
+                "text": "$r61 = $r60.<okhttp3.Call: okhttp3.OkHttpClient client>",
+                "line": 275,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.Call: okhttp3.OkHttpClient client>"
+                ]
+              },
+              {
+                "id": 168,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 33,
+                "text": "$r63 = r52",
+                "line": 275
+              },
+              {
+                "id": 170,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 35,
+                "text": "$z3 = z0",
+                "line": 275
+              },
+              {
+                "id": 172,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "CALL",
+                "unit_index": 37,
+                "text": "specialinvoke $r58.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boolean,boolean,boolean,okhttp3.internal.http.StreamAllocation,okhttp3.internal.http.RetryableSink,okhttp3.Response)>($r62, $r64, 0, 0, $z4, null, null, null)",
+                "line": 275,
+                "escapes": true
+              },
+              {
+                "id": 173,
+                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 38,
+                "text": "$r56.<okhttp3.Call: okhttp3.internal.http.HttpEngine engine> = $r58",
+                "line": 275,
+                "escapes": true,
+                "writes": [
+                  "<okhttp3.Call: okhttp3.internal.http.HttpEngine engine>"
+                ]
               }
             ],
             "caught_exception_nodes": []
@@ -4349,82 +4522,151 @@
         {
           "category": "guard",
           "in_recovery_slice": [
-            148,
-            149,
-            150
+            4657,
+            4658,
+            4659,
+            4660,
+            4661,
+            4662
           ],
           "old": {
             "location": {
-              "path": "okhttp/src/main/java/okhttp3/Call.java",
-              "binary_class_name": "okhttp3.Call",
-              "method_name": "getResponse",
-              "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 263,
-              "column": 7
+              "path": "okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java",
+              "binary_class_name": "okhttp3.internal.http.StreamAllocation",
+              "method_name": "recover",
+              "method_descriptor": "(Ljava/io/IOException;Lokio/Sink;)Z",
+              "line": 332,
+              "column": 5
             },
-            "source": "if (contentLength != -1) {",
+            "source": "if ((routeSelector != null && !routeSelector.hasNext()) // No more routes to attempt.",
             "nodes": [
               {
-                "id": 148,
-                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "id": 4711,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
                 "kind": "UNIT",
-                "unit_index": 13,
-                "text": "$l2 = l3",
-                "line": 263
+                "unit_index": 18,
+                "text": "$r11 = r0",
+                "line": 332
               },
               {
-                "id": 149,
-                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "id": 4712,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
                 "kind": "UNIT",
-                "unit_index": 14,
-                "text": "$b0 = $l2 cmp -1L",
-                "line": 263
+                "unit_index": 19,
+                "text": "$r4 = $r11.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
+                "line": 332,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
+                ]
               },
               {
-                "id": 150,
-                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "id": 4713,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
                 "kind": "GUARD",
-                "unit_index": 15,
-                "text": "if $b0 == 0 goto virtualinvoke r52.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>(\"Transfer-Encoding\", \"chunked\")",
-                "line": 263
+                "unit_index": 20,
+                "text": "if $r4 == null goto $r9 = r0",
+                "line": 332
+              },
+              {
+                "id": 4714,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "UNIT",
+                "unit_index": 21,
+                "text": "$r7 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
+                "line": 332,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
+                ]
+              },
+              {
+                "id": 4715,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "CALL",
+                "unit_index": 22,
+                "text": "$z1 = virtualinvoke $r7.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()",
+                "line": 332,
+                "escapes": true
+              },
+              {
+                "id": 4716,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "GUARD",
+                "unit_index": 23,
+                "text": "if $z1 == 0 goto $z5 = 0",
+                "line": 332
               }
             ],
             "caught_exception_nodes": []
           },
           "new": {
             "location": {
-              "path": "okhttp/src/main/java/okhttp3/Call.java",
-              "binary_class_name": "okhttp3.Call",
-              "method_name": "getResponse",
-              "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 263,
-              "column": 7
+              "path": "okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java",
+              "binary_class_name": "okhttp3.internal.http.StreamAllocation",
+              "method_name": "recover",
+              "method_descriptor": "(Ljava/io/IOException;Lokio/Sink;)Z",
+              "line": 308,
+              "column": 5
             },
-            "source": "if (contentLength != -1) {",
+            "source": "if ((routeSelector != null && !routeSelector.hasNext()) // No more routes to attempt.",
             "nodes": [
               {
-                "id": 148,
-                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 13,
-                "text": "$l2 = l3",
-                "line": 263
-              },
-              {
-                "id": 149,
-                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "id": 4657,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
                 "kind": "UNIT",
                 "unit_index": 14,
-                "text": "$b0 = $l2 cmp -1L",
-                "line": 263
+                "text": "$r10 = r0",
+                "line": 308
               },
               {
-                "id": 150,
-                "method": "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "GUARD",
+                "id": 4658,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "UNIT",
                 "unit_index": 15,
-                "text": "if $b0 == 0 goto virtualinvoke r53.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>(\"Transfer-Encoding\", \"chunked\")",
-                "line": 263
+                "text": "$r3 = $r10.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
+                "line": 308,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
+                ]
+              },
+              {
+                "id": 4659,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "GUARD",
+                "unit_index": 16,
+                "text": "if $r3 == null goto $r8 = r0",
+                "line": 308
+              },
+              {
+                "id": 4660,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "UNIT",
+                "unit_index": 17,
+                "text": "$r6 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
+                "line": 308,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
+                ]
+              },
+              {
+                "id": 4661,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "CALL",
+                "unit_index": 18,
+                "text": "$z2 = virtualinvoke $r6.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()",
+                "line": 308,
+                "escapes": true
+              },
+              {
+                "id": 4662,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "GUARD",
+                "unit_index": 19,
+                "text": "if $z2 == 0 goto $z5 = 0",
+                "line": 308
               }
             ],
             "caught_exception_nodes": []
@@ -4794,10 +5036,10 @@
         "old": "c9ad163e92fe252f23b743d694f68967a29eae7c",
         "new": "51e4e39842596ece3d0d2c327911a7702607cb3e"
       },
-      "archive_sha256": "d675ad1f88c77bd6867aaeb6b4e1074e66203039e9cc24b9ffb4489169db6a51",
+      "archive_sha256": "27120a91648e2d01d14dbe95355c1139cf9d640f36818ea144db9f80e9793873",
       "jar_sha256": {
-        "old": "5e08850b948743cb9ba7695e28abf693bee1e5b3bb45087b92b7e631fd9f515d",
-        "new": "f911234986b99c8a85f3b01d12589a34e2aae15cc07731da11f8450f4a02b9dc"
+        "old": "ac83d8057edfec80756c9721191691e1ded14f7256b9f446489a78b8ad35bd2e",
+        "new": "b08c83910d053e5bc7f3bf02f34b1ea92a704a032260766de283a53422d7393b"
       },
       "gap_summary": {
         "structural": 34,
@@ -7747,151 +7989,221 @@
         {
           "category": "call",
           "in_recovery_slice": [
-            2828,
-            2829,
-            2830,
-            2831,
-            2832,
-            2833
+            269,
+            270,
+            271,
+            272,
+            273,
+            274,
+            275,
+            276,
+            277,
+            278
           ],
           "old": {
             "location": {
-              "path": "okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java",
-              "binary_class_name": "okhttp3.internal.http.StreamAllocation",
-              "method_name": "recover",
-              "method_descriptor": "(Ljava/io/IOException;Lokio/Sink;)Z",
-              "line": 318,
-              "column": 5
+              "path": "okhttp/src/main/java/okhttp3/RealCall.java",
+              "binary_class_name": "okhttp3.RealCall",
+              "method_name": "getResponse",
+              "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
+              "line": 298,
+              "column": 7
             },
-            "source": "if ((routeSelector != null && !routeSelector.hasNext()) // No more routes to attempt.",
+            "source": "engine = new HttpEngine(client, request, false, false, forWebSocket, streamAllocation, null,",
             "nodes": [
               {
-                "id": 2819,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "id": 269,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 14,
-                "text": "$r10 = r0",
-                "line": 318
+                "unit_index": 136,
+                "text": "$r16 = r1",
+                "line": 298
               },
               {
-                "id": 2820,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "id": 270,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 15,
-                "text": "$r3 = $r10.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
-                "line": 318,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
-                ]
-              },
-              {
-                "id": 2821,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "GUARD",
-                "unit_index": 16,
-                "text": "if $r3 == null goto $r8 = r0",
-                "line": 318
-              },
-              {
-                "id": 2822,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "UNIT",
-                "unit_index": 17,
-                "text": "$r6 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
-                "line": 318,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
-                ]
-              },
-              {
-                "id": 2823,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "CALL",
-                "unit_index": 18,
-                "text": "$z2 = virtualinvoke $r6.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()",
-                "line": 318,
+                "unit_index": 137,
+                "text": "$r9 = new okhttp3.internal.http.HttpEngine",
+                "line": 298,
                 "escapes": true
               },
               {
-                "id": 2824,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
-                "kind": "GUARD",
-                "unit_index": 19,
-                "text": "if $z2 == 0 goto $z5 = 0",
-                "line": 318
+                "id": 271,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 138,
+                "text": "$r12 = r1",
+                "line": 298
+              },
+              {
+                "id": 272,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 139,
+                "text": "$r10 = $r12.<okhttp3.RealCall: okhttp3.OkHttpClient client>",
+                "line": 298,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.RealCall: okhttp3.OkHttpClient client>"
+                ]
+              },
+              {
+                "id": 273,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 140,
+                "text": "$r13 = r78",
+                "line": 298
+              },
+              {
+                "id": 274,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 141,
+                "text": "$z2 = z0",
+                "line": 298
+              },
+              {
+                "id": 275,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 142,
+                "text": "$r14 = r77",
+                "line": 298
+              },
+              {
+                "id": 276,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 143,
+                "text": "$r15 = r75",
+                "line": 298
+              },
+              {
+                "id": 277,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "CALL",
+                "unit_index": 144,
+                "text": "specialinvoke $r9.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boolean,boolean,boolean,okhttp3.internal.http.StreamAllocation,okhttp3.internal.http.RetryableSink,okhttp3.Response)>($r10, $r13, 0, 0, $z2, $r14, null, $r15)",
+                "line": 298,
+                "escapes": true
+              },
+              {
+                "id": 278,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 145,
+                "text": "$r16.<okhttp3.RealCall: okhttp3.internal.http.HttpEngine engine> = $r9",
+                "line": 298,
+                "escapes": true,
+                "writes": [
+                  "<okhttp3.RealCall: okhttp3.internal.http.HttpEngine engine>"
+                ]
               }
             ],
             "caught_exception_nodes": []
           },
           "new": {
             "location": {
-              "path": "okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java",
-              "binary_class_name": "okhttp3.internal.http.StreamAllocation",
-              "method_name": "recover",
-              "method_descriptor": "(Ljava/io/IOException;ZLokio/Sink;)Z",
-              "line": 318,
-              "column": 5
+              "path": "okhttp/src/main/java/okhttp3/RealCall.java",
+              "binary_class_name": "okhttp3.RealCall",
+              "method_name": "getResponse",
+              "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
+              "line": 298,
+              "column": 7
             },
-            "source": "if ((routeSelector != null && !routeSelector.hasNext()) // No more routes to attempt.",
+            "source": "engine = new HttpEngine(client, request, false, false, forWebSocket, streamAllocation, null,",
             "nodes": [
               {
-                "id": 2828,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
+                "id": 269,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 15,
-                "text": "$r10 = r0",
-                "line": 318
+                "unit_index": 136,
+                "text": "$r16 = r1",
+                "line": 298
               },
               {
-                "id": 2829,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
+                "id": 270,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 16,
-                "text": "$r3 = $r10.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
-                "line": 318,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
-                ]
-              },
-              {
-                "id": 2830,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
-                "kind": "GUARD",
-                "unit_index": 17,
-                "text": "if $r3 == null goto $r8 = r0",
-                "line": 318
-              },
-              {
-                "id": 2831,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
-                "kind": "UNIT",
-                "unit_index": 18,
-                "text": "$r6 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
-                "line": 318,
-                "escapes": true,
-                "reads": [
-                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
-                ]
-              },
-              {
-                "id": 2832,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
-                "kind": "CALL",
-                "unit_index": 19,
-                "text": "$z3 = virtualinvoke $r6.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()",
-                "line": 318,
+                "unit_index": 137,
+                "text": "$r9 = new okhttp3.internal.http.HttpEngine",
+                "line": 298,
                 "escapes": true
               },
               {
-                "id": 2833,
-                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
-                "kind": "GUARD",
-                "unit_index": 20,
-                "text": "if $z3 == 0 goto $z7 = 0",
-                "line": 318
+                "id": 271,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 138,
+                "text": "$r12 = r1",
+                "line": 298
+              },
+              {
+                "id": 272,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 139,
+                "text": "$r10 = $r12.<okhttp3.RealCall: okhttp3.OkHttpClient client>",
+                "line": 298,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.RealCall: okhttp3.OkHttpClient client>"
+                ]
+              },
+              {
+                "id": 273,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 140,
+                "text": "$r13 = r78",
+                "line": 298
+              },
+              {
+                "id": 274,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 141,
+                "text": "$z2 = z0",
+                "line": 298
+              },
+              {
+                "id": 275,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 142,
+                "text": "$r14 = r77",
+                "line": 298
+              },
+              {
+                "id": 276,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 143,
+                "text": "$r15 = r75",
+                "line": 298
+              },
+              {
+                "id": 277,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "CALL",
+                "unit_index": 144,
+                "text": "specialinvoke $r9.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boolean,boolean,boolean,okhttp3.internal.http.StreamAllocation,okhttp3.internal.http.RetryableSink,okhttp3.Response)>($r10, $r13, 0, 0, $z2, $r14, null, $r15)",
+                "line": 298,
+                "escapes": true
+              },
+              {
+                "id": 278,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 145,
+                "text": "$r16.<okhttp3.RealCall: okhttp3.internal.http.HttpEngine engine> = $r9",
+                "line": 298,
+                "escapes": true,
+                "writes": [
+                  "<okhttp3.RealCall: okhttp3.internal.http.HttpEngine engine>"
+                ]
               }
             ],
             "caught_exception_nodes": []
@@ -7900,9 +8212,14 @@
         {
           "category": "call",
           "in_recovery_slice": [
-            143,
-            144,
-            145
+            158,
+            160,
+            162,
+            164,
+            166,
+            168,
+            170,
+            171
           ],
           "old": {
             "location": {
@@ -7910,35 +8227,84 @@
               "binary_class_name": "okhttp3.RealCall",
               "method_name": "getResponse",
               "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 216,
-              "column": 7
+              "line": 229,
+              "column": 5
             },
-            "source": "long contentLength = body.contentLength();",
+            "source": "engine = new HttpEngine(client, request, false, false, forWebSocket, null, null, null);",
             "nodes": [
               {
-                "id": 143,
+                "id": 158,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 10,
-                "text": "$r36 = r0",
-                "line": 216
+                "unit_index": 25,
+                "text": "$r55 = r1",
+                "line": 229
               },
               {
-                "id": 144,
+                "id": 160,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "CALL",
-                "unit_index": 11,
-                "text": "$l1 = virtualinvoke $r36.<okhttp3.RequestBody: long contentLength()>()",
-                "line": 216,
+                "kind": "UNIT",
+                "unit_index": 27,
+                "text": "$r57 = new okhttp3.internal.http.HttpEngine",
+                "line": 229,
                 "escapes": true
               },
               {
-                "id": 145,
+                "id": 162,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 12,
-                "text": "l3 = $l1",
-                "line": 216
+                "unit_index": 29,
+                "text": "$r59 = r1",
+                "line": 229
+              },
+              {
+                "id": 164,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 31,
+                "text": "$r61 = $r60.<okhttp3.RealCall: okhttp3.OkHttpClient client>",
+                "line": 229,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.RealCall: okhttp3.OkHttpClient client>"
+                ]
+              },
+              {
+                "id": 166,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 33,
+                "text": "$r63 = r52",
+                "line": 229
+              },
+              {
+                "id": 168,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 35,
+                "text": "$z3 = z0",
+                "line": 229
+              },
+              {
+                "id": 170,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "CALL",
+                "unit_index": 37,
+                "text": "specialinvoke $r58.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boolean,boolean,boolean,okhttp3.internal.http.StreamAllocation,okhttp3.internal.http.RetryableSink,okhttp3.Response)>($r62, $r64, 0, 0, $z4, null, null, null)",
+                "line": 229,
+                "escapes": true
+              },
+              {
+                "id": 171,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 38,
+                "text": "$r56.<okhttp3.RealCall: okhttp3.internal.http.HttpEngine engine> = $r58",
+                "line": 229,
+                "escapes": true,
+                "writes": [
+                  "<okhttp3.RealCall: okhttp3.internal.http.HttpEngine engine>"
+                ]
               }
             ],
             "caught_exception_nodes": []
@@ -7949,35 +8315,84 @@
               "binary_class_name": "okhttp3.RealCall",
               "method_name": "getResponse",
               "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 216,
-              "column": 7
+              "line": 229,
+              "column": 5
             },
-            "source": "long contentLength = body.contentLength();",
+            "source": "engine = new HttpEngine(client, request, false, false, forWebSocket, null, null, null);",
             "nodes": [
               {
-                "id": 143,
+                "id": 158,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 10,
-                "text": "$r36 = r0",
-                "line": 216
+                "unit_index": 25,
+                "text": "$r55 = r1",
+                "line": 229
               },
               {
-                "id": 144,
+                "id": 160,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "CALL",
-                "unit_index": 11,
-                "text": "$l1 = virtualinvoke $r36.<okhttp3.RequestBody: long contentLength()>()",
-                "line": 216,
+                "kind": "UNIT",
+                "unit_index": 27,
+                "text": "$r57 = new okhttp3.internal.http.HttpEngine",
+                "line": 229,
                 "escapes": true
               },
               {
-                "id": 145,
+                "id": 162,
                 "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
                 "kind": "UNIT",
-                "unit_index": 12,
-                "text": "l3 = $l1",
-                "line": 216
+                "unit_index": 29,
+                "text": "$r59 = r1",
+                "line": 229
+              },
+              {
+                "id": 164,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 31,
+                "text": "$r61 = $r60.<okhttp3.RealCall: okhttp3.OkHttpClient client>",
+                "line": 229,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.RealCall: okhttp3.OkHttpClient client>"
+                ]
+              },
+              {
+                "id": 166,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 33,
+                "text": "$r63 = r52",
+                "line": 229
+              },
+              {
+                "id": 168,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 35,
+                "text": "$z3 = z0",
+                "line": 229
+              },
+              {
+                "id": 170,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "CALL",
+                "unit_index": 37,
+                "text": "specialinvoke $r58.<okhttp3.internal.http.HttpEngine: void <init>(okhttp3.OkHttpClient,okhttp3.Request,boolean,boolean,boolean,okhttp3.internal.http.StreamAllocation,okhttp3.internal.http.RetryableSink,okhttp3.Response)>($r62, $r64, 0, 0, $z4, null, null, null)",
+                "line": 229,
+                "escapes": true
+              },
+              {
+                "id": 171,
+                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "kind": "UNIT",
+                "unit_index": 38,
+                "text": "$r56.<okhttp3.RealCall: okhttp3.internal.http.HttpEngine engine> = $r58",
+                "line": 229,
+                "escapes": true,
+                "writes": [
+                  "<okhttp3.RealCall: okhttp3.internal.http.HttpEngine engine>"
+                ]
               }
             ],
             "caught_exception_nodes": []
@@ -8156,82 +8571,151 @@
         {
           "category": "guard",
           "in_recovery_slice": [
-            146,
-            147,
-            148
+            2828,
+            2829,
+            2830,
+            2831,
+            2832,
+            2833
           ],
           "old": {
             "location": {
-              "path": "okhttp/src/main/java/okhttp3/RealCall.java",
-              "binary_class_name": "okhttp3.RealCall",
-              "method_name": "getResponse",
-              "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 217,
-              "column": 7
+              "path": "okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java",
+              "binary_class_name": "okhttp3.internal.http.StreamAllocation",
+              "method_name": "recover",
+              "method_descriptor": "(Ljava/io/IOException;Lokio/Sink;)Z",
+              "line": 318,
+              "column": 5
             },
-            "source": "if (contentLength != -1) {",
+            "source": "if ((routeSelector != null && !routeSelector.hasNext()) // No more routes to attempt.",
             "nodes": [
               {
-                "id": 146,
-                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 13,
-                "text": "$l2 = l3",
-                "line": 217
-              },
-              {
-                "id": 147,
-                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "id": 2819,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
                 "kind": "UNIT",
                 "unit_index": 14,
-                "text": "$b0 = $l2 cmp -1L",
-                "line": 217
+                "text": "$r10 = r0",
+                "line": 318
               },
               {
-                "id": 148,
-                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "GUARD",
+                "id": 2820,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "UNIT",
                 "unit_index": 15,
-                "text": "if $b0 == 0 goto virtualinvoke r53.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>(\"Transfer-Encoding\", \"chunked\")",
-                "line": 217
+                "text": "$r3 = $r10.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
+                "line": 318,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
+                ]
+              },
+              {
+                "id": 2821,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "GUARD",
+                "unit_index": 16,
+                "text": "if $r3 == null goto $r8 = r0",
+                "line": 318
+              },
+              {
+                "id": 2822,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "UNIT",
+                "unit_index": 17,
+                "text": "$r6 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
+                "line": 318,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
+                ]
+              },
+              {
+                "id": 2823,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "CALL",
+                "unit_index": 18,
+                "text": "$z2 = virtualinvoke $r6.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()",
+                "line": 318,
+                "escapes": true
+              },
+              {
+                "id": 2824,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z",
+                "kind": "GUARD",
+                "unit_index": 19,
+                "text": "if $z2 == 0 goto $z5 = 0",
+                "line": 318
               }
             ],
             "caught_exception_nodes": []
           },
           "new": {
             "location": {
-              "path": "okhttp/src/main/java/okhttp3/RealCall.java",
-              "binary_class_name": "okhttp3.RealCall",
-              "method_name": "getResponse",
-              "method_descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;",
-              "line": 217,
-              "column": 7
+              "path": "okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java",
+              "binary_class_name": "okhttp3.internal.http.StreamAllocation",
+              "method_name": "recover",
+              "method_descriptor": "(Ljava/io/IOException;ZLokio/Sink;)Z",
+              "line": 318,
+              "column": 5
             },
-            "source": "if (contentLength != -1) {",
+            "source": "if ((routeSelector != null && !routeSelector.hasNext()) // No more routes to attempt.",
             "nodes": [
               {
-                "id": 146,
-                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
+                "id": 2828,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
                 "kind": "UNIT",
-                "unit_index": 13,
-                "text": "$l2 = l3",
-                "line": 217
-              },
-              {
-                "id": 147,
-                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "UNIT",
-                "unit_index": 14,
-                "text": "$b0 = $l2 cmp -1L",
-                "line": 217
-              },
-              {
-                "id": 148,
-                "method": "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;",
-                "kind": "GUARD",
                 "unit_index": 15,
-                "text": "if $b0 == 0 goto virtualinvoke r53.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>(\"Transfer-Encoding\", \"chunked\")",
-                "line": 217
+                "text": "$r10 = r0",
+                "line": 318
+              },
+              {
+                "id": 2829,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
+                "kind": "UNIT",
+                "unit_index": 16,
+                "text": "$r3 = $r10.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
+                "line": 318,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
+                ]
+              },
+              {
+                "id": 2830,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
+                "kind": "GUARD",
+                "unit_index": 17,
+                "text": "if $r3 == null goto $r8 = r0",
+                "line": 318
+              },
+              {
+                "id": 2831,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
+                "kind": "UNIT",
+                "unit_index": 18,
+                "text": "$r6 = r0.<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>",
+                "line": 318,
+                "escapes": true,
+                "reads": [
+                  "<okhttp3.internal.http.StreamAllocation: okhttp3.internal.http.RouteSelector routeSelector>"
+                ]
+              },
+              {
+                "id": 2832,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
+                "kind": "CALL",
+                "unit_index": 19,
+                "text": "$z3 = virtualinvoke $r6.<okhttp3.internal.http.RouteSelector: boolean hasNext()>()",
+                "line": 318,
+                "escapes": true
+              },
+              {
+                "id": 2833,
+                "method": "okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z",
+                "kind": "GUARD",
+                "unit_index": 20,
+                "text": "if $z3 == 0 goto $z7 = 0",
+                "line": 318
               }
             ],
             "caught_exception_nodes": []

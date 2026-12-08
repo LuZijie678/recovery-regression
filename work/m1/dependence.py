@@ -190,6 +190,8 @@ class Graph:
                     'CALL_TARGET_INCOMPLETE', node=site, target=call['declared'], resolution=call['resolution']
                 )
                 self.edge(site, outcome, 'UNKNOWN_CALL_SUMMARY')
+            else:
+                self.edge(site, outcome, 'DEPTH_CUTOFF_SUMMARY')
             # Execution and data returned by an invocation are separate ports.
             # Returning to one call site must never enter another site's activation.
             if supported:
@@ -248,7 +250,10 @@ class Graph:
                 e = self.pdg[index]
                 v = e[0] if backward else e[1]
                 frames, outside = stack, outer
-                if len(e) == 4:
+                if e[2] == 'DEPTH_CUTOFF_SUMMARY':
+                    if outer + len(stack) < depth:
+                        continue
+                elif len(e) == 4:
                     site = e[3]
                     entering = e[2] in ('CALL_ENTER', 'ACTUAL_FORMAL', 'HEAP_IN')
                     if entering != backward:

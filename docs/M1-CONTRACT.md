@@ -29,11 +29,11 @@
 | `stage_candidates[]` | 按版本族 hook 记录静态可识别的阶段和候选 boundary，附映射依据或 `NO_CORRESPONDENCE`。实际 `logical`、`attempt` 与因果一致性由运行记录提供。 |
 | `status`、`diagnostics[]` | `OK`、`PARTIAL` 或 `FAILED`，附原因与受影响范围。图缺失、字节码不匹配、源码映射失败、未知调用和达到深度界限各自留痕。 |
 
-图节点按版本、类、方法描述符和方法内的 Jimple 单元标识定位。源码行号和字节码偏移可选，Jimple 序号只在当前分析产物内有效。多条单元对应同一源码行时保留候选，交由上下文缩小范围。每份结果记录实际使用的调用深度。
+图节点按版本、类、方法描述符和方法内的 Jimple 单元标识定位。源码行号和字节码偏移可选，Jimple 序号只在当前分析产物内有效。多条单元对应同一源码行时保留候选，交由上下文缩小范围。每份结果记录实际使用的调用深度。当跨方法边因达到调用深度上限被截断时，已解析直接调用使用 `DEPTH_CUTOFF_SUMMARY` 维持调用点与 `CALL_OUTCOME` 的过程内连通，同时仍记录 `DEPTH_LIMIT` 诊断。
 
 提供参数索引的变更使用同侧、同一 JVM 方法的对应 `@parameter` 单元。该单元缺失时保留诊断。无参数索引时按源码行定位。
 
-多行表达式语句可在 `old_source_invocation` 或 `new_source_invocation` 中提供语句末行和首行调用的完整 JVM 签名。没有同源码行候选时，B 要求该签名在同一方法的类文件字节码和 Jimple 中各出现一次，字节码调用行等于语句首行，Jimple 调用行落在 AST 语句范围内。匹配结果按侧标为 `BYTECODE_INVOCATION`，该节点保留 `bytecode_call_line` 供复核。
+多行表达式语句可在 `changes` 或 `statement_mappings` 的 `old_source_invocation`、`new_source_invocation` 中提供语句末行和首行调用的完整 JVM 签名。没有同源码行候选时，B 要求该签名在同一方法的类文件字节码和 Jimple 中各出现一次，字节码调用行等于语句首行，Jimple 调用行落在 AST 语句范围内。匹配结果按侧标为 `BYTECODE_INVOCATION`，该节点保留 `bytecode_call_line` 供复核。
 
 方法声明及其直接修饰符、字段声明可按侧提供 `declaration_targets`。直接 Jimple 候选为空时，B 用完整 JVM 方法标识匹配图的 `ENTRY`，或用声明类、字段名及类型匹配分析图内的读写单元。结果按侧存入 `old_declaration_evidence` 或 `new_declaration_evidence`，记录 `basis` 和图节点编号 `nodes`。前向分析使用这些节点作为种子。统计分别保留直接 Jimple 候选数和仅由声明取得证据的变更侧数。缺少读写点的字段保留空列表和诊断。
 

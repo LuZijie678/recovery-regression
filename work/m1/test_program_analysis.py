@@ -401,6 +401,93 @@ class AnalysisTests(unittest.TestCase):
         first, _, cuts, used = g.walk([0], 0)
         self.assertEqual(({0}, [0], 0), (set(first), cuts, used))
 
+    def test_depth_cutoff_retains_direct_call_site_and_guards(self):
+        source = (
+            'final class Chain {\n'
+            '  private int helper(int x) {\n'
+            '    if (x < 0) throw new IllegalStateException();\n'
+            '    return x;\n'
+            '  }\n'
+            '  private void sink(int v) {}\n'
+            '  private void middle(int v) {\n'
+            '    int adjusted = v + 1;\n'
+            '    sink(adjusted);\n'
+            '  }\n'
+            '  void entry(boolean allow, int x) {\n'
+            '    int value = 0;\n'
+            '    if (allow) {\n'
+            '      try {\n'
+            '        value = helper(x);\n'
+            '      } catch (IllegalStateException e) {\n'
+            '        middle(value);\n'
+            '      }\n'
+            '    }\n'
+            '  }\n'
+            '}\n'
+        )
+        paths, jars = [], []
+        for side, delta in [('old', '1'), ('new', '2')]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / 'Chain.java'
+            path.write_text(source.replace('v + 1', 'v + ' + delta), encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        r = self.analyze(*jars, '--old', paths[0], '--new', paths[1], '--depth', '1')
+        graph = r['graphs']['new']
+        nodes = graph['nodes']
+        sink_site = next(c['site'] for c in graph['calls'] if c['declared'] == 'Chain#sink(I)V')
+        helper_call = next(c for c in graph['calls'] if c['declared'] == 'Chain#helper(I)I')
+        hit = next(a for a in r['affected_calls'] if a['side'] == 'NEW' and a['anchor'] == sink_site)
+        sliced = set(hit['backward_slice'])
+        self.assertIn(helper_call['outcome'], sliced)
+        self.assertIn(helper_call['site'], sliced)
+        self.assertIn(13, [nodes[u].get('line') for u in hit['guards']])
+        self.assertTrue(any(d['code'] == 'DEPTH_LIMIT' and d.get('anchor') == sink_site
+                            and helper_call['site'] in d.get('sites', [])
+                            for d in r['diagnostics']))
+
+    def test_multiline_change_recovers_displaced_invocation(self):
+        old_src = (
+            'final class Builder {\n'
+            '  static Builder start() { return new Builder(); }\n'
+            '  Builder add(int x) { return this; }\n'
+            '  void finish() {}\n'
+            '  void run(int x) {\n'
+            '    int y = x;\n'
+            '  }\n'
+            '}\n'
+        )
+        new_src = (
+            'final class Builder {\n'
+            '  static Builder start() { return new Builder(); }\n'
+            '  Builder add(int x) { return this; }\n'
+            '  void finish() {}\n'
+            '  void run(int x) {\n'
+            '    start()\n'
+            '        .add(x)\n'
+            '        .finish();\n'
+            '  }\n'
+            '}\n'
+        )
+        paths, jars = [], []
+        for side, text in [('old', old_src), ('new', new_src)]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / 'Builder.java'
+            path.write_text(text, encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        r = self.analyze(*jars, '--old', paths[0], '--new', paths[1], '--depth', '0')
+        graph = r['graphs']['new']
+        nodes = graph['nodes']
+        added = next(row for row in r['changes']
+                     if row['kind'] == 'ADD' and row['new_location'] and row['new_location']['line'] == 6)
+        self.assertTrue(added['new_jimple'])
+        self.assertTrue(any('start()' in nodes[u]['text'] for u in added['new_jimple']))
+        self.assertTrue(any(a['side'] == 'NEW' and 'finish()' in nodes[a['anchor']]['text']
+                            for a in r['affected_calls']))
+
 
 if __name__ == '__main__':
     unittest.main()

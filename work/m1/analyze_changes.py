@@ -209,7 +209,7 @@ def locate(report, side, graph, note):
                 formal = graph.entries.get(key, {}).get('formals', {}).get(str(parameter))
                 if formal is not None:
                     refs.append(formal)
-            if not refs and group == 'statement_mappings':
+            if not refs and parameter is None and key and loc.get('line'):
                 hint = row.get(side + '_source_invocation')
                 matches = invocation_candidate(hint, loc['line'], method_nodes[key], calls)
                 if len(matches) == 1:

@@ -33,15 +33,22 @@ public final class JimpleGraph {
     }
 
     private void note(String code, String subject, String message) {
-        diagnostics.add(Map.of("code", code, "subject", subject, "message", message));
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("code", code);
+        entry.put("subject", subject);
+        entry.put("message", message);
+        diagnostics.add(entry);
     }
 
     public static void main(String[] args) throws Exception {
         JsonObject req = new JsonParser().parse(Files.readString(Path.of(args[0]))).getAsJsonObject();
         JimpleGraph analysis = new JimpleGraph();
         analysis.run(req);
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("methods", analysis.methods);
+        payload.put("diagnostics", analysis.diagnostics);
         try (var out = Files.newBufferedWriter(Path.of(args[1]))) {
-            JSON.toJson(Map.of("methods", analysis.methods, "diagnostics", analysis.diagnostics), out);
+            JSON.toJson(payload, out);
         }
     }
 
@@ -199,7 +206,13 @@ public final class JimpleGraph {
         for (Trap t : body.getTraps())
             traps.add(List.of(index.get(t.getBeginUnit()), index.get(t.getEndUnit()),
                     index.get(t.getHandlerUnit()), t.getException().getName()));
-        return Map.of("method", key(m.makeRef()), "units", nodes, "edges", edges, "traps", traps, "branches", branches);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("method", key(m.makeRef()));
+        result.put("units", nodes);
+        result.put("edges", edges);
+        result.put("traps", traps);
+        result.put("branches", branches);
+        return result;
     }
 
     private static void heapKeys(Map<String,Object> n, String key, List<ValueBox> boxes) {

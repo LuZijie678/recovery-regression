@@ -26,7 +26,9 @@ public final class ChangeSet {
     private record FilePair(String old_path, String new_path, String match_basis) {}
     private record Change(String id, String kind, String scope, Location old_location,
                           Location new_location, String match_basis, String ast_node_type,
-                          ParameterIndices parameter_indices, Map<String, Object> declaration_targets) {}
+                          ParameterIndices parameter_indices, Map<String, Object> declaration_targets,
+                          JavaSource.SourceInvocation old_source_invocation,
+                          JavaSource.SourceInvocation new_source_invocation) {}
     private record ParameterIndices(Integer old_index, Integer new_index) {}
     private record Correspondence(Location old_location, Location new_location, String match_basis) {}
     private record StatementCorrespondence(Location old_location, Location new_location, String match_basis,
@@ -80,6 +82,9 @@ public final class ChangeSet {
             if ("CODE".equals(change.scope())) result.markGuards(row, change.old_location(), change.new_location());
             if (row.get("parameter_indices").isJsonNull()) row.remove("parameter_indices");
             if (row.getAsJsonObject("declaration_targets").size() == 0) row.remove("declaration_targets");
+            for (String field : List.of("old_source_invocation", "new_source_invocation")) {
+                if (row.get(field).isJsonNull()) row.remove(field);
+            }
         }
         output.add("changes", edits);
         JsonArray statementRows = gson.toJsonTree(result.statements).getAsJsonArray();
@@ -268,6 +273,8 @@ public final class ChangeSet {
                     && Objects.equals(oldLocation.line(), newLocation.line())
                     && Objects.equals(oldLocation.column(), newLocation.column())))) continue;
             String basis = "GUMTREE_EDIT_SCRIPT";
+            Tree oldAnchor = before;
+            Tree newAnchor = after;
             Tree oldFormal = old.formalOf(before);
             Tree newFormal = next.formalOf(after);
             if (before == null || after == null) {
@@ -288,8 +295,13 @@ public final class ChangeSet {
                     }
                 }
                 if (anchor != null) {
-                    if (removing) newLocation = next.at(anchor.counterpart());
-                    else oldLocation = old.at(anchor.counterpart());
+                    if (removing) {
+                        newAnchor = anchor.counterpart();
+                        newLocation = next.at(newAnchor);
+                    } else {
+                        oldAnchor = anchor.counterpart();
+                        oldLocation = old.at(oldAnchor);
+                    }
                     kind = "UPDATE";
                     basis = anchor.basis();
                 }
@@ -304,7 +316,9 @@ public final class ChangeSet {
                 var right = next.declarationTarget(after);
                 if (left != null) targets.put("old", left);
                 if (right != null) targets.put("new", right);
-                emit(kind, "CODE", oldLocation, newLocation, basis, action.getNode().getType().name, indices, targets);
+                emit(kind, "CODE", oldLocation, newLocation, basis, action.getNode().getType().name, indices, targets,
+                        oldAnchor == null ? null : old.sourceInvocation(oldAnchor),
+                        newAnchor == null ? null : next.sourceInvocation(newAnchor));
             }
         }
         commentChanges(old, next, oldLines, newLines, methods);
@@ -726,7 +740,12 @@ public final class ChangeSet {
                         null, target == null ? Map.of() : Map.of(isOld ? "old" : "new", target));
             }
         }
-        for (Tree statement : source.statements.keySet()) fileLocation(kind, source.at(statement), statement.getType().name);
+        for (Tree statement : source.statements.keySet()) {
+            Location loc = source.at(statement);
+            var invocation = source.sourceInvocation(statement);
+            emit(kind, "CODE", isOld ? loc : null, isOld ? null : loc, "FILE_DIFF", statement.getType().name,
+                    null, Map.of(), isOld ? invocation : null, isOld ? null : invocation);
+        }
         for (Object item : source.unit.getCommentList()) {
             Comment comment = (Comment) item;
             Location loc = source.at(comment.getStartPosition());
@@ -859,13 +878,19 @@ public final class ChangeSet {
     }
 
     private String emit(String kind, String scope, Location old, Location next, String basis, String type) {
-        return emit(kind, scope, old, next, basis, type, null, Map.of());
+        return emit(kind, scope, old, next, basis, type, null, Map.of(), null, null);
     }
 
     private String emit(String kind, String scope, Location old, Location next, String basis, String type,
                         ParameterIndices indices, Map<String, Object> targets) {
+        return emit(kind, scope, old, next, basis, type, indices, targets, null, null);
+    }
+
+    private String emit(String kind, String scope, Location old, Location next, String basis, String type,
+                        ParameterIndices indices, Map<String, Object> targets,
+                        JavaSource.SourceInvocation oldInvocation, JavaSource.SourceInvocation newInvocation) {
         String id = "c" + (changes.size() + 1);
-        changes.add(new Change(id, kind, scope, old, next, basis, type, indices, targets));
+        changes.add(new Change(id, kind, scope, old, next, basis, type, indices, targets, oldInvocation, newInvocation));
         if (scope.equals("CODE")) {
             if (old != null && !complete(old) && !(type.equals("FieldDeclaration") && targets.containsKey("old"))) missingLocation("OLD", id, old);
             if (next != null && !complete(next) && !(type.equals("FieldDeclaration") && targets.containsKey("new"))) missingLocation("NEW", id, next);

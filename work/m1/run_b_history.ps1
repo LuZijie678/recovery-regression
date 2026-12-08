@@ -14,6 +14,7 @@ function Run([string] $Program, [array] $Argv) {
     if ($LASTEXITCODE -ne 0) { throw "$Program exited with $LASTEXITCODE" }
 }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$OutputRoot = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputRoot)
 $assets = if ($env:RECOVERY_ASSETS) { (Resolve-Path -LiteralPath $env:RECOVERY_ASSETS).Path }
           else { Join-Path $root '.assets' }
 $jdk = if ($env:JAVA_HOME) { (Resolve-Path -LiteralPath $env:JAVA_HOME).Path }
@@ -68,7 +69,7 @@ foreach ($name in $commits.Keys) {
         '--output', $changeSet) + $jarArgs + $manifestArgs)
     $oldHookName = if ($name -eq 'introduce') { 'okhttp-3.2.0-early.hooks' } else { 'okhttp-3.2.0.hooks' }
     $oldHooks = Join-Path $root "work/harness/hooks/$oldHookName"
-    $newHooks = if ($name -eq 'fix') { Join-Path $root 'work/harness/hooks/okhttp-3.3.0.hooks' } else { $oldHooks }
+    $newHooks = if ($name -eq 'fix') { Join-Path $root 'work/harness/hooks/okhttp-3.3.0-early.hooks' } else { $oldHooks }
     $report = Join-Path $out 'program_analysis.json.gz'
     Run python (@((Join-Path $PSScriptRoot 'analyze_changes.py'), '--change-set', $changeSet,
         '--old-hooks', $oldHooks, '--new-hooks', $newHooks, '--depth', $Depth, '--output', $report) + $jarArgs)

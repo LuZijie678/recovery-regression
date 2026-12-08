@@ -85,21 +85,21 @@
         "methods": 221,
         "pdg_nodes": 7159,
         "exception_edges": 738,
-        "affected_anchors": 453
+        "affected_anchors": 476
       },
       "new": {
         "methods": 216,
         "pdg_nodes": 7087,
         "exception_edges": 745,
-        "affected_anchors": 433
+        "affected_anchors": 458
       }
     },
     "diagnostics": {
-      "total": 9543,
+      "total": 9606,
       "test_related": 5346,
-      "analysis_limits": 3706,
+      "analysis_limits": 3754,
       "informational": 3,
-      "other": 488
+      "other": 503
     }
   },
   "fix": {
@@ -188,21 +188,21 @@
         "methods": 123,
         "pdg_nodes": 4179,
         "exception_edges": 535,
-        "affected_anchors": 244
+        "affected_anchors": 262
       },
       "new": {
         "methods": 123,
         "pdg_nodes": 4189,
         "exception_edges": 535,
-        "affected_anchors": 244
+        "affected_anchors": 262
       }
     },
     "diagnostics": {
-      "total": 3930,
+      "total": 3967,
       "test_related": 1865,
-      "analysis_limits": 1964,
+      "analysis_limits": 2000,
       "informational": 6,
-      "other": 95
+      "other": 96
     }
   }
 }

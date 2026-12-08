@@ -77,4 +77,4 @@ python work/m1/change_set.py --repo $history --old $old --new $new `
 | `RecordingProxySelector.java` | 第 31–33 行调整三个字段的顺序和访问修饰符。 |
 | `RouteSelectorTest.java` | 新第 151–161 行以匿名 `ProxySelector` 模拟返回 `null` 的分支。 |
 
-用 `javap` 确认旧、新 JAR 中 `recover` 的重载差异。两组所有改动的主代码文件均有对应类进入两侧 JAR，报告中有完整主代码位置的类、方法名和 JVM 描述符已与同侧 JAR 核对。9 项集成测试通过，包括相同返回语句出现在不同守卫内的回归用例。报告保留文件级、类级、测试源码以及无法唯一匹配的诊断，供联合分析判断范围。
+用 `javap` 确认旧、新 JAR 中 `recover` 的重载差异。两组所有改动的主代码文件均有对应类进入两侧 JAR，报告中有完整主代码位置的类、方法名和 JVM 描述符已与同侧 JAR 核对。2026-12-08 固定 `declaration_targets` 有序序列化并补齐变更侧多行调用提示后，14 项集成测试全部通过，包括相同返回语句出现在不同守卫内及 `change_set.json` 字节级确定性的回归用例。报告保留文件级、类级、测试源码以及无法唯一匹配的诊断，供联合分析判断范围。A 方对 2026-12-08 归档的联合审核记录见 [交叉审核记录](dependence-slicing.md#交叉审核记录)。

@@ -286,6 +286,40 @@ class ChangeSetTests(unittest.TestCase):
                             and edit['new_location']['line'] == 3
                             and edit['match_basis'] == 'GUMTREE_MAPPED_STATEMENT_EDIT' for edit in result['changes']))
 
+    def test_change_set_json_bytes_are_deterministic_for_declaration_targets(self):
+        old, new = self.work / 'old', self.work / 'new'
+        old.mkdir()
+        new.mkdir()
+        (old / 'C.java').write_text('class C {\n  int f() { return 0; }\n}\n', encoding='utf-8')
+        (new / 'C.java').write_text(
+            'class C {\n'
+            '  int field;\n'
+            '  int helper() { return field; }\n'
+            '  int f(boolean flag) {\n'
+            '    int value;\n'
+            '    if (flag) {\n'
+            '      value = field;\n'
+            '    } else {\n'
+            '      value = helper();\n'
+            '    }\n'
+            '    return value;\n'
+            '  }\n'
+            '}\n',
+            encoding='utf-8',
+        )
+        first = self.work / 'first.json'
+        second = self.work / 'second.json'
+        for target in (first, second):
+            subprocess.run([sys.executable, ENTRY, '--old', str(old), '--new', str(new),
+                            '--output', str(target)], check=True, capture_output=True, text=True)
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+        parsed = json.loads(first.read_text(encoding='utf-8'))
+        bases = {
+            row.get('declaration_targets', {}).get('new', {}).get('basis')
+            for row in parsed['changes']
+        }
+        self.assertTrue({'FIELD_ACCESS', 'LOCAL_DEFINITION'} <= bases)
+
 
 if __name__ == '__main__':
     unittest.main()
