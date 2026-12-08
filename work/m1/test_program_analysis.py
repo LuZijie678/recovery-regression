@@ -86,6 +86,48 @@ class AnalysisTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'invalid slice node'):
             verify(report, 'fix', 'old', sha)
 
+    def test_verifier_rejects_premature_cutoff_summary(self):
+        report = read_report(ARCHIVE / 'fix')
+        graph = report['graphs']['old']
+        summary_edges = {edge[0]: i for i, edge in enumerate(graph['pdg_edges'])
+                         if edge[2] == 'DEPTH_CUTOFF_SUMMARY'}
+        witness = next(path for hit in report['affected_calls']
+                       if hit['side'] == 'OLD' and hit['anchor'] in summary_edges
+                       for path in hit['forward_evidence'].values()
+                       if path['seed'] == hit['anchor'] and not path['edges'])
+        self.assertEqual(1, graph['max_call_depth'])
+        witness['edges'] = [summary_edges[witness['seed']]]
+        with self.assertRaisesRegex(ValueError, 'cutoff summary before depth limit'):
+            verify(report, 'fix', 'old', SAMPLES['fix'][0])
+
+    def test_displaced_call_used_as_change_seed(self):
+        report = read_report(ARCHIVE / 'fix')
+        exported = report['graphs']['new']
+        mapping = next(row for row in report['statement_mappings']
+                       if row.get('new_jimple_basis') == 'BYTECODE_INVOCATION'
+                       and row['new_location']['method_name'] == 'getHeaders')
+        graph = Graph({'methods': []}, self.fail)
+        graph.nodes, graph.calls, graph.traps = exported['nodes'], exported['calls'], exported['traps']
+        graph.methods = exported['methods']
+        for node in graph.nodes:
+            if 'unit_index' in node and node.get('line'):
+                graph.lines[node['method'], node['line']].append(node['id'])
+        change = dict(id='sample', kind='ADD', scope='CODE', new_location=mapping['new_location'],
+                      new_source_invocation=mapping['new_source_invocation'])
+        rows = dict(changes=[change], statement_mappings=[])
+        seeds = locate(rows, 'new', graph, self.fail)
+        self.assertEqual('BYTECODE_INVOCATION', change['new_jimple_basis'])
+        self.assertEqual(mapping['new_jimple'], seeds['sample'])
+
+        wrong_target = dict(id='other', kind='ADD', scope='CODE', new_location=mapping['new_location'],
+                            new_source_invocation=dict(mapping['new_source_invocation'],
+                                                       target='example.Other#newBuilder()V'))
+        diagnostics = []
+        seeds = locate(dict(changes=[wrong_target], statement_mappings=[]), 'new', graph,
+                       lambda code, **details: diagnostics.append(code))
+        self.assertNotIn('other', seeds)
+        self.assertIn('SOURCE_LINE_UNMAPPED', diagnostics)
+
     def test_if_header_candidates_and_change_seeds(self):
         for sample, canceled_line, retry_line in [('fix', 233, 357), ('introduce', 279, 353)]:
             report = read_report(ARCHIVE / sample)
