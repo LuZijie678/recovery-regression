@@ -481,6 +481,13 @@ def verify(report, sample, side, sha, mode='archive'):
                 edge = pdg[index]
                 require(edge[0] == current, 'disconnected forward witness')
                 current = edge[1]
+                if edge[2] == 'DEPTH_CUTOFF_SUMMARY':
+                    call = calls.get(edge[0])
+                    require(outer + len(stack) == graph['max_call_depth'],
+                            'cutoff summary before depth limit')
+                    require(call and call['resolution'] == 'DIRECT' and call['analyzed_targets']
+                            and set(call['analyzed_targets']) == set(call['targets'])
+                            and current == call['outcome'], 'invalid cutoff summary for call')
                 if len(edge) == 4:
                     require(edge[3] in calls, 'invalid invocation site')
                     if edge[2] in ('CALL_ENTER', 'ACTUAL_FORMAL', 'HEAP_IN'):
