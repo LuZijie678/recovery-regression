@@ -43,7 +43,7 @@
 
 ### 条件行、结构头与调用守卫
 
-A 可以在 `changes` 和 `statement_mappings` 的相应侧提供 `old_source_role` 或 `new_source_role`，取值 `IF_HEADER` 或 `STRUCTURAL_ONLY`（两者互斥）。`IF_HEADER` 来自独立成行的单行 if 条件头，允许尾随左花括号。`STRUCTURAL_ONLY` 仅用于独立成行且不在本行产生独立 JVM 字节码指令的语法结构语句：不含资源的 `try {`、独立 `case / default:` 标签、无初始化器的局部变量声明、`do {`、恒真 `while (true) {`、空头部 `for (;;) {` 及独立空语句 `;`。`statement_mappings` 始终保留这些记录以维持全量 AST 对应；统计报告同时输出全量口径（`total`、`both_located`）与拆分结构头后的可执行语句口径（`structural`、`executable_total`、`executable_both_located`、`executable_unlocated`）。旧版 A 产物可继续作为输入。
+A 可以在 `changes` 和 `statement_mappings` 的相应侧提供 `old_source_role` 或 `new_source_role`，取值 `IF_HEADER` 或 `STRUCTURAL_ONLY`（两者互斥）。`IF_HEADER` 来自独立成行的单行 if 条件头，允许尾随左花括号。`STRUCTURAL_ONLY` 仅用于独立成行且不在本行产生独立 JVM 字节码指令的语法结构语句：不含资源的 `try {`、独立 `case / default:` 标签、无初始化器的局部变量声明、`do {`、恒真 `while (true) {`、空头部 `for (;;) {` 及独立空语句 `;`。`statement_mappings` 始终保留这些记录以维持全量 AST 对应；统计报告同时输出三层口径：全量 AST 口径（`total`、`both_located`）、拆分结构头后的可执行语句口径（`structural`、`executable_total`、`executable_both_located`、`executable_unlocated`），以及接入同批次 `javap` 字节码审计（`statement-evidence.json`）后扣除经独立证实无单条 Jimple 对应单元的编译器/IR 转换项（`compiler_or_ir_non_direct`，如 Soot 布尔常量折叠与 `finally` 内联 `continue;`）得到的 Jimple 可直连语句口径（`jimple_locatable_total`、`jimple_locatable_both_located`、`unexplained_unlocated`）。旧版 A 产物可继续作为输入。
 
 带 `guard_analysis_version: 1` 的 B 报告使用以下约定。
 

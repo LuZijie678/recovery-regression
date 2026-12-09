@@ -23,7 +23,14 @@
         "structural": 43,
         "executable_total": 1146,
         "executable_both_located": 1141,
-        "executable_unlocated": 5
+        "executable_unlocated": 5,
+        "compiler_or_ir_non_direct": {
+          "folded_boolean": 3,
+          "finally_inlined_continue": 2
+        },
+        "jimple_locatable_total": 1141,
+        "jimple_locatable_both_located": 1141,
+        "unexplained_unlocated": 0
       },
       "test": {
         "total": 2635,
@@ -134,7 +141,14 @@
         "structural": 34,
         "executable_total": 751,
         "executable_both_located": 748,
-        "executable_unlocated": 3
+        "executable_unlocated": 3,
+        "compiler_or_ir_non_direct": {
+          "folded_boolean": 1,
+          "finally_inlined_continue": 2
+        },
+        "jimple_locatable_total": 748,
+        "jimple_locatable_both_located": 748,
+        "unexplained_unlocated": 0
       },
       "test": {
         "total": 924,

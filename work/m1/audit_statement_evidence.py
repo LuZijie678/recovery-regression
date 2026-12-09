@@ -377,9 +377,44 @@ def main():
             entry['old']['status'] if entry['old']['status'] == entry['new']['status'] else 'mixed_evidence'
             for entry in gaps
         )
+        main_pairs = [row for row in report['statement_mappings']
+                      if source_scope(row['old_location'], row['new_location']) == 'main']
+        both_located = sum(1 for row in main_pairs if all(row[side + '_jimple'] for side in SIDES))
+        structural_only = sum(1 for entry in gaps if entry.get('source_role') == 'STRUCTURAL_ONLY')
+        folded_boolean = sum(
+            1 for entry in gaps
+            if entry['old']['kind'] == 'boolean_store' and entry['new']['kind'] == 'boolean_store'
+            and entry['old']['status'] == 'bytecode_and_jimple_use'
+            and entry['new']['status'] == 'bytecode_and_jimple_use'
+        )
+        finally_inlined_continue = sum(
+            1 for entry in gaps
+            if entry['old']['kind'] == 'continue' and entry['new']['kind'] == 'continue'
+            and entry['old']['status'] == 'context_only'
+            and entry['new']['status'] == 'context_only'
+        )
+        explained = structural_only + folded_boolean + finally_inlined_continue
+        unexplained = len(gaps) - explained
+        executable_total = len(main_pairs) - structural_only
+        jimple_locatable_total = executable_total - folded_boolean - finally_inlined_continue
+        coverage_tiers = dict(
+            ast_total=len(main_pairs),
+            ast_both_located=both_located,
+            structural_only=structural_only,
+            executable_total=executable_total,
+            executable_both_located=both_located,
+            compiler_or_ir_non_direct=dict(
+                folded_boolean=folded_boolean,
+                finally_inlined_continue=finally_inlined_continue,
+            ),
+            jimple_locatable_total=jimple_locatable_total,
+            jimple_locatable_both_located=both_located,
+            unexplained_unlocated=unexplained,
+        )
         result['samples'][sample] = dict(commits=dict(zip(SIDES, commits)),
                                          archive_sha256=digest(ARCHIVE / sample / REPORT),
                                          jar_sha256={side: report[side + '_version']['jar_sha256'] for side in SIDES},
+                                         coverage_tiers=coverage_tiers,
                                          gap_summary=dict(statuses),
                                          gaps=gaps, multi_candidate_samples=multi_candidate_samples(report, source, sample))
     args.output.parent.mkdir(parents=True, exist_ok=True)

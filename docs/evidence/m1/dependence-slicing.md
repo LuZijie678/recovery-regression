@@ -40,7 +40,10 @@
 - 按 JAR 构建输入统计生产代码变更位置，引入组旧侧定位 80/88、新侧 58/64，修复组旧侧 8/8、新侧 12/12。分母为该侧适用的生产 `CODE` 变更。取得至少一个 Jimple 候选计为定位。另有测试变更侧引入组旧 9、新 35，修复组旧 0、新 11。
 - 引入组移除了 10 条内容相同的导入重排记录。引入组 1 处、修复组 4 处新增形参只在新侧计入，并按方法描述符和 JVM 参数序号取得 `@parameter` 节点。
 - 引入组旧侧另有 7 条方法入口证据、1 条字段读写证据。新侧另有 2 条方法入口、2 条字段读写和 2 条局部变量定义证据。两条局部变量记录均来自 `StreamAllocation.findConnection` 第 142 行的 `selectedRoute` 声明，并引用第 160、164 行对同一个 Jimple 局部变量的赋值。引入组旧侧 88/88、新侧 64/64 个生产变更侧具有切片种子。
-- 生产语句对采用“全量 AST + 可执行语句”双口径统计：全量双侧候选命中为引入组 1141/1189（96.0%）、修复组 748/785（95.3%）；拆出由 A 按 JDT AST 标注并经字节码反查确认的无独立指令结构头（`STRUCTURAL_ONLY`，引入组 43 对、修复组 34 对，含 `try {`、`case/default:`、未初始化局部声明与 `do / while (true)`）后，**可执行生产语句对双侧命中率为引入组 1141/1146（99.6%）、修复组 748/751（99.6%）**。两侧各有一个候选的分别为 284、217 对，至少一侧有多个候选的分别为 857、531 对；剩余可执行未直接命中项为引入组 5 对（3 对布尔常量折叠 + 2 对 `finally` 内联 `continue;`）、修复组 3 对（1 对布尔常量折叠 + 2 对 `continue;`）。测试语句对分别为 2635、924 条。见[统计数据](history-statistics.json)和[本轮复现日志](repro-20261208.log)。
+- 生产语句对采用“全量 AST → 可执行语句 → Jimple 可直连语句”三层口径统计：
+  - **全量 AST 生产语句对**：双侧候选命中为引入组 `1141/1189`（96.0%）、修复组 `748/785`（95.3%）；两侧各有一个候选的分别为 284、217 对，至少一侧有多个候选的分别为 857、531 对。
+  - **可执行生产语句对**：拆出由 A 按 JDT AST 标注并经 `javap` 反查确认的无独立指令结构头（`STRUCTURAL_ONLY`，引入组 43 对、修复组 34 对，含 `try {`、`case/default:`、未初始化局部声明与 `do / while (true)`）后，命中率为引入组 `1141/1146`（99.6%）、修复组 `748/751`（99.6%）。
+  - **Jimple 可直连生产语句对**：再依据 [statement-evidence.json](statement-evidence.json) 的同源 JAR 字节码审计拆出编译器/IR 转换导致无独立 Jimple 单元的项（引入组 3 对 Soot 布尔常量折叠 + 2 对 `finally` 内联 `continue;`；修复组 1 对 Soot 布尔常量折叠 + 2 对 `finally` 内联 `continue;`）后，**命中率为引入组 `1141/1141`（100.0%）、修复组 `748/748`（100.0%），未知漏配 `unexplained_unlocated = 0`**。测试语句对分别为 2635、924 条。见[统计数据](history-statistics.json)和[本轮复现日志](repro-20261208.log)。
 - JAR 只包含三个主代码模块。源代码变更中的测试类等没有同侧字节码。引入组每侧各有 8 个请求类未进入 JAR，修复组每侧各有 2 个。相关类、未映射的位置和所属变更保留在报告中。
 - 默认只展开所选类中的具体方法。外部 getter、开放虚分派、未解析调用、堆传播范围及深度截断均有诊断。实际取得的四侧方法图中，本次未出现 `GRAPH_UNAVAILABLE`。上述范围约束仍会扩大或缩小静态候选集合。
 - 每份归档均保留可解释的空结果语义。受控用例中，Git 提交与工件一致、所有变更均已定位的纯计算方法可得到 `OK` 和空的 `affected_calls`。在行号缺失的用例中则为 `PARTIAL`，两侧 JAR 均对调时为 `FAILED`。
@@ -113,7 +116,7 @@ foreach ($depth in 1, 2) {
 从仓库根目录运行：
 
 ```powershell
-python work/m1/verify_b_evidence.py --statistics-output docs/evidence/m1/history-statistics.json
+python work/m1/verify_b_evidence.py --statement-evidence docs/evidence/m1/statement-evidence.json --statistics-output docs/evidence/m1/history-statistics.json
 python work/m1/review_anchor.py docs/evidence/m1/b-history/fix/program_analysis.json.gz --side new --exact-method 'okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;' --line 361 --change c28
 ```
 
@@ -126,7 +129,7 @@ python work/m1/audit_statement_evidence.py --history .assets/work/upstream/okhtt
 
 第一条命令对两组四侧进行检查，包括提交及声明哈希关联、图引用、每条前向证据的起点和终点、边连续性、调用返回配对、守卫的切片归属、hook 引用与四处指定的源码守卫。第二条命令把单个锚点的证据展开为带源码行的语句。需要独立重建时运行 `work/m1/run_b_history.ps1`，再将 `--root work/m1/out/b-history` 传给验证脚本。
 
-2026-12-08 在同一套工具中实测通过 A 的 15 项和 B 的 15 项测试共 30 项。A 补充覆盖 `declaration_targets` 字节级确定性序列化与 `STRUCTURAL_ONLY` 结构头判定；B 覆盖 A 的手写样例与重载、条件头候选筛选与变更种子、分端口调用守卫、双口径语句统计、同一源码行多个候选、完整溯源下的空结果、错 JAR、不含行号、注释过滤、实际跨调用返回、受控外层守卫、异常处理、字段写入到被调用方法、深度截断（含 `DEPTH_CUTOFF_SUMMARY` 保留直接调用点与守卫）、变更侧多行调用字节码补齐、调用点匹配，以及阶段可对应和不可对应两类。另已用 Soot 原型读取发布版 3.2.0 的 `StreamAllocation.isRecoverable` 作为基线。
+2026-12-09 在同一套工具中实测通过 A 的 15 项和 B 的 17 项测试共 32 项。A 补充覆盖 `declaration_targets` 字节级确定性序列化与 `STRUCTURAL_ONLY` 结构头判定；B 覆盖 A 的手写样例与重载、条件头候选筛选与变更种子、分端口调用守卫、三层口径语句统计与字节码证据交叉校验、同一源码行多个候选、完整溯源下的空结果、错 JAR、不含行号、注释过滤、实际跨调用返回、受控外层守卫、异常处理、字段写入到被调用方法、深度截断（含 `DEPTH_CUTOFF_SUMMARY` 保留直接调用点与守卫及过早摘要拒绝校验）、变更侧多行调用字节码补齐、调用点匹配，以及阶段可对应和不可对应两类。另已用 Soot 原型读取发布版 3.2.0 的 `StreamAllocation.isRecoverable` 作为基线。
 
 ## 交叉审核记录
 

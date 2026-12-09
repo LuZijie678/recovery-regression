@@ -12,7 +12,7 @@ import zipfile
 from analyze_changes import M1, ROOT, locate, method_id
 from change_set import OUT, digest
 from dependence import Graph
-from verify_b_evidence import ARCHIVE, SAMPLES, historical_statistics, read_report, verify
+from verify_b_evidence import ARCHIVE, REPORT, SAMPLES, historical_statistics, merge_statement_evidence, read_report, verify
 
 FIX = M1 / 'fixtures'
 JAVA = Path(
@@ -197,6 +197,21 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(34, baseline_pairs['structural'])
         self.assertEqual(748, baseline_pairs['executable_both_located'])
         self.assertEqual(751, baseline_pairs['executable_total'])
+
+        evidence = json.loads((ROOT / 'docs/evidence/m1/statement-evidence.json').read_text(encoding='utf-8'))
+        merge_statement_evidence(stats, 'fix', ARCHIVE / 'fix' / REPORT, evidence, mode='archive')
+        self.assertEqual(748, baseline_pairs['jimple_locatable_total'])
+        self.assertEqual(748, baseline_pairs['jimple_locatable_both_located'])
+        self.assertEqual(0, baseline_pairs['unexplained_unlocated'])
+        self.assertEqual({'folded_boolean': 1, 'finally_inlined_continue': 2},
+                         baseline_pairs['compiler_or_ir_non_direct'])
+        tampered = json.loads(json.dumps(evidence))
+        tampered['samples']['fix']['coverage_tiers']['compiler_or_ir_non_direct']['folded_boolean'] = 0
+        tampered['samples']['fix']['coverage_tiers']['unexplained_unlocated'] = 1
+        tampered['samples']['fix']['coverage_tiers']['jimple_locatable_total'] = 749
+        with self.assertRaisesRegex(ValueError, 'unexplained unlocated'):
+            merge_statement_evidence(historical_statistics(read_report(ARCHIVE / 'fix')),
+                                     'fix', ARCHIVE / 'fix' / REPORT, tampered, mode='archive')
 
     def test_history_recovers_displaced_call_and_bound_local_definitions(self):
         fix = read_report(ARCHIVE / 'fix')

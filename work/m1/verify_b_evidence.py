@@ -159,11 +159,46 @@ def historical_statistics(report):
     )
 
 
+def merge_statement_evidence(stats, sample, report_path, evidence_doc, mode='archive'):
+    entry = evidence_doc.get('samples', {}).get(sample)
+    require(isinstance(entry, dict) and 'coverage_tiers' in entry,
+            f'{sample}: missing coverage_tiers in statement evidence')
+    require(entry.get('archive_sha256') == digest(report_path),
+            f'{sample}: statement evidence archive_sha256 does not match report')
+    tiers = entry['coverage_tiers']
+    main = stats['statement_pairs']['main']
+    require(tiers['ast_total'] == main['total'] and tiers['ast_both_located'] == main['both_located'],
+            f'{sample}: statement evidence AST totals disagree with report')
+    require(tiers['structural_only'] == main['structural'],
+            f'{sample}: statement evidence structural_only disagrees with STRUCTURAL_ONLY count')
+    require(tiers['executable_total'] == main['executable_total']
+            and tiers['executable_both_located'] == main['executable_both_located'],
+            f'{sample}: statement evidence executable totals disagree with report')
+    non_direct = tiers['compiler_or_ir_non_direct']
+    non_direct_total = sum(non_direct.values())
+    require(main['executable_unlocated'] == non_direct_total + tiers['unexplained_unlocated'],
+            f'{sample}: statement evidence unlocated breakdown does not sum to executable_unlocated')
+    require(tiers['jimple_locatable_total'] == main['executable_total'] - non_direct_total
+            and tiers['jimple_locatable_both_located'] == main['executable_both_located'],
+            f'{sample}: inconsistent jimple_locatable totals')
+    if mode == 'archive':
+        require(tiers['unexplained_unlocated'] == 0,
+                f'{sample}: archive has {tiers["unexplained_unlocated"]} unexplained unlocated statement pairs')
+    main['compiler_or_ir_non_direct'] = dict(non_direct)
+    main['jimple_locatable_total'] = tiers['jimple_locatable_total']
+    main['jimple_locatable_both_located'] = tiers['jimple_locatable_both_located']
+    main['unexplained_unlocated'] = tiers['unexplained_unlocated']
+
+
 def print_location_statistics(stats):
     pairs = stats['statement_pairs']
     main = pairs['main']
+    locatable = ''
+    if 'jimple_locatable_total' in main:
+        locatable = (f", jimple_locatable={main['jimple_locatable_both_located']}/{main['jimple_locatable_total']}"
+                     f", unexplained={main['unexplained_unlocated']}")
     print(f"  main statement pairs located on both sides={main['both_located']}/{main['total']}"
-          f" (executable={main['executable_both_located']}/{main['executable_total']}, structural={main['structural']})"
+          f" (executable={main['executable_both_located']}/{main['executable_total']}, structural={main['structural']}{locatable})"
           f"; both single={main['both_single']}; multiple={main['multiple']}"
           f"; bytecode recovered={main['bytecode_recovered']}; test pairs={pairs['test']['total']}")
     for side, scopes in stats['change_location_sides'].items():
@@ -535,9 +570,12 @@ def main():
     parser.add_argument('--artifacts', action='store_true', help='Verify the JARs and manifests alongside the reports')
     parser.add_argument('--compare-archive', action='store_true', help='Compare report content with the versioned archive')
     parser.add_argument('--statistics-output', type=Path, help='Write scoped historical statistics to this JSON file')
+    parser.add_argument('--statement-evidence', type=Path,
+                        help='Bytecode audit JSON from audit_statement_evidence.py to verify 3-tier locatable coverage')
     parser.add_argument('--okio', type=Path, default=Path(os.environ.get('RECOVERY_ASSETS', ROOT / '.assets'))
                         / 'work/jars/okio-1.6.0.jar', help='Okio dependency to verify with --artifacts')
     args = parser.parse_args()
+    evidence_doc = json.loads(args.statement_evidence.read_text(encoding='utf-8')) if args.statement_evidence else None
     statistics = {}
     for sample, commits in SAMPLES.items():
         if args.pair and sample != args.pair:
@@ -581,6 +619,8 @@ def main():
         if args.compare_archive:
             verify_archive_match(report, sample)
         statistics[sample] = historical_statistics(report)
+        if evidence_doc is not None:
+            merge_statement_evidence(statistics[sample], sample, args.root / sample / REPORT, evidence_doc, args.mode)
         print_location_statistics(statistics[sample])
     if args.statistics_output:
         output = args.statistics_output.resolve()

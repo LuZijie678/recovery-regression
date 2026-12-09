@@ -11,6 +11,20 @@
         "old": "6488bec7bb780b415bae9093d6f74ca693d343912a8ba5af8b45ee5a501e4a9a",
         "new": "0803e171f738d923409b25cd45be3948d25af4cb5e29da654051024710764343"
       },
+      "coverage_tiers": {
+        "ast_total": 1189,
+        "ast_both_located": 1141,
+        "structural_only": 43,
+        "executable_total": 1146,
+        "executable_both_located": 1141,
+        "compiler_or_ir_non_direct": {
+          "folded_boolean": 3,
+          "finally_inlined_continue": 2
+        },
+        "jimple_locatable_total": 1141,
+        "jimple_locatable_both_located": 1141,
+        "unexplained_unlocated": 0
+      },
       "gap_summary": {
         "structural": 43,
         "bytecode_and_jimple_use": 3,
@@ -5083,6 +5097,20 @@
       "jar_sha256": {
         "old": "ac83d8057edfec80756c9721191691e1ded14f7256b9f446489a78b8ad35bd2e",
         "new": "b08c83910d053e5bc7f3bf02f34b1ea92a704a032260766de283a53422d7393b"
+      },
+      "coverage_tiers": {
+        "ast_total": 785,
+        "ast_both_located": 748,
+        "structural_only": 34,
+        "executable_total": 751,
+        "executable_both_located": 748,
+        "compiler_or_ir_non_direct": {
+          "folded_boolean": 1,
+          "finally_inlined_continue": 2
+        },
+        "jimple_locatable_total": 748,
+        "jimple_locatable_both_located": 748,
+        "unexplained_unlocated": 0
       },
       "gap_summary": {
         "structural": 34,
