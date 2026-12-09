@@ -1,6 +1,6 @@
 # M1 B 侧交叉审核记录
 
-**结论：12 月 8 日两组归档的 B 侧技术复核通过。** 审核基线为 [`a63f4c3c4f1ce2c36e7c050f8a8bd1e71d92dd8b`](https://github.com/LuZijie678/recovery-regression/commit/a63f4c3c4f1ce2c36e7c050f8a8bd1e71d92dd8b)。执行者为 Codex，受 B 侧负责人委托。两份静态分析的状态均为 `PARTIAL`。本次接受该分析范围、图与切片结果，以及深度截断、历史 hook 和变更侧跨行调用三项契约修订。复核发现一处验收程序漏检，随交付附有修正和回归测试。
+**结论：12 月 8 日两组归档的 B 侧技术复核通过。** 审核基线为 [`a63f4c3c4f1ce2c36e7c050f8a8bd1e71d92dd8b`](https://github.com/LuZijie678/recovery-regression/commit/a63f4c3c4f1ce2c36e7c050f8a8bd1e71d92dd8b)。两份静态分析的状态均为 `PARTIAL`。本次接受该分析范围、图与切片结果，以及深度截断、历史 hook 和变更侧跨行调用三项契约修订。复核发现一处验收程序漏检，随交付附有修正和回归测试。
 
 ## 核查了什么
 
