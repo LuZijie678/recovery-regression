@@ -14,22 +14,34 @@
         "old": {
           "eligible": 3987,
           "located": 3276,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 711,
           "declaration_only": 270,
           "without_evidence": 441,
           "no_method": 239,
           "method_not_in_graph": 35,
-          "in_method_graph_unlocated": 167
+          "in_method_graph_unlocated": 167,
+          "unlocated_annotation": 31,
+          "unlocated_structural": 68,
+          "unlocated_modifier_or_type": 13,
+          "unlocated_executable_residual": 55
         },
         "new": {
           "eligible": 11439,
           "located": 8055,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 3384,
           "declaration_only": 2010,
           "without_evidence": 1374,
           "no_method": 816,
           "method_not_in_graph": 133,
-          "in_method_graph_unlocated": 425
+          "in_method_graph_unlocated": 425,
+          "unlocated_annotation": 31,
+          "unlocated_structural": 286,
+          "unlocated_modifier_or_type": 46,
+          "unlocated_executable_residual": 62
         }
       },
       "statement_mappings": {
@@ -39,7 +51,8 @@
         "executable_total": 2916,
         "executable_both_located": 2888,
         "executable_unlocated": 28,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -310,7 +323,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 2816,
         "STATEMENT_MAPPING_UNRESOLVED": 614
       },
-      "elapsed_s": 10.77,
+      "elapsed_s": 221.02,
       "dataset_tasks": 1
     },
     {
@@ -327,22 +340,34 @@
         "old": {
           "eligible": 554,
           "located": 429,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 125,
           "declaration_only": 30,
           "without_evidence": 95,
           "no_method": 36,
           "method_not_in_graph": 8,
-          "in_method_graph_unlocated": 51
+          "in_method_graph_unlocated": 51,
+          "unlocated_annotation": 3,
+          "unlocated_structural": 28,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 20
         },
         "new": {
           "eligible": 823,
           "located": 586,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 237,
           "declaration_only": 97,
           "without_evidence": 140,
           "no_method": 69,
           "method_not_in_graph": 8,
-          "in_method_graph_unlocated": 63
+          "in_method_graph_unlocated": 63,
+          "unlocated_annotation": 3,
+          "unlocated_structural": 35,
+          "unlocated_modifier_or_type": 2,
+          "unlocated_executable_residual": 23
         }
       },
       "statement_mappings": {
@@ -352,7 +377,8 @@
         "executable_total": 3830,
         "executable_both_located": 3813,
         "executable_unlocated": 17,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -623,7 +649,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 307,
         "STATEMENT_MAPPING_UNRESOLVED": 97
       },
-      "elapsed_s": 2.82,
+      "elapsed_s": 119.24,
       "dataset_tasks": 2
     },
     {
@@ -640,22 +666,34 @@
         "old": {
           "eligible": 513,
           "located": 394,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 119,
           "declaration_only": 30,
           "without_evidence": 89,
           "no_method": 34,
           "method_not_in_graph": 8,
-          "in_method_graph_unlocated": 47
+          "in_method_graph_unlocated": 47,
+          "unlocated_annotation": 2,
+          "unlocated_structural": 28,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 17
         },
         "new": {
           "eligible": 770,
           "located": 551,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 219,
           "declaration_only": 93,
           "without_evidence": 126,
           "no_method": 65,
           "method_not_in_graph": 8,
-          "in_method_graph_unlocated": 53
+          "in_method_graph_unlocated": 53,
+          "unlocated_annotation": 2,
+          "unlocated_structural": 33,
+          "unlocated_modifier_or_type": 2,
+          "unlocated_executable_residual": 16
         }
       },
       "statement_mappings": {
@@ -665,7 +703,8 @@
         "executable_total": 3749,
         "executable_both_located": 3733,
         "executable_unlocated": 16,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -936,7 +975,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 301,
         "STATEMENT_MAPPING_UNRESOLVED": 94
       },
-      "elapsed_s": 2.57,
+      "elapsed_s": 113.42,
       "dataset_tasks": 2
     },
     {
@@ -953,22 +992,34 @@
         "old": {
           "eligible": 341,
           "located": 252,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 89,
           "declaration_only": 27,
           "without_evidence": 62,
           "no_method": 30,
           "method_not_in_graph": 8,
-          "in_method_graph_unlocated": 24
+          "in_method_graph_unlocated": 24,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 17,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 7
         },
         "new": {
           "eligible": 466,
           "located": 320,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 146,
           "declaration_only": 77,
           "without_evidence": 69,
           "no_method": 53,
           "method_not_in_graph": 8,
-          "in_method_graph_unlocated": 8
+          "in_method_graph_unlocated": 8,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 7,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         }
       },
       "statement_mappings": {
@@ -978,7 +1029,8 @@
         "executable_total": 3029,
         "executable_both_located": 3016,
         "executable_unlocated": 13,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -1248,7 +1300,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 161,
         "STATEMENT_MAPPING_UNRESOLVED": 27
       },
-      "elapsed_s": 1.4,
+      "elapsed_s": 75.73,
       "dataset_tasks": 2
     },
     {
@@ -1265,22 +1317,34 @@
         "old": {
           "eligible": 39,
           "located": 30,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 9,
           "declaration_only": 0,
           "without_evidence": 9,
           "no_method": 1,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 8
+          "in_method_graph_unlocated": 8,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 3,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 5
         },
         "new": {
           "eligible": 100,
           "located": 72,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 28,
           "declaration_only": 2,
           "without_evidence": 26,
           "no_method": 18,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 8
+          "in_method_graph_unlocated": 8,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 7,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         }
       },
       "statement_mappings": {
@@ -1290,7 +1354,8 @@
         "executable_total": 1315,
         "executable_both_located": 1311,
         "executable_unlocated": 4,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -1427,7 +1492,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 26,
         "STATEMENT_MAPPING_UNRESOLVED": 9
       },
-      "elapsed_s": 0.2,
+      "elapsed_s": 27.35,
       "dataset_tasks": 1
     },
     {
@@ -1443,23 +1508,35 @@
       "code_seeds": {
         "old": {
           "eligible": 3438,
-          "located": 1692,
-          "unlocated": 1746,
+          "located": 1694,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 2,
+          "unlocated": 1744,
           "declaration_only": 73,
-          "without_evidence": 1673,
+          "without_evidence": 1671,
           "no_method": 847,
           "method_not_in_graph": 43,
-          "in_method_graph_unlocated": 783
+          "in_method_graph_unlocated": 781,
+          "unlocated_annotation": 637,
+          "unlocated_structural": 83,
+          "unlocated_modifier_or_type": 18,
+          "unlocated_executable_residual": 43
         },
         "new": {
           "eligible": 5213,
-          "located": 2876,
-          "unlocated": 2337,
+          "located": 2877,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 1,
+          "unlocated": 2336,
           "declaration_only": 474,
-          "without_evidence": 1863,
+          "without_evidence": 1862,
           "no_method": 971,
           "method_not_in_graph": 78,
-          "in_method_graph_unlocated": 814
+          "in_method_graph_unlocated": 813,
+          "unlocated_annotation": 638,
+          "unlocated_structural": 88,
+          "unlocated_modifier_or_type": 23,
+          "unlocated_executable_residual": 64
         }
       },
       "statement_mappings": {
@@ -1469,7 +1546,8 @@
         "executable_total": 8265,
         "executable_both_located": 8207,
         "executable_unlocated": 58,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -1725,7 +1803,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 16624,
         "CLASS_NOT_IN_ARTIFACT": 670,
-        "DEPTH_LIMIT": 20595,
+        "DEPTH_LIMIT": 20598,
         "FIELD_ACCESS_UNMAPPED": 167,
         "HEAP_SCOPE_LIMIT": 1528,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -1736,11 +1814,11 @@
         "METHOD_SIGNATURE_CHANGED": 16,
         "MOVE_MAPPING_UNRESOLVED": 377,
         "NO_CORRESPONDENCE": 17088,
-        "SOURCE_LINE_UNMAPPED": 2317,
+        "SOURCE_LINE_UNMAPPED": 2314,
         "SOURCE_LOCATION_INCOMPLETE": 2925,
         "STATEMENT_MAPPING_UNRESOLVED": 760
       },
-      "elapsed_s": 9.2,
+      "elapsed_s": 302.69,
       "dataset_tasks": 1
     },
     {
@@ -1756,23 +1834,35 @@
       "code_seeds": {
         "old": {
           "eligible": 3446,
-          "located": 1694,
-          "unlocated": 1752,
+          "located": 1696,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 2,
+          "unlocated": 1750,
           "declaration_only": 74,
-          "without_evidence": 1678,
+          "without_evidence": 1676,
           "no_method": 855,
           "method_not_in_graph": 43,
-          "in_method_graph_unlocated": 780
+          "in_method_graph_unlocated": 778,
+          "unlocated_annotation": 637,
+          "unlocated_structural": 84,
+          "unlocated_modifier_or_type": 18,
+          "unlocated_executable_residual": 39
         },
         "new": {
           "eligible": 5160,
-          "located": 2835,
-          "unlocated": 2325,
+          "located": 2836,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 1,
+          "unlocated": 2324,
           "declaration_only": 473,
-          "without_evidence": 1852,
+          "without_evidence": 1851,
           "no_method": 964,
           "method_not_in_graph": 78,
-          "in_method_graph_unlocated": 810
+          "in_method_graph_unlocated": 809,
+          "unlocated_annotation": 638,
+          "unlocated_structural": 84,
+          "unlocated_modifier_or_type": 23,
+          "unlocated_executable_residual": 64
         }
       },
       "statement_mappings": {
@@ -1782,7 +1872,8 @@
         "executable_total": 8310,
         "executable_both_located": 8253,
         "executable_unlocated": 57,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -2038,7 +2129,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 16662,
         "CLASS_NOT_IN_ARTIFACT": 669,
-        "DEPTH_LIMIT": 20457,
+        "DEPTH_LIMIT": 20460,
         "FIELD_ACCESS_UNMAPPED": 168,
         "HEAP_SCOPE_LIMIT": 1529,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -2049,11 +2140,11 @@
         "METHOD_SIGNATURE_CHANGED": 16,
         "MOVE_MAPPING_UNRESOLVED": 334,
         "NO_CORRESPONDENCE": 16990,
-        "SOURCE_LINE_UNMAPPED": 2315,
+        "SOURCE_LINE_UNMAPPED": 2312,
         "SOURCE_LOCATION_INCOMPLETE": 2929,
         "STATEMENT_MAPPING_UNRESOLVED": 752
       },
-      "elapsed_s": 12.49,
+      "elapsed_s": 298.86,
       "dataset_tasks": 2
     },
     {
@@ -2069,23 +2160,35 @@
       "code_seeds": {
         "old": {
           "eligible": 2169,
-          "located": 981,
-          "unlocated": 1188,
+          "located": 983,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 2,
+          "unlocated": 1186,
           "declaration_only": 34,
-          "without_evidence": 1154,
+          "without_evidence": 1152,
           "no_method": 812,
           "method_not_in_graph": 25,
-          "in_method_graph_unlocated": 317
+          "in_method_graph_unlocated": 315,
+          "unlocated_annotation": 231,
+          "unlocated_structural": 55,
+          "unlocated_modifier_or_type": 13,
+          "unlocated_executable_residual": 16
         },
         "new": {
           "eligible": 2630,
-          "located": 1368,
-          "unlocated": 1262,
+          "located": 1369,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 1,
+          "unlocated": 1261,
           "declaration_only": 139,
-          "without_evidence": 1123,
+          "without_evidence": 1122,
           "no_method": 782,
           "method_not_in_graph": 39,
-          "in_method_graph_unlocated": 302
+          "in_method_graph_unlocated": 301,
+          "unlocated_annotation": 231,
+          "unlocated_structural": 36,
+          "unlocated_modifier_or_type": 17,
+          "unlocated_executable_residual": 17
         }
       },
       "statement_mappings": {
@@ -2095,7 +2198,8 @@
         "executable_total": 9428,
         "executable_both_located": 9371,
         "executable_unlocated": 57,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -2324,13 +2428,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 2529,
           "total_pdg_nodes": 54171,
-          "affected_anchors": 6538,
-          "avg_slice_nodes": 422.74,
+          "affected_anchors": 6611,
+          "avg_slice_nodes": 420.88,
           "max_slice_nodes": 2214,
           "slice_reduction_pct": 99.22,
-          "anchors_with_exc_edges": 5655,
-          "anchors_with_guards": 6314,
-          "avg_guards_per_guarded_anchor": 29.34,
+          "anchors_with_exc_edges": 5697,
+          "anchors_with_guards": 6387,
+          "avg_guards_per_guarded_anchor": 29.21,
           "orphan_call_outcome": 0
         },
         "new": {
@@ -2351,7 +2455,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 17080,
         "CLASS_NOT_IN_ARTIFACT": 321,
-        "DEPTH_LIMIT": 15678,
+        "DEPTH_LIMIT": 15754,
         "FIELD_ACCESS_UNMAPPED": 92,
         "HEAP_SCOPE_LIMIT": 1541,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -2361,12 +2465,12 @@
         "METHOD_NOT_ANALYZED": 24249,
         "METHOD_SIGNATURE_CHANGED": 7,
         "MOVE_MAPPING_UNRESOLVED": 24,
-        "NO_CORRESPONDENCE": 14138,
-        "SOURCE_LINE_UNMAPPED": 1425,
+        "NO_CORRESPONDENCE": 14211,
+        "SOURCE_LINE_UNMAPPED": 1422,
         "SOURCE_LOCATION_INCOMPLETE": 2095,
         "STATEMENT_MAPPING_UNRESOLVED": 166
       },
-      "elapsed_s": 216.01,
+      "elapsed_s": 219.68,
       "dataset_tasks": 1
     },
     {
@@ -2382,23 +2486,35 @@
       "code_seeds": {
         "old": {
           "eligible": 2421,
-          "located": 1001,
-          "unlocated": 1420,
+          "located": 1003,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 2,
+          "unlocated": 1418,
           "declaration_only": 83,
-          "without_evidence": 1337,
+          "without_evidence": 1335,
           "no_method": 989,
           "method_not_in_graph": 29,
-          "in_method_graph_unlocated": 319
+          "in_method_graph_unlocated": 317,
+          "unlocated_annotation": 231,
+          "unlocated_structural": 55,
+          "unlocated_modifier_or_type": 13,
+          "unlocated_executable_residual": 18
         },
         "new": {
           "eligible": 2702,
-          "located": 1380,
-          "unlocated": 1322,
+          "located": 1381,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 1,
+          "unlocated": 1321,
           "declaration_only": 138,
-          "without_evidence": 1184,
+          "without_evidence": 1183,
           "no_method": 788,
           "method_not_in_graph": 43,
-          "in_method_graph_unlocated": 353
+          "in_method_graph_unlocated": 352,
+          "unlocated_annotation": 231,
+          "unlocated_structural": 36,
+          "unlocated_modifier_or_type": 66,
+          "unlocated_executable_residual": 19
         }
       },
       "statement_mappings": {
@@ -2408,7 +2524,8 @@
         "executable_total": 9417,
         "executable_both_located": 9360,
         "executable_unlocated": 57,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -2637,13 +2754,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 2529,
           "total_pdg_nodes": 54171,
-          "affected_anchors": 6898,
-          "avg_slice_nodes": 411.61,
+          "affected_anchors": 6971,
+          "avg_slice_nodes": 409.95,
           "max_slice_nodes": 2214,
           "slice_reduction_pct": 99.24,
-          "anchors_with_exc_edges": 5969,
-          "anchors_with_guards": 6643,
-          "avg_guards_per_guarded_anchor": 28.5,
+          "anchors_with_exc_edges": 6011,
+          "anchors_with_guards": 6716,
+          "avg_guards_per_guarded_anchor": 28.4,
           "orphan_call_outcome": 0
         },
         "new": {
@@ -2664,7 +2781,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 17077,
         "CLASS_NOT_IN_ARTIFACT": 363,
-        "DEPTH_LIMIT": 16104,
+        "DEPTH_LIMIT": 16180,
         "FIELD_ACCESS_UNMAPPED": 92,
         "HEAP_SCOPE_LIMIT": 1541,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -2674,12 +2791,12 @@
         "METHOD_NOT_ANALYZED": 25613,
         "METHOD_SIGNATURE_CHANGED": 7,
         "MOVE_MAPPING_UNRESOLVED": 24,
-        "NO_CORRESPONDENCE": 14527,
-        "SOURCE_LINE_UNMAPPED": 1478,
+        "NO_CORRESPONDENCE": 14600,
+        "SOURCE_LINE_UNMAPPED": 1475,
         "SOURCE_LOCATION_INCOMPLETE": 2290,
         "STATEMENT_MAPPING_UNRESOLVED": 177
       },
-      "elapsed_s": 228.39,
+      "elapsed_s": 232.08,
       "dataset_tasks": 2
     },
     {
@@ -2696,22 +2813,34 @@
         "old": {
           "eligible": 41,
           "located": 39,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 2,
           "declaration_only": 0,
           "without_evidence": 2,
           "no_method": 2,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 0
+          "in_method_graph_unlocated": 0,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 94,
           "located": 77,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 17,
           "declaration_only": 6,
           "without_evidence": 11,
           "no_method": 3,
           "method_not_in_graph": 7,
-          "in_method_graph_unlocated": 1
+          "in_method_graph_unlocated": 1,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 1,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -2721,7 +2850,8 @@
         "executable_total": 623,
         "executable_both_located": 623,
         "executable_unlocated": 0,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [],
       "graphs": {
@@ -2770,7 +2900,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 30,
         "STATEMENT_MAPPING_UNRESOLVED": 3
       },
-      "elapsed_s": 0.08,
+      "elapsed_s": 20.6,
       "dataset_tasks": 5
     },
     {
@@ -2787,22 +2917,34 @@
         "old": {
           "eligible": 57,
           "located": 52,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 5,
           "declaration_only": 3,
           "without_evidence": 2,
           "no_method": 2,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 0
+          "in_method_graph_unlocated": 0,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 121,
           "located": 100,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 21,
           "declaration_only": 8,
           "without_evidence": 13,
           "no_method": 4,
           "method_not_in_graph": 7,
-          "in_method_graph_unlocated": 2
+          "in_method_graph_unlocated": 2,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 2,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -2812,7 +2954,8 @@
         "executable_total": 731,
         "executable_both_located": 731,
         "executable_unlocated": 0,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [],
       "graphs": {
@@ -2860,7 +3003,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 38,
         "STATEMENT_MAPPING_UNRESOLVED": 6
       },
-      "elapsed_s": 0.14,
+      "elapsed_s": 24.62,
       "dataset_tasks": 2
     },
     {
@@ -2877,22 +3020,34 @@
         "old": {
           "eligible": 93,
           "located": 84,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 9,
           "declaration_only": 3,
           "without_evidence": 6,
           "no_method": 3,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 3
+          "in_method_graph_unlocated": 3,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 2,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         },
         "new": {
           "eligible": 154,
           "located": 127,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 27,
           "declaration_only": 8,
           "without_evidence": 19,
           "no_method": 6,
           "method_not_in_graph": 7,
-          "in_method_graph_unlocated": 6
+          "in_method_graph_unlocated": 6,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 6,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -2902,7 +3057,8 @@
         "executable_total": 1681,
         "executable_both_located": 1676,
         "executable_unlocated": 5,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -3061,7 +3217,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 41,
         "STATEMENT_MAPPING_UNRESOLVED": 18
       },
-      "elapsed_s": 0.25,
+      "elapsed_s": 28.97,
       "dataset_tasks": 4
     },
     {
@@ -3078,22 +3234,34 @@
         "old": {
           "eligible": 18,
           "located": 15,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 3,
           "declaration_only": 3,
           "without_evidence": 0,
           "no_method": 0,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 0
+          "in_method_graph_unlocated": 0,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 28,
           "located": 24,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 4,
           "declaration_only": 2,
           "without_evidence": 2,
           "no_method": 1,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 1
+          "in_method_graph_unlocated": 1,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 1,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -3103,7 +3271,8 @@
         "executable_total": 283,
         "executable_both_located": 283,
         "executable_unlocated": 0,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [],
       "graphs": {
@@ -3149,7 +3318,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 8,
         "STATEMENT_MAPPING_UNRESOLVED": 1
       },
-      "elapsed_s": 0.08,
+      "elapsed_s": 20.23,
       "dataset_tasks": 5
     },
     {
@@ -3166,22 +3335,34 @@
         "old": {
           "eligible": 54,
           "located": 47,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 7,
           "declaration_only": 3,
           "without_evidence": 4,
           "no_method": 1,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 3
+          "in_method_graph_unlocated": 3,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 2,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         },
         "new": {
           "eligible": 61,
           "located": 51,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 10,
           "declaration_only": 2,
           "without_evidence": 8,
           "no_method": 3,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 5
+          "in_method_graph_unlocated": 5,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 5,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -3191,7 +3372,8 @@
         "executable_total": 1233,
         "executable_both_located": 1228,
         "executable_unlocated": 5,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -3348,7 +3530,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 11,
         "STATEMENT_MAPPING_UNRESOLVED": 13
       },
-      "elapsed_s": 0.17,
+      "elapsed_s": 24.64,
       "dataset_tasks": 2
     },
     {
@@ -3365,22 +3547,34 @@
         "old": {
           "eligible": 36,
           "located": 32,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 4,
           "declaration_only": 0,
           "without_evidence": 4,
           "no_method": 1,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 3
+          "in_method_graph_unlocated": 3,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 2,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         },
         "new": {
           "eligible": 33,
           "located": 27,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 6,
           "declaration_only": 0,
           "without_evidence": 6,
           "no_method": 2,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 4
+          "in_method_graph_unlocated": 4,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 4,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -3390,7 +3584,8 @@
         "executable_total": 950,
         "executable_both_located": 945,
         "executable_unlocated": 5,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -3546,7 +3741,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 3,
         "STATEMENT_MAPPING_UNRESOLVED": 12
       },
-      "elapsed_s": 0.09,
+      "elapsed_s": 18.04,
       "dataset_tasks": 12
     },
     {
@@ -3563,22 +3758,34 @@
         "old": {
           "eligible": 257,
           "located": 25,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 232,
           "declaration_only": 49,
           "without_evidence": 183,
           "no_method": 178,
           "method_not_in_graph": 4,
-          "in_method_graph_unlocated": 1
+          "in_method_graph_unlocated": 1,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         },
         "new": {
           "eligible": 73,
           "located": 17,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 56,
           "declaration_only": 0,
           "without_evidence": 56,
           "no_method": 2,
           "method_not_in_graph": 4,
-          "in_method_graph_unlocated": 50
+          "in_method_graph_unlocated": 50,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 49,
+          "unlocated_executable_residual": 1
         }
       },
       "statement_mappings": {
@@ -3588,7 +3795,8 @@
         "executable_total": 2028,
         "executable_both_located": 2021,
         "executable_unlocated": 7,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -3789,7 +3997,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 190,
         "STATEMENT_MAPPING_UNRESOLVED": 13
       },
-      "elapsed_s": 0.24,
+      "elapsed_s": 33.55,
       "dataset_tasks": 17
     },
     {
@@ -3805,23 +4013,35 @@
       "code_seeds": {
         "old": {
           "eligible": 1857,
-          "located": 895,
-          "unlocated": 962,
+          "located": 897,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 2,
+          "unlocated": 960,
           "declaration_only": 33,
-          "without_evidence": 929,
+          "without_evidence": 927,
           "no_method": 812,
           "method_not_in_graph": 23,
-          "in_method_graph_unlocated": 94
+          "in_method_graph_unlocated": 92,
+          "unlocated_annotation": 11,
+          "unlocated_structural": 54,
+          "unlocated_modifier_or_type": 12,
+          "unlocated_executable_residual": 15
         },
         "new": {
           "eligible": 2266,
-          "located": 1246,
-          "unlocated": 1020,
+          "located": 1247,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 1,
+          "unlocated": 1019,
           "declaration_only": 131,
-          "without_evidence": 889,
+          "without_evidence": 888,
           "no_method": 773,
           "method_not_in_graph": 39,
-          "in_method_graph_unlocated": 77
+          "in_method_graph_unlocated": 76,
+          "unlocated_annotation": 11,
+          "unlocated_structural": 33,
+          "unlocated_modifier_or_type": 16,
+          "unlocated_executable_residual": 16
         }
       },
       "statement_mappings": {
@@ -3831,7 +4051,8 @@
         "executable_total": 9273,
         "executable_both_located": 9216,
         "executable_unlocated": 57,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -4060,13 +4281,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 2462,
           "total_pdg_nodes": 53192,
-          "affected_anchors": 6211,
-          "avg_slice_nodes": 429.25,
+          "affected_anchors": 6284,
+          "avg_slice_nodes": 427.21,
           "max_slice_nodes": 2194,
-          "slice_reduction_pct": 99.19,
-          "anchors_with_exc_edges": 5358,
-          "anchors_with_guards": 6029,
-          "avg_guards_per_guarded_anchor": 29.74,
+          "slice_reduction_pct": 99.2,
+          "anchors_with_exc_edges": 5400,
+          "anchors_with_guards": 6102,
+          "avg_guards_per_guarded_anchor": 29.61,
           "orphan_call_outcome": 0
         },
         "new": {
@@ -4087,7 +4308,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 16800,
         "CLASS_NOT_IN_ARTIFACT": 308,
-        "DEPTH_LIMIT": 14855,
+        "DEPTH_LIMIT": 14931,
         "FIELD_ACCESS_UNMAPPED": 86,
         "HEAP_SCOPE_LIMIT": 1513,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -4097,12 +4318,12 @@
         "METHOD_NOT_ANALYZED": 23897,
         "METHOD_SIGNATURE_CHANGED": 7,
         "MOVE_MAPPING_UNRESOLVED": 26,
-        "NO_CORRESPONDENCE": 13449,
-        "SOURCE_LINE_UNMAPPED": 969,
+        "NO_CORRESPONDENCE": 13522,
+        "SOURCE_LINE_UNMAPPED": 966,
         "SOURCE_LOCATION_INCOMPLETE": 2100,
         "STATEMENT_MAPPING_UNRESOLVED": 153
       },
-      "elapsed_s": 4.0,
+      "elapsed_s": 213.86,
       "dataset_tasks": 1
     },
     {
@@ -4118,23 +4339,35 @@
       "code_seeds": {
         "old": {
           "eligible": 989,
-          "located": 753,
-          "unlocated": 236,
+          "located": 755,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 2,
+          "unlocated": 234,
           "declaration_only": 25,
-          "without_evidence": 211,
+          "without_evidence": 209,
           "no_method": 98,
           "method_not_in_graph": 23,
-          "in_method_graph_unlocated": 90
+          "in_method_graph_unlocated": 88,
+          "unlocated_annotation": 11,
+          "unlocated_structural": 54,
+          "unlocated_modifier_or_type": 12,
+          "unlocated_executable_residual": 11
         },
         "new": {
           "eligible": 1354,
           "located": 1031,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 323,
           "declaration_only": 112,
           "without_evidence": 211,
           "no_method": 112,
           "method_not_in_graph": 33,
-          "in_method_graph_unlocated": 66
+          "in_method_graph_unlocated": 66,
+          "unlocated_annotation": 11,
+          "unlocated_structural": 27,
+          "unlocated_modifier_or_type": 16,
+          "unlocated_executable_residual": 12
         }
       },
       "statement_mappings": {
@@ -4144,7 +4377,8 @@
         "executable_total": 6069,
         "executable_both_located": 6048,
         "executable_unlocated": 21,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -4373,13 +4607,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 1378,
           "total_pdg_nodes": 35057,
-          "affected_anchors": 4604,
-          "avg_slice_nodes": 384.34,
+          "affected_anchors": 4617,
+          "avg_slice_nodes": 383.91,
           "max_slice_nodes": 1993,
           "slice_reduction_pct": 98.9,
-          "anchors_with_exc_edges": 3845,
-          "anchors_with_guards": 4435,
-          "avg_guards_per_guarded_anchor": 27.3,
+          "anchors_with_exc_edges": 3853,
+          "anchors_with_guards": 4448,
+          "avg_guards_per_guarded_anchor": 27.27,
           "orphan_call_outcome": 0
         },
         "new": {
@@ -4400,7 +4634,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 12228,
         "CLASS_NOT_IN_ARTIFACT": 235,
-        "DEPTH_LIMIT": 10437,
+        "DEPTH_LIMIT": 10452,
         "FIELD_ACCESS_UNMAPPED": 58,
         "HEAP_SCOPE_LIMIT": 1058,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -4410,12 +4644,12 @@
         "METHOD_NOT_ANALYZED": 20971,
         "METHOD_SIGNATURE_CHANGED": 7,
         "MOVE_MAPPING_UNRESOLVED": 22,
-        "NO_CORRESPONDENCE": 9924,
-        "SOURCE_LINE_UNMAPPED": 713,
+        "NO_CORRESPONDENCE": 9937,
+        "SOURCE_LINE_UNMAPPED": 711,
         "SOURCE_LOCATION_INCOMPLETE": 321,
         "STATEMENT_MAPPING_UNRESOLVED": 114
       },
-      "elapsed_s": 2.39,
+      "elapsed_s": 146.29,
       "dataset_tasks": 1
     },
     {
@@ -4431,23 +4665,35 @@
       "code_seeds": {
         "old": {
           "eligible": 995,
-          "located": 757,
-          "unlocated": 238,
+          "located": 759,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 2,
+          "unlocated": 236,
           "declaration_only": 28,
-          "without_evidence": 210,
+          "without_evidence": 208,
           "no_method": 97,
           "method_not_in_graph": 23,
-          "in_method_graph_unlocated": 90
+          "in_method_graph_unlocated": 88,
+          "unlocated_annotation": 11,
+          "unlocated_structural": 54,
+          "unlocated_modifier_or_type": 12,
+          "unlocated_executable_residual": 11
         },
         "new": {
           "eligible": 1371,
           "located": 1044,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 327,
           "declaration_only": 114,
           "without_evidence": 213,
           "no_method": 113,
           "method_not_in_graph": 33,
-          "in_method_graph_unlocated": 67
+          "in_method_graph_unlocated": 67,
+          "unlocated_annotation": 11,
+          "unlocated_structural": 28,
+          "unlocated_modifier_or_type": 16,
+          "unlocated_executable_residual": 12
         }
       },
       "statement_mappings": {
@@ -4457,7 +4703,8 @@
         "executable_total": 6063,
         "executable_both_located": 6042,
         "executable_unlocated": 21,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -4686,13 +4933,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 1378,
           "total_pdg_nodes": 35057,
-          "affected_anchors": 4605,
-          "avg_slice_nodes": 384.26,
+          "affected_anchors": 4618,
+          "avg_slice_nodes": 383.83,
           "max_slice_nodes": 1993,
-          "slice_reduction_pct": 98.9,
-          "anchors_with_exc_edges": 3845,
-          "anchors_with_guards": 4436,
-          "avg_guards_per_guarded_anchor": 27.3,
+          "slice_reduction_pct": 98.91,
+          "anchors_with_exc_edges": 3853,
+          "anchors_with_guards": 4449,
+          "avg_guards_per_guarded_anchor": 27.27,
           "orphan_call_outcome": 0
         },
         "new": {
@@ -4713,7 +4960,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 12230,
         "CLASS_NOT_IN_ARTIFACT": 236,
-        "DEPTH_LIMIT": 10464,
+        "DEPTH_LIMIT": 10479,
         "FIELD_ACCESS_UNMAPPED": 59,
         "HEAP_SCOPE_LIMIT": 1058,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -4723,12 +4970,12 @@
         "METHOD_NOT_ANALYZED": 21096,
         "METHOD_SIGNATURE_CHANGED": 7,
         "MOVE_MAPPING_UNRESOLVED": 21,
-        "NO_CORRESPONDENCE": 9929,
-        "SOURCE_LINE_UNMAPPED": 714,
+        "NO_CORRESPONDENCE": 9942,
+        "SOURCE_LINE_UNMAPPED": 712,
         "SOURCE_LOCATION_INCOMPLETE": 328,
         "STATEMENT_MAPPING_UNRESOLVED": 116
       },
-      "elapsed_s": 2.27,
+      "elapsed_s": 145.96,
       "dataset_tasks": 1
     },
     {
@@ -4744,23 +4991,35 @@
       "code_seeds": {
         "old": {
           "eligible": 1031,
-          "located": 789,
-          "unlocated": 242,
+          "located": 791,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 2,
+          "unlocated": 240,
           "declaration_only": 28,
-          "without_evidence": 214,
+          "without_evidence": 212,
           "no_method": 98,
           "method_not_in_graph": 23,
-          "in_method_graph_unlocated": 93
+          "in_method_graph_unlocated": 91,
+          "unlocated_annotation": 11,
+          "unlocated_structural": 56,
+          "unlocated_modifier_or_type": 12,
+          "unlocated_executable_residual": 12
         },
         "new": {
           "eligible": 1404,
           "located": 1071,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 333,
           "declaration_only": 114,
           "without_evidence": 219,
           "no_method": 115,
           "method_not_in_graph": 33,
-          "in_method_graph_unlocated": 71
+          "in_method_graph_unlocated": 71,
+          "unlocated_annotation": 11,
+          "unlocated_structural": 32,
+          "unlocated_modifier_or_type": 16,
+          "unlocated_executable_residual": 12
         }
       },
       "statement_mappings": {
@@ -4770,7 +5029,8 @@
         "executable_total": 6045,
         "executable_both_located": 6025,
         "executable_unlocated": 20,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -4999,13 +5259,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 1381,
           "total_pdg_nodes": 35106,
-          "affected_anchors": 4661,
-          "avg_slice_nodes": 383.41,
+          "affected_anchors": 4674,
+          "avg_slice_nodes": 382.99,
           "max_slice_nodes": 1993,
           "slice_reduction_pct": 98.91,
-          "anchors_with_exc_edges": 3889,
-          "anchors_with_guards": 4492,
-          "avg_guards_per_guarded_anchor": 27.25,
+          "anchors_with_exc_edges": 3897,
+          "anchors_with_guards": 4505,
+          "avg_guards_per_guarded_anchor": 27.22,
           "orphan_call_outcome": 0
         },
         "new": {
@@ -5026,7 +5286,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 12248,
         "CLASS_NOT_IN_ARTIFACT": 238,
-        "DEPTH_LIMIT": 10647,
+        "DEPTH_LIMIT": 10662,
         "FIELD_ACCESS_UNMAPPED": 59,
         "HEAP_SCOPE_LIMIT": 1060,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -5036,12 +5296,12 @@
         "METHOD_NOT_ANALYZED": 21438,
         "METHOD_SIGNATURE_CHANGED": 7,
         "MOVE_MAPPING_UNRESOLVED": 21,
-        "NO_CORRESPONDENCE": 10053,
-        "SOURCE_LINE_UNMAPPED": 715,
+        "NO_CORRESPONDENCE": 10066,
+        "SOURCE_LINE_UNMAPPED": 713,
         "SOURCE_LOCATION_INCOMPLETE": 331,
         "STATEMENT_MAPPING_UNRESOLVED": 128
       },
-      "elapsed_s": 2.54,
+      "elapsed_s": 146.17,
       "dataset_tasks": 3
     },
     {
@@ -5057,23 +5317,35 @@
       "code_seeds": {
         "old": {
           "eligible": 1360,
-          "located": 1099,
-          "unlocated": 261,
+          "located": 1101,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 2,
+          "unlocated": 259,
           "declaration_only": 85,
-          "without_evidence": 176,
+          "without_evidence": 174,
           "no_method": 61,
           "method_not_in_graph": 19,
-          "in_method_graph_unlocated": 96
+          "in_method_graph_unlocated": 94,
+          "unlocated_annotation": 9,
+          "unlocated_structural": 60,
+          "unlocated_modifier_or_type": 14,
+          "unlocated_executable_residual": 11
         },
         "new": {
           "eligible": 952,
           "located": 795,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 157,
           "declaration_only": 51,
           "without_evidence": 106,
           "no_method": 41,
           "method_not_in_graph": 22,
-          "in_method_graph_unlocated": 43
+          "in_method_graph_unlocated": 43,
+          "unlocated_annotation": 9,
+          "unlocated_structural": 12,
+          "unlocated_modifier_or_type": 13,
+          "unlocated_executable_residual": 9
         }
       },
       "statement_mappings": {
@@ -5083,7 +5355,8 @@
         "executable_total": 6172,
         "executable_both_located": 6148,
         "executable_unlocated": 24,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -5312,13 +5585,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 1445,
           "total_pdg_nodes": 36711,
-          "affected_anchors": 4740,
-          "avg_slice_nodes": 373.51,
+          "affected_anchors": 4779,
+          "avg_slice_nodes": 372.16,
           "max_slice_nodes": 1943,
-          "slice_reduction_pct": 98.98,
-          "anchors_with_exc_edges": 3901,
-          "anchors_with_guards": 4587,
-          "avg_guards_per_guarded_anchor": 26.35,
+          "slice_reduction_pct": 98.99,
+          "anchors_with_exc_edges": 3909,
+          "anchors_with_guards": 4626,
+          "avg_guards_per_guarded_anchor": 26.27,
           "orphan_call_outcome": 0
         },
         "new": {
@@ -5339,7 +5612,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 12251,
         "CLASS_NOT_IN_ARTIFACT": 182,
-        "DEPTH_LIMIT": 10065,
+        "DEPTH_LIMIT": 10106,
         "FIELD_ACCESS_UNMAPPED": 12,
         "HEAP_SCOPE_LIMIT": 1062,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -5349,12 +5622,12 @@
         "METHOD_NOT_ANALYZED": 11474,
         "METHOD_SIGNATURE_CHANGED": 3,
         "MOVE_MAPPING_UNRESOLVED": 14,
-        "NO_CORRESPONDENCE": 9331,
-        "SOURCE_LINE_UNMAPPED": 713,
+        "NO_CORRESPONDENCE": 9370,
+        "SOURCE_LINE_UNMAPPED": 711,
         "SOURCE_LOCATION_INCOMPLETE": 230,
         "STATEMENT_MAPPING_UNRESOLVED": 109
       },
-      "elapsed_s": 2.16,
+      "elapsed_s": 127.75,
       "dataset_tasks": 1
     },
     {
@@ -5370,23 +5643,35 @@
       "code_seeds": {
         "old": {
           "eligible": 575,
-          "located": 464,
-          "unlocated": 111,
+          "located": 466,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 2,
+          "unlocated": 109,
           "declaration_only": 75,
-          "without_evidence": 36,
+          "without_evidence": 34,
           "no_method": 7,
           "method_not_in_graph": 4,
-          "in_method_graph_unlocated": 25
+          "in_method_graph_unlocated": 23,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 20,
+          "unlocated_modifier_or_type": 1,
+          "unlocated_executable_residual": 2
         },
         "new": {
           "eligible": 54,
           "located": 50,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 4,
           "declaration_only": 3,
           "without_evidence": 1,
           "no_method": 0,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 1
+          "in_method_graph_unlocated": 1,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 1,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -5396,7 +5681,8 @@
         "executable_total": 1679,
         "executable_both_located": 1671,
         "executable_unlocated": 8,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -5581,13 +5867,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 335,
           "total_pdg_nodes": 10549,
-          "affected_anchors": 1109,
-          "avg_slice_nodes": 290.47,
+          "affected_anchors": 1113,
+          "avg_slice_nodes": 289.94,
           "max_slice_nodes": 1027,
           "slice_reduction_pct": 97.25,
           "anchors_with_exc_edges": 904,
-          "anchors_with_guards": 1069,
-          "avg_guards_per_guarded_anchor": 20.34,
+          "anchors_with_guards": 1073,
+          "avg_guards_per_guarded_anchor": 20.31,
           "orphan_call_outcome": 0
         },
         "new": {
@@ -5608,19 +5894,19 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 3013,
         "CLASS_NOT_IN_ARTIFACT": 13,
-        "DEPTH_LIMIT": 2064,
+        "DEPTH_LIMIT": 2070,
         "FIELD_ACCESS_UNMAPPED": 3,
         "HEAP_SCOPE_LIMIT": 270,
         "HOOK_TABLE_UNAVAILABLE": 2,
         "JVM_LOCATION_UNRESOLVED": 17,
         "METHOD_NOT_ANALYZED": 1522,
         "MOVE_MAPPING_UNRESOLVED": 1,
-        "NO_CORRESPONDENCE": 1667,
-        "SOURCE_LINE_UNMAPPED": 150,
+        "NO_CORRESPONDENCE": 1671,
+        "SOURCE_LINE_UNMAPPED": 148,
         "SOURCE_LOCATION_INCOMPLETE": 17,
         "STATEMENT_MAPPING_UNRESOLVED": 14
       },
-      "elapsed_s": 0.42,
+      "elapsed_s": 43.91,
       "dataset_tasks": 1
     },
     {
@@ -5637,22 +5923,34 @@
         "old": {
           "eligible": 728,
           "located": 583,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 145,
           "declaration_only": 9,
           "without_evidence": 136,
           "no_method": 49,
           "method_not_in_graph": 15,
-          "in_method_graph_unlocated": 72
+          "in_method_graph_unlocated": 72,
+          "unlocated_annotation": 9,
+          "unlocated_structural": 41,
+          "unlocated_modifier_or_type": 14,
+          "unlocated_executable_residual": 8
         },
         "new": {
           "eligible": 792,
           "located": 662,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 130,
           "declaration_only": 42,
           "without_evidence": 88,
           "no_method": 36,
           "method_not_in_graph": 15,
-          "in_method_graph_unlocated": 37
+          "in_method_graph_unlocated": 37,
+          "unlocated_annotation": 9,
+          "unlocated_structural": 6,
+          "unlocated_modifier_or_type": 13,
+          "unlocated_executable_residual": 9
         }
       },
       "statement_mappings": {
@@ -5662,7 +5960,8 @@
         "executable_total": 6089,
         "executable_both_located": 6065,
         "executable_unlocated": 24,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -5932,7 +6231,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 172,
         "STATEMENT_MAPPING_UNRESOLVED": 85
       },
-      "elapsed_s": 1.91,
+      "elapsed_s": 123.16,
       "dataset_tasks": 2
     },
     {
@@ -5949,22 +6248,34 @@
         "old": {
           "eligible": 810,
           "located": 657,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 153,
           "declaration_only": 12,
           "without_evidence": 141,
           "no_method": 51,
           "method_not_in_graph": 15,
-          "in_method_graph_unlocated": 75
+          "in_method_graph_unlocated": 75,
+          "unlocated_annotation": 9,
+          "unlocated_structural": 43,
+          "unlocated_modifier_or_type": 14,
+          "unlocated_executable_residual": 9
         },
         "new": {
           "eligible": 935,
           "located": 778,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 157,
           "declaration_only": 50,
           "without_evidence": 107,
           "no_method": 42,
           "method_not_in_graph": 22,
-          "in_method_graph_unlocated": 43
+          "in_method_graph_unlocated": 43,
+          "unlocated_annotation": 9,
+          "unlocated_structural": 12,
+          "unlocated_modifier_or_type": 13,
+          "unlocated_executable_residual": 9
         }
       },
       "statement_mappings": {
@@ -5974,7 +6285,8 @@
         "executable_total": 6084,
         "executable_both_located": 6061,
         "executable_unlocated": 23,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -6245,7 +6557,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 206,
         "STATEMENT_MAPPING_UNRESOLVED": 105
       },
-      "elapsed_s": 2.23,
+      "elapsed_s": 128.36,
       "dataset_tasks": 3
     },
     {
@@ -6262,22 +6574,34 @@
         "old": {
           "eligible": 783,
           "located": 637,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 146,
           "declaration_only": 10,
           "without_evidence": 136,
           "no_method": 50,
           "method_not_in_graph": 15,
-          "in_method_graph_unlocated": 71
+          "in_method_graph_unlocated": 71,
+          "unlocated_annotation": 9,
+          "unlocated_structural": 40,
+          "unlocated_modifier_or_type": 13,
+          "unlocated_executable_residual": 9
         },
         "new": {
           "eligible": 901,
           "located": 747,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 154,
           "declaration_only": 48,
           "without_evidence": 106,
           "no_method": 42,
           "method_not_in_graph": 22,
-          "in_method_graph_unlocated": 42
+          "in_method_graph_unlocated": 42,
+          "unlocated_annotation": 9,
+          "unlocated_structural": 12,
+          "unlocated_modifier_or_type": 12,
+          "unlocated_executable_residual": 9
         }
       },
       "statement_mappings": {
@@ -6287,7 +6611,8 @@
         "executable_total": 6036,
         "executable_both_located": 6013,
         "executable_unlocated": 23,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -6558,7 +6883,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 205,
         "STATEMENT_MAPPING_UNRESOLVED": 94
       },
-      "elapsed_s": 1.96,
+      "elapsed_s": 113.29,
       "dataset_tasks": 2
     },
     {
@@ -6575,22 +6900,34 @@
         "old": {
           "eligible": 528,
           "located": 410,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 118,
           "declaration_only": 1,
           "without_evidence": 117,
           "no_method": 38,
           "method_not_in_graph": 15,
-          "in_method_graph_unlocated": 64
+          "in_method_graph_unlocated": 64,
+          "unlocated_annotation": 7,
+          "unlocated_structural": 37,
+          "unlocated_modifier_or_type": 12,
+          "unlocated_executable_residual": 8
         },
         "new": {
           "eligible": 481,
           "located": 417,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 64,
           "declaration_only": 8,
           "without_evidence": 56,
           "no_method": 12,
           "method_not_in_graph": 15,
-          "in_method_graph_unlocated": 29
+          "in_method_graph_unlocated": 29,
+          "unlocated_annotation": 7,
+          "unlocated_structural": 2,
+          "unlocated_modifier_or_type": 12,
+          "unlocated_executable_residual": 8
         }
       },
       "statement_mappings": {
@@ -6600,7 +6937,8 @@
         "executable_total": 5670,
         "executable_both_located": 5646,
         "executable_unlocated": 24,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -6869,7 +7207,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 98,
         "STATEMENT_MAPPING_UNRESOLVED": 60
       },
-      "elapsed_s": 1.42,
+      "elapsed_s": 90.73,
       "dataset_tasks": 5
     },
     {
@@ -6886,22 +7224,34 @@
         "old": {
           "eligible": 192,
           "located": 172,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 20,
           "declaration_only": 6,
           "without_evidence": 14,
           "no_method": 11,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 3
+          "in_method_graph_unlocated": 3,
+          "unlocated_annotation": 2,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 1,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 294,
           "located": 232,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 62,
           "declaration_only": 32,
           "without_evidence": 30,
           "no_method": 24,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 6
+          "in_method_graph_unlocated": 6,
+          "unlocated_annotation": 2,
+          "unlocated_structural": 3,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         }
       },
       "statement_mappings": {
@@ -6911,7 +7261,8 @@
         "executable_total": 1618,
         "executable_both_located": 1608,
         "executable_unlocated": 10,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -7181,7 +7532,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 74,
         "STATEMENT_MAPPING_UNRESOLVED": 20
       },
-      "elapsed_s": 0.45,
+      "elapsed_s": 37.04,
       "dataset_tasks": 3
     },
     {
@@ -7198,22 +7549,34 @@
         "old": {
           "eligible": 232,
           "located": 210,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 22,
           "declaration_only": 6,
           "without_evidence": 16,
           "no_method": 13,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 3
+          "in_method_graph_unlocated": 3,
+          "unlocated_annotation": 2,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 1,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 387,
           "located": 308,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 79,
           "declaration_only": 38,
           "without_evidence": 41,
           "no_method": 27,
           "method_not_in_graph": 7,
-          "in_method_graph_unlocated": 7
+          "in_method_graph_unlocated": 7,
+          "unlocated_annotation": 2,
+          "unlocated_structural": 4,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         }
       },
       "statement_mappings": {
@@ -7223,7 +7586,8 @@
         "executable_total": 2005,
         "executable_both_located": 1995,
         "executable_unlocated": 10,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -7494,7 +7858,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 98,
         "STATEMENT_MAPPING_UNRESOLVED": 26
       },
-      "elapsed_s": 0.57,
+      "elapsed_s": 41.3,
       "dataset_tasks": 1
     },
     {
@@ -7511,22 +7875,34 @@
         "old": {
           "eligible": 280,
           "located": 251,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 29,
           "declaration_only": 9,
           "without_evidence": 20,
           "no_method": 14,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 6
+          "in_method_graph_unlocated": 6,
+          "unlocated_annotation": 2,
+          "unlocated_structural": 2,
+          "unlocated_modifier_or_type": 1,
+          "unlocated_executable_residual": 1
         },
         "new": {
           "eligible": 441,
           "located": 353,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 88,
           "declaration_only": 39,
           "without_evidence": 49,
           "no_method": 30,
           "method_not_in_graph": 7,
-          "in_method_graph_unlocated": 12
+          "in_method_graph_unlocated": 12,
+          "unlocated_annotation": 2,
+          "unlocated_structural": 9,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         }
       },
       "statement_mappings": {
@@ -7536,7 +7912,8 @@
         "executable_total": 2856,
         "executable_both_located": 2842,
         "executable_unlocated": 14,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -7807,7 +8184,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 109,
         "STATEMENT_MAPPING_UNRESOLVED": 41
       },
-      "elapsed_s": 0.83,
+      "elapsed_s": 48.79,
       "dataset_tasks": 1
     },
     {
@@ -7824,22 +8201,34 @@
         "old": {
           "eligible": 131,
           "located": 123,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 8,
           "declaration_only": 2,
           "without_evidence": 6,
           "no_method": 4,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 2
+          "in_method_graph_unlocated": 2,
+          "unlocated_annotation": 1,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 1,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 228,
           "located": 179,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 49,
           "declaration_only": 28,
           "without_evidence": 21,
           "no_method": 17,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 4
+          "in_method_graph_unlocated": 4,
+          "unlocated_annotation": 1,
+          "unlocated_structural": 2,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         }
       },
       "statement_mappings": {
@@ -7849,7 +8238,8 @@
         "executable_total": 1561,
         "executable_both_located": 1551,
         "executable_unlocated": 10,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -8119,7 +8509,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 37,
         "STATEMENT_MAPPING_UNRESOLVED": 13
       },
-      "elapsed_s": 0.43,
+      "elapsed_s": 32.71,
       "dataset_tasks": 4
     },
     {
@@ -8136,22 +8526,34 @@
         "old": {
           "eligible": 117,
           "located": 101,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 16,
           "declaration_only": 7,
           "without_evidence": 9,
           "no_method": 8,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 1
+          "in_method_graph_unlocated": 1,
+          "unlocated_annotation": 1,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 184,
           "located": 152,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 32,
           "declaration_only": 11,
           "without_evidence": 21,
           "no_method": 10,
           "method_not_in_graph": 7,
-          "in_method_graph_unlocated": 4
+          "in_method_graph_unlocated": 4,
+          "unlocated_annotation": 1,
+          "unlocated_structural": 3,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -8161,7 +8563,8 @@
         "executable_total": 985,
         "executable_both_located": 984,
         "executable_unlocated": 1,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -8233,7 +8636,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 67,
         "STATEMENT_MAPPING_UNRESOLVED": 17
       },
-      "elapsed_s": 0.18,
+      "elapsed_s": 28.25,
       "dataset_tasks": 1
     },
     {
@@ -8250,22 +8653,34 @@
         "old": {
           "eligible": 153,
           "located": 133,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 20,
           "declaration_only": 7,
           "without_evidence": 13,
           "no_method": 9,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 4
+          "in_method_graph_unlocated": 4,
+          "unlocated_annotation": 1,
+          "unlocated_structural": 2,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         },
         "new": {
           "eligible": 217,
           "located": 179,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 38,
           "declaration_only": 11,
           "without_evidence": 27,
           "no_method": 12,
           "method_not_in_graph": 7,
-          "in_method_graph_unlocated": 8
+          "in_method_graph_unlocated": 8,
+          "unlocated_annotation": 1,
+          "unlocated_structural": 7,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -8275,7 +8690,8 @@
         "executable_total": 1786,
         "executable_both_located": 1781,
         "executable_unlocated": 5,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -8435,7 +8851,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 70,
         "STATEMENT_MAPPING_UNRESOLVED": 29
       },
-      "elapsed_s": 0.31,
+      "elapsed_s": 32.12,
       "dataset_tasks": 3
     },
     {
@@ -8452,22 +8868,34 @@
         "old": {
           "eligible": 16,
           "located": 16,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 0,
           "declaration_only": 0,
           "without_evidence": 0,
           "no_method": 0,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 0
+          "in_method_graph_unlocated": 0,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 17,
           "located": 17,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 0,
           "declaration_only": 0,
           "without_evidence": 0,
           "no_method": 0,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 0
+          "in_method_graph_unlocated": 0,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -8477,7 +8905,8 @@
         "executable_total": 335,
         "executable_both_located": 335,
         "executable_unlocated": 0,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [],
       "graphs": {
@@ -8522,7 +8951,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 11,
         "STATEMENT_MAPPING_UNRESOLVED": 4
       },
-      "elapsed_s": 0.03,
+      "elapsed_s": 18.5,
       "dataset_tasks": 3
     },
     {
@@ -8539,22 +8968,34 @@
         "old": {
           "eligible": 51,
           "located": 39,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 12,
           "declaration_only": 4,
           "without_evidence": 8,
           "no_method": 7,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 1
+          "in_method_graph_unlocated": 1,
+          "unlocated_annotation": 1,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 54,
           "located": 42,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 12,
           "declaration_only": 3,
           "without_evidence": 9,
           "no_method": 7,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 2
+          "in_method_graph_unlocated": 2,
+          "unlocated_annotation": 1,
+          "unlocated_structural": 1,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -8564,7 +9005,8 @@
         "executable_total": 376,
         "executable_both_located": 375,
         "executable_unlocated": 1,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -8633,7 +9075,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 26,
         "STATEMENT_MAPPING_UNRESOLVED": 4
       },
-      "elapsed_s": 0.04,
+      "elapsed_s": 18.8,
       "dataset_tasks": 3
     },
     {
@@ -8650,22 +9092,34 @@
         "old": {
           "eligible": 11,
           "located": 9,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 2,
           "declaration_only": 0,
           "without_evidence": 2,
           "no_method": 1,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 1
+          "in_method_graph_unlocated": 1,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 1,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 15,
           "located": 12,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 3,
           "declaration_only": 0,
           "without_evidence": 3,
           "no_method": 1,
           "method_not_in_graph": 2,
-          "in_method_graph_unlocated": 0
+          "in_method_graph_unlocated": 0,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -8675,7 +9129,8 @@
         "executable_total": 372,
         "executable_both_located": 369,
         "executable_unlocated": 3,
-        "bytecode_recovered": 1
+        "bytecode_recovered": 1,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -8787,7 +9242,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 4,
         "STATEMENT_MAPPING_UNRESOLVED": 3
       },
-      "elapsed_s": 0.05,
+      "elapsed_s": 23.34,
       "dataset_tasks": 1
     },
     {
@@ -8803,23 +9258,35 @@
       "code_seeds": {
         "old": {
           "eligible": 1586,
-          "located": 854,
-          "unlocated": 732,
+          "located": 855,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 1,
+          "unlocated": 731,
           "declaration_only": 42,
-          "without_evidence": 690,
+          "without_evidence": 689,
           "no_method": 142,
           "method_not_in_graph": 395,
-          "in_method_graph_unlocated": 153
+          "in_method_graph_unlocated": 152,
+          "unlocated_annotation": 47,
+          "unlocated_structural": 18,
+          "unlocated_modifier_or_type": 8,
+          "unlocated_executable_residual": 79
         },
         "new": {
           "eligible": 2483,
-          "located": 1325,
-          "unlocated": 1158,
+          "located": 1422,
+          "located_lambda_synthetic": 97,
+          "located_bytecode_invocation": 1,
+          "unlocated": 1061,
           "declaration_only": 328,
-          "without_evidence": 830,
+          "without_evidence": 733,
           "no_method": 224,
           "method_not_in_graph": 315,
-          "in_method_graph_unlocated": 291
+          "in_method_graph_unlocated": 194,
+          "unlocated_annotation": 55,
+          "unlocated_structural": 43,
+          "unlocated_modifier_or_type": 5,
+          "unlocated_executable_residual": 91
         }
       },
       "statement_mappings": {
@@ -8829,7 +9296,8 @@
         "executable_total": 5073,
         "executable_both_located": 5048,
         "executable_unlocated": 25,
-        "bytecode_recovered": 4
+        "bytecode_recovered": 4,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -9071,13 +9539,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 1687,
           "total_pdg_nodes": 35700,
-          "affected_anchors": 4366,
-          "avg_slice_nodes": 219.28,
+          "affected_anchors": 4488,
+          "avg_slice_nodes": 214.32,
           "max_slice_nodes": 1713,
-          "slice_reduction_pct": 99.39,
-          "anchors_with_exc_edges": 3249,
-          "anchors_with_guards": 3721,
-          "avg_guards_per_guarded_anchor": 19.13,
+          "slice_reduction_pct": 99.4,
+          "anchors_with_exc_edges": 3313,
+          "anchors_with_guards": 3826,
+          "avg_guards_per_guarded_anchor": 18.68,
           "orphan_call_outcome": 0
         }
       },
@@ -9085,7 +9553,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 9707,
         "CLASS_NOT_IN_ARTIFACT": 635,
-        "DEPTH_LIMIT": 8594,
+        "DEPTH_LIMIT": 8686,
         "FIELD_ACCESS_UNMAPPED": 273,
         "HEAP_SCOPE_LIMIT": 1254,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -9094,12 +9562,12 @@
         "METHOD_NOT_ANALYZED": 59269,
         "METHOD_SIGNATURE_CHANGED": 3,
         "MOVE_MAPPING_UNRESOLVED": 191,
-        "NO_CORRESPONDENCE": 7703,
-        "SOURCE_LINE_UNMAPPED": 854,
+        "NO_CORRESPONDENCE": 7825,
+        "SOURCE_LINE_UNMAPPED": 756,
         "SOURCE_LOCATION_INCOMPLETE": 4278,
         "STATEMENT_MAPPING_UNRESOLVED": 1240
       },
-      "elapsed_s": 2.08,
+      "elapsed_s": 327.97,
       "dataset_tasks": 2
     },
     {
@@ -9115,23 +9583,35 @@
       "code_seeds": {
         "old": {
           "eligible": 1608,
-          "located": 885,
-          "unlocated": 723,
+          "located": 886,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 1,
+          "unlocated": 722,
           "declaration_only": 41,
-          "without_evidence": 682,
+          "without_evidence": 681,
           "no_method": 142,
           "method_not_in_graph": 394,
-          "in_method_graph_unlocated": 146
+          "in_method_graph_unlocated": 145,
+          "unlocated_annotation": 47,
+          "unlocated_structural": 18,
+          "unlocated_modifier_or_type": 6,
+          "unlocated_executable_residual": 74
         },
         "new": {
           "eligible": 2430,
-          "located": 1318,
-          "unlocated": 1112,
+          "located": 1415,
+          "located_lambda_synthetic": 97,
+          "located_bytecode_invocation": 1,
+          "unlocated": 1015,
           "declaration_only": 309,
-          "without_evidence": 803,
+          "without_evidence": 706,
           "no_method": 228,
           "method_not_in_graph": 295,
-          "in_method_graph_unlocated": 280
+          "in_method_graph_unlocated": 183,
+          "unlocated_annotation": 55,
+          "unlocated_structural": 32,
+          "unlocated_modifier_or_type": 5,
+          "unlocated_executable_residual": 91
         }
       },
       "statement_mappings": {
@@ -9141,7 +9621,8 @@
         "executable_total": 5390,
         "executable_both_located": 5366,
         "executable_unlocated": 24,
-        "bytecode_recovered": 3
+        "bytecode_recovered": 3,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -9383,13 +9864,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 1750,
           "total_pdg_nodes": 36790,
-          "affected_anchors": 4405,
-          "avg_slice_nodes": 221.87,
+          "affected_anchors": 4536,
+          "avg_slice_nodes": 216.69,
           "max_slice_nodes": 1665,
-          "slice_reduction_pct": 99.4,
-          "anchors_with_exc_edges": 3337,
-          "anchors_with_guards": 3803,
-          "avg_guards_per_guarded_anchor": 19.45,
+          "slice_reduction_pct": 99.41,
+          "anchors_with_exc_edges": 3409,
+          "anchors_with_guards": 3917,
+          "avg_guards_per_guarded_anchor": 18.96,
           "orphan_call_outcome": 0
         }
       },
@@ -9397,7 +9878,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 9896,
         "CLASS_NOT_IN_ARTIFACT": 640,
-        "DEPTH_LIMIT": 8789,
+        "DEPTH_LIMIT": 8889,
         "FIELD_ACCESS_UNMAPPED": 273,
         "HEAP_SCOPE_LIMIT": 1285,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -9406,12 +9887,12 @@
         "METHOD_NOT_ANALYZED": 59437,
         "METHOD_SIGNATURE_CHANGED": 3,
         "MOVE_MAPPING_UNRESOLVED": 190,
-        "NO_CORRESPONDENCE": 7817,
-        "SOURCE_LINE_UNMAPPED": 844,
+        "NO_CORRESPONDENCE": 7948,
+        "SOURCE_LINE_UNMAPPED": 746,
         "SOURCE_LOCATION_INCOMPLETE": 4287,
         "STATEMENT_MAPPING_UNRESOLVED": 1256
       },
-      "elapsed_s": 2.19,
+      "elapsed_s": 345.58,
       "dataset_tasks": 1
     },
     {
@@ -9428,22 +9909,34 @@
         "old": {
           "eligible": 53,
           "located": 44,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 9,
           "declaration_only": 0,
           "without_evidence": 9,
           "no_method": 4,
           "method_not_in_graph": 5,
-          "in_method_graph_unlocated": 0
+          "in_method_graph_unlocated": 0,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 90,
           "located": 74,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 16,
           "declaration_only": 2,
           "without_evidence": 14,
           "no_method": 11,
           "method_not_in_graph": 3,
-          "in_method_graph_unlocated": 0
+          "in_method_graph_unlocated": 0,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -9453,7 +9946,8 @@
         "executable_total": 1068,
         "executable_both_located": 1063,
         "executable_unlocated": 5,
-        "bytecode_recovered": 1
+        "bytecode_recovered": 1,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -9610,7 +10104,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 40,
         "STATEMENT_MAPPING_UNRESOLVED": 4
       },
-      "elapsed_s": 0.13,
+      "elapsed_s": 38.84,
       "dataset_tasks": 2
     },
     {
@@ -9627,22 +10121,34 @@
         "old": {
           "eligible": 14,
           "located": 13,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 1,
           "declaration_only": 1,
           "without_evidence": 0,
           "no_method": 0,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 0
+          "in_method_graph_unlocated": 0,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 15,
           "located": 13,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 2,
           "declaration_only": 2,
           "without_evidence": 0,
           "no_method": 0,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 0
+          "in_method_graph_unlocated": 0,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -9652,7 +10158,8 @@
         "executable_total": 223,
         "executable_both_located": 223,
         "executable_unlocated": 0,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [],
       "graphs": {
@@ -9697,7 +10204,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 12,
         "STATEMENT_MAPPING_UNRESOLVED": 2
       },
-      "elapsed_s": 0.06,
+      "elapsed_s": 12.93,
       "dataset_tasks": 1
     },
     {
@@ -9714,22 +10221,34 @@
         "old": {
           "eligible": 9,
           "located": 8,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 1,
           "declaration_only": 0,
           "without_evidence": 1,
           "no_method": 0,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 1
+          "in_method_graph_unlocated": 1,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 1,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 21,
           "located": 19,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 2,
           "declaration_only": 1,
           "without_evidence": 1,
           "no_method": 0,
           "method_not_in_graph": 0,
-          "in_method_graph_unlocated": 1
+          "in_method_graph_unlocated": 1,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 0,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 1
         }
       },
       "statement_mappings": {
@@ -9739,7 +10258,8 @@
         "executable_total": 306,
         "executable_both_located": 306,
         "executable_unlocated": 0,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [],
       "graphs": {
@@ -9784,7 +10304,7 @@
         "SOURCE_LOCATION_INCOMPLETE": 11,
         "STATEMENT_MAPPING_UNRESOLVED": 2
       },
-      "elapsed_s": 0.06,
+      "elapsed_s": 11.48,
       "dataset_tasks": 1
     },
     {
@@ -9801,22 +10321,34 @@
         "old": {
           "eligible": 28,
           "located": 19,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 9,
           "declaration_only": 2,
           "without_evidence": 7,
           "no_method": 0,
           "method_not_in_graph": 6,
-          "in_method_graph_unlocated": 1
+          "in_method_graph_unlocated": 1,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 1,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         },
         "new": {
           "eligible": 32,
           "located": 24,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 8,
           "declaration_only": 1,
           "without_evidence": 7,
           "no_method": 0,
           "method_not_in_graph": 4,
-          "in_method_graph_unlocated": 3
+          "in_method_graph_unlocated": 3,
+          "unlocated_annotation": 0,
+          "unlocated_structural": 3,
+          "unlocated_modifier_or_type": 0,
+          "unlocated_executable_residual": 0
         }
       },
       "statement_mappings": {
@@ -9826,7 +10358,8 @@
         "executable_total": 566,
         "executable_both_located": 565,
         "executable_unlocated": 1,
-        "bytecode_recovered": 0
+        "bytecode_recovered": 0,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -9895,7 +10428,7 @@
         "SOURCE_LINE_UNMAPPED": 80,
         "SOURCE_LOCATION_INCOMPLETE": 36
       },
-      "elapsed_s": 0.13,
+      "elapsed_s": 14.93,
       "dataset_tasks": 1
     },
     {
@@ -9912,22 +10445,34 @@
         "old": {
           "eligible": 2231,
           "located": 1606,
+          "located_lambda_synthetic": 0,
+          "located_bytecode_invocation": 0,
           "unlocated": 625,
           "declaration_only": 197,
           "without_evidence": 428,
           "no_method": 199,
           "method_not_in_graph": 123,
-          "in_method_graph_unlocated": 106
+          "in_method_graph_unlocated": 106,
+          "unlocated_annotation": 22,
+          "unlocated_structural": 53,
+          "unlocated_modifier_or_type": 10,
+          "unlocated_executable_residual": 21
         },
         "new": {
           "eligible": 2684,
-          "located": 1919,
-          "unlocated": 765,
+          "located": 1948,
+          "located_lambda_synthetic": 29,
+          "located_bytecode_invocation": 0,
+          "unlocated": 736,
           "declaration_only": 296,
-          "without_evidence": 469,
+          "without_evidence": 440,
           "no_method": 252,
           "method_not_in_graph": 67,
-          "in_method_graph_unlocated": 150
+          "in_method_graph_unlocated": 121,
+          "unlocated_annotation": 22,
+          "unlocated_structural": 72,
+          "unlocated_modifier_or_type": 16,
+          "unlocated_executable_residual": 11
         }
       },
       "statement_mappings": {
@@ -9937,7 +10482,8 @@
         "executable_total": 4925,
         "executable_both_located": 4899,
         "executable_unlocated": 26,
-        "bytecode_recovered": 2
+        "bytecode_recovered": 2,
+        "lambda_recovered": 0
       },
       "unmapped_executable_samples": [
         {
@@ -10179,13 +10725,13 @@
           "status": "PARTIAL",
           "analyzed_methods": 1349,
           "total_pdg_nodes": 36850,
-          "affected_anchors": 5196,
-          "avg_slice_nodes": 160.52,
+          "affected_anchors": 5242,
+          "avg_slice_nodes": 159.67,
           "max_slice_nodes": 1000,
-          "slice_reduction_pct": 99.56,
-          "anchors_with_exc_edges": 3946,
-          "anchors_with_guards": 4786,
-          "avg_guards_per_guarded_anchor": 13.51,
+          "slice_reduction_pct": 99.57,
+          "anchors_with_exc_edges": 3971,
+          "anchors_with_guards": 4826,
+          "avg_guards_per_guarded_anchor": 13.45,
           "orphan_call_outcome": 0
         }
       },
@@ -10193,7 +10739,7 @@
         "ARTIFACT_PROVENANCE_DECLARED": 2,
         "CALL_TARGET_INCOMPLETE": 8042,
         "CLASS_NOT_IN_ARTIFACT": 435,
-        "DEPTH_LIMIT": 12717,
+        "DEPTH_LIMIT": 12750,
         "FIELD_ACCESS_UNMAPPED": 371,
         "HEAP_SCOPE_LIMIT": 1386,
         "HOOK_TABLE_UNAVAILABLE": 2,
@@ -10203,12 +10749,12 @@
         "METHOD_NOT_ANALYZED": 59641,
         "METHOD_SIGNATURE_CHANGED": 13,
         "MOVE_MAPPING_UNRESOLVED": 537,
-        "NO_CORRESPONDENCE": 9789,
-        "SOURCE_LINE_UNMAPPED": 728,
+        "NO_CORRESPONDENCE": 9835,
+        "SOURCE_LINE_UNMAPPED": 699,
         "SOURCE_LOCATION_INCOMPLETE": 2557,
         "STATEMENT_MAPPING_UNRESOLVED": 3727
       },
-      "elapsed_s": 3.32,
+      "elapsed_s": 161.45,
       "dataset_tasks": 1
     }
   ],

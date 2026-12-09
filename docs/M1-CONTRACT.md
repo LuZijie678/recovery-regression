@@ -33,7 +33,9 @@
 
 提供参数索引的变更使用同侧、同一 JVM 方法的对应 `@parameter` 单元。该单元缺失时保留诊断。无参数索引时按源码行定位。
 
-多行表达式语句可在 `changes` 或 `statement_mappings` 的 `old_source_invocation`、`new_source_invocation` 中提供语句末行和首行调用的完整 JVM 签名。没有同源码行候选时，B 要求该签名在同一方法的类文件字节码和 Jimple 中各出现一次，字节码调用行等于语句首行，Jimple 调用行落在 AST 语句范围内。匹配结果按侧标为 `BYTECODE_INVOCATION`，该节点保留 `bytecode_call_line` 供复核。
+多行表达式语句、局部变量声明、返回语句及其首行多行方法调用变更可在 `changes` 或 `statement_mappings` 的 `old_source_invocation`、`new_source_invocation` 中提供语句末行和首行调用的完整 JVM 签名。没有同源码行候选时，B 要求该签名在同一方法的类文件字节码和 Jimple 中各出现一次，字节码调用行等于源码行，Jimple 调用行落在 AST 语句范围内。匹配结果按侧标为 `BYTECODE_INVOCATION`，该节点保留 `bytecode_call_line` 供复核。
+
+位于 Java 8 `LambdaExpression` 体内（且不跨越嵌套匿名类或方法声明边界）的 `changes` 与 `statement_mappings` 可按侧提供布尔标记 `old_in_lambda` / `new_in_lambda`（仅在为 `true` 时输出）。无参数索引且该侧带 `*_in_lambda: true` 时，B 优先在同一 `binary_class_name` 的 `lambda$*` 合成方法中按源码行（及必要时的 `*_source_invocation`）匹配，优先按宿主方法名收窄并在唯一命中时记 `*_jimple_basis` 为 `LAMBDA_SYNTHETIC`；若同侧同时带 `IF_HEADER` 且命中含 `@caughtexception` 处理器，同样排除捕获赋值并保留 `*_raw_jimple`。
 
 方法声明及其直接修饰符、字段声明可按侧提供 `declaration_targets`。直接 Jimple 候选为空时，B 用完整 JVM 方法标识匹配图的 `ENTRY`，或用声明类、字段名及类型匹配分析图内的读写单元。结果按侧存入 `old_declaration_evidence` 或 `new_declaration_evidence`，记录 `basis` 和图节点编号 `nodes`。前向分析使用这些节点作为种子。统计分别保留直接 Jimple 候选数和仅由声明取得证据的变更侧数。缺少读写点的字段保留空列表和诊断。
 

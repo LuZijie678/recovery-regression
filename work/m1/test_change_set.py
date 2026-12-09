@@ -356,6 +356,69 @@ class ChangeSetTests(unittest.TestCase):
         for line in (4, 10, 12, 14, 16):
             self.assertIsNone(roles.get(line), f'unexpected source role at executable line {line}')
 
+    def test_lambda_body_marks_in_lambda_excluding_nested_anonymous_class(self):
+        old_src = (
+            'class C {\n'
+            '  void run(int x) {\n'
+            '    int outer = x;\n'
+            '    Runnable r = () -> {\n'
+            '      int kept = outer;\n'
+            '      int inside = kept;\n'
+            '      Runnable inner = new Runnable() {\n'
+            '        public void run() {\n'
+            '          int nested = 1;\n'
+            '        }\n'
+            '      };\n'
+            '    };\n'
+            '    r.run();\n'
+            '  }\n'
+            '}\n'
+        )
+        new_src = old_src.replace('int inside = kept;', 'int inside = kept + 1;').replace(
+            'int nested = 1;', 'int nested = 2;'
+        )
+        result = self.run_sources(old_src, new_src)
+        by_line = {row['new_location']['line']: row for row in result['statement_mappings']}
+        self.assertTrue(by_line[5].get('new_in_lambda'))
+        self.assertNotIn('new_in_lambda', by_line[3])
+        self.assertNotIn('new_in_lambda', by_line[13])
+        lambda_edits = [row for row in result['changes']
+                        if row['new_location'] and row['new_location']['line'] == 6]
+        self.assertTrue(lambda_edits)
+        self.assertTrue(all(row.get('new_in_lambda') for row in lambda_edits))
+        nested_edits = [row for row in result['changes']
+                        if row['new_location'] and row['new_location']['line'] == 9]
+        self.assertTrue(nested_edits)
+        self.assertTrue(all('new_in_lambda' not in row for row in nested_edits))
+
+    def test_multiline_declaration_and_return_emit_source_invocation(self):
+        old_src = (
+            'final class Builder {\n'
+            '  static Builder start() { return new Builder(); }\n'
+            '  Builder add(int x) { return this; }\n'
+            '  Builder finish() { return this; }\n'
+            '  Builder make(int x) {\n'
+            '    Builder b = start()\n'
+            '        .add(x)\n'
+            '        .finish();\n'
+            '    return start()\n'
+            '        .add(x)\n'
+            '        .finish();\n'
+            '  }\n'
+            '}\n'
+        )
+        new_src = old_src.replace('.add(x)', '.add(x + 1)')
+        result = self.run_sources(old_src, new_src)
+        by_line = {row['new_location']['line']: row for row in result['statement_mappings']}
+        self.assertEqual(
+            {'end_line': 8, 'target': 'Builder#start()LBuilder;'},
+            by_line[6].get('new_source_invocation'),
+        )
+        self.assertEqual(
+            {'end_line': 11, 'target': 'Builder#start()LBuilder;'},
+            by_line[9].get('new_source_invocation'),
+        )
+
 
 if __name__ == '__main__':
     unittest.main()

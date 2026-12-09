@@ -181,9 +181,19 @@ def summarize_report(library, old_ver, new_ver, report_path):
             other_files += 1
 
     # Production CODE change seed coverage
+    annotation_nodes = {'MarkerAnnotation', 'SingleMemberAnnotation', 'NormalAnnotation'}
+    structural_nodes = {'Block', 'TryStatement', 'SwitchCase', 'CatchClause', 'EmptyStatement'}
+    modifier_or_type_nodes = {
+        'Modifier', 'SimpleType', 'ParameterizedType', 'PrimitiveType', 'ArrayType', 'WildcardType',
+    }
     seed_stats = {
-        side: dict(eligible=0, located=0, unlocated=0, declaration_only=0, without_evidence=0,
-                   no_method=0, method_not_in_graph=0, in_method_graph_unlocated=0)
+        side: dict(
+            eligible=0, located=0, located_lambda_synthetic=0, located_bytecode_invocation=0,
+            unlocated=0, declaration_only=0, without_evidence=0,
+            no_method=0, method_not_in_graph=0, in_method_graph_unlocated=0,
+            unlocated_annotation=0, unlocated_structural=0,
+            unlocated_modifier_or_type=0, unlocated_executable_residual=0,
+        )
         for side in sides
     }
     for row in report['changes']:
@@ -202,6 +212,11 @@ def summarize_report(library, old_ver, new_ver, report_path):
             ev = row.get(side + '_declaration_evidence', {})
             if refs:
                 st['located'] += 1
+                basis = row.get(side + '_jimple_basis')
+                if basis == 'LAMBDA_SYNTHETIC':
+                    st['located_lambda_synthetic'] += 1
+                elif basis == 'BYTECODE_INVOCATION':
+                    st['located_bytecode_invocation'] += 1
             else:
                 st['unlocated'] += 1
                 if ev.get('nodes'):
@@ -215,12 +230,22 @@ def summarize_report(library, old_ver, new_ver, report_path):
                         mid = f"{loc_d.get('binary_class_name')}#{loc_d.get('method_name')}{loc_d.get('method_descriptor')}"
                         if mid in report['graphs'][side].get('methods', {}):
                             st['in_method_graph_unlocated'] += 1
+                            ast_type = row.get('ast_node_type')
+                            role = row.get(side + '_source_role')
+                            if ast_type in annotation_nodes:
+                                st['unlocated_annotation'] += 1
+                            elif role == 'STRUCTURAL_ONLY' or ast_type in structural_nodes:
+                                st['unlocated_structural'] += 1
+                            elif ast_type in modifier_or_type_nodes:
+                                st['unlocated_modifier_or_type'] += 1
+                            else:
+                                st['unlocated_executable_residual'] += 1
                         else:
                             st['method_not_in_graph'] += 1
 
     # Statement mappings (main scope)
     stmt = dict(total=0, both_located=0, structural=0, executable_total=0, executable_both_located=0,
-                executable_unlocated=0, bytecode_recovered=0)
+                executable_unlocated=0, bytecode_recovered=0, lambda_recovered=0)
     unmapped_examples = []
     for row in report['statement_mappings']:
         sc = scope_of(library, row.get('old_location'), row.get('new_location'))
@@ -239,6 +264,8 @@ def summarize_report(library, old_ver, new_ver, report_path):
                 stmt['executable_both_located'] += 1
             if any(row.get(side + '_jimple_basis') == 'BYTECODE_INVOCATION' for side in sides):
                 stmt['bytecode_recovered'] += 1
+            if any(row.get(side + '_jimple_basis') == 'LAMBDA_SYNTHETIC' for side in sides):
+                stmt['lambda_recovered'] += 1
         elif not structural:
             stmt['executable_unlocated'] += 1
             if len(unmapped_examples) < 10:

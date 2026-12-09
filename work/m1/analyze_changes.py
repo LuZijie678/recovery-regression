@@ -167,6 +167,60 @@ def local_definition_candidates(target, nodes, calls):
     return ids if len(ids) == len(definitions) else []
 
 
+def index_lambda_lines(by_line):
+    indexed = defaultdict(dict)
+    for (method, line), nodes in by_line.items():
+        if not nodes or '#lambda$' not in method:
+            continue
+        owner = method.split('#', 1)[0]
+        indexed[owner, line][method] = nodes
+    return indexed
+
+
+def index_lambda_nodes(method_nodes):
+    indexed = defaultdict(dict)
+    for method, nodes in method_nodes.items():
+        if not nodes or '#lambda$' not in method:
+            continue
+        owner = method.split('#', 1)[0]
+        indexed[owner][method] = nodes
+    return indexed
+
+
+def _pick_lambda_method(candidates, enclosing_method):
+    if not candidates:
+        return []
+    token = 'new' if enclosing_method == '<init>' else 'static' if enclosing_method == '<clinit>' else (enclosing_method or '')
+    narrowed = {
+        method: nodes
+        for method, nodes in candidates.items()
+        if token and f'${token}$' in method.split('#', 1)[1]
+    } if token else {}
+    chosen = narrowed or candidates
+    if len(chosen) == 1:
+        return list(next(iter(chosen.values())))
+    return []
+
+
+def lambda_candidates(loc, lambda_lines, lambda_method_nodes=None, calls=None, hint=None):
+    owner = (loc or {}).get('binary_class_name')
+    line = (loc or {}).get('line')
+    if not owner or not line:
+        return []
+    enclosing = (loc or {}).get('method_name') or ''
+    direct = _pick_lambda_method(lambda_lines.get((owner, line), {}), enclosing)
+    if direct:
+        return direct
+    if hint and lambda_method_nodes and calls is not None:
+        bcl_hits = {}
+        for method, nodes in lambda_method_nodes.get(owner, {}).items():
+            matches = invocation_candidate(hint, line, nodes, calls)
+            if len(matches) == 1:
+                bcl_hits[method] = matches
+        return _pick_lambda_method(bcl_hits, enclosing)
+    return []
+
+
 def locate(report, side, graph, note):
     seeds = defaultdict(list)
     calls = {call['site']: call['declared'] for call in graph.calls}
@@ -174,6 +228,8 @@ def locate(report, side, graph, note):
     for node in graph.nodes:
         if 'bytecode_call_line' in node or 'local_definition' in node:
             method_nodes[node['method']].append(node)
+    lambda_lines = index_lambda_lines(graph.lines)
+    lambda_method_nodes = index_lambda_nodes(method_nodes)
     handlers = {handler for _, _, _, handler, _ in graph.traps
                 if graph.nodes[handler]['text'].endswith(' := @caughtexception')}
     for group in ('changes', 'statement_mappings'):
@@ -197,7 +253,20 @@ def locate(report, side, graph, note):
                 note('SOURCE_LOCATION_INCOMPLETE', location=loc, **details)
                 continue
             parameter = row.get('parameter_indices', {}).get(side + '_index') if group == 'changes' else None
-            if parameter is None and key and loc.get('line'):
+            in_lambda = bool(row.get(side + '_in_lambda'))
+            if parameter is None and in_lambda and loc and loc.get('line'):
+                raw = lambda_candidates(
+                    loc, lambda_lines, lambda_method_nodes, calls, row.get(side + '_source_invocation')
+                )
+                if raw:
+                    if (row.get(side + '_source_role') == 'IF_HEADER' and handlers.intersection(raw)
+                            and any(graph.nodes[u]['kind'] == 'GUARD' for u in raw)):
+                        row[side + '_raw_jimple'] = list(raw)
+                        refs.extend(u for u in raw if u not in handlers)
+                    else:
+                        refs.extend(raw)
+                    row[side + '_jimple_basis'] = 'LAMBDA_SYNTHETIC'
+            elif parameter is None and key and loc.get('line'):
                 raw = graph.lines.get((key, loc['line']), [])
                 refs.extend(raw)
                 if (row.get(side + '_source_role') == 'IF_HEADER' and handlers.intersection(raw)
@@ -209,7 +278,7 @@ def locate(report, side, graph, note):
                 formal = graph.entries.get(key, {}).get('formals', {}).get(str(parameter))
                 if formal is not None:
                     refs.append(formal)
-            if not refs and parameter is None and key and loc.get('line'):
+            if not refs and parameter is None and not in_lambda and key and loc.get('line'):
                 hint = row.get(side + '_source_invocation')
                 matches = invocation_candidate(hint, loc['line'], method_nodes[key], calls)
                 if len(matches) == 1:

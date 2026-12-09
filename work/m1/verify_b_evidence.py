@@ -9,7 +9,10 @@ from pathlib import Path
 import re
 
 from dependence import Graph
-from analyze_changes import INFORMATIONAL, invocation_candidate, local_definition_candidates, method_id
+from analyze_changes import (
+    INFORMATIONAL, index_lambda_lines, index_lambda_nodes,
+    invocation_candidate, lambda_candidates, local_definition_candidates, method_id,
+)
 from build_okhttp_snapshot import MAIN_MODULES
 from change_set import ROOT, digest, git, git_changed_lines, resolve_commit
 
@@ -345,6 +348,8 @@ def verify_locations(report, side, nodes):
             by_line[node['method'], node['line']].append(node['id'])
         if 'formal' in node:
             by_formal[node['method'], node['formal']].append(node['id'])
+    lambda_lines = index_lambda_lines(by_line)
+    lambda_method_nodes = index_lambda_nodes(method_nodes)
     diagnostics = {
         (d.get('change_id'), d.get('mapping_index'))
         for d in report['diagnostics']
@@ -364,19 +369,30 @@ def verify_locations(report, side, nodes):
                 continue
             label = (row['id'], None) if group == 'changes' else (None, index)
             parameter = row.get('parameter_indices', {}).get(side + '_index') if group == 'changes' else None
-            if parameter is None:
-                expected = by_line.get((method_id(loc), loc.get('line') if loc else None), [])
-            else:
-                expected = by_formal.get((method_id(loc), parameter), [])
+            in_lambda = bool(row.get(side + '_in_lambda'))
             expected_basis = None
             raw = None
-            if (parameter is None and row.get(side + '_source_role') == 'IF_HEADER'
-                    and any(nodes[u]['kind'] == 'GUARD' for u in expected) and handlers.intersection(expected)):
-                raw = expected
-                expected = [u for u in raw if u not in handlers]
-                expected_basis = 'IF_HEADER_EXCLUDES_HANDLER'
+            if parameter is None and in_lambda and loc and loc.get('line'):
+                expected = lambda_candidates(
+                    loc, lambda_lines, lambda_method_nodes, calls, row.get(side + '_source_invocation')
+                )
+                if expected:
+                    if (row.get(side + '_source_role') == 'IF_HEADER'
+                            and any(nodes[u]['kind'] == 'GUARD' for u in expected) and handlers.intersection(expected)):
+                        raw = expected
+                        expected = [u for u in raw if u not in handlers]
+                    expected_basis = 'LAMBDA_SYNTHETIC'
+            elif parameter is None:
+                expected = by_line.get((method_id(loc), loc.get('line') if loc else None), [])
+                if (row.get(side + '_source_role') == 'IF_HEADER'
+                        and any(nodes[u]['kind'] == 'GUARD' for u in expected) and handlers.intersection(expected)):
+                    raw = expected
+                    expected = [u for u in raw if u not in handlers]
+                    expected_basis = 'IF_HEADER_EXCLUDES_HANDLER'
+            else:
+                expected = by_formal.get((method_id(loc), parameter), [])
             require(row.get(side + '_raw_jimple') == raw, 'invalid raw Jimple candidates')
-            if not expected and parameter is None and loc and loc.get('line'):
+            if not expected and parameter is None and not in_lambda and loc and loc.get('line'):
                 matches = invocation_candidate(row.get(side + '_source_invocation'), loc['line'],
                                                method_nodes[method_id(loc)], calls)
                 if len(matches) == 1:

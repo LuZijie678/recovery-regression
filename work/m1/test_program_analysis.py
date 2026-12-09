@@ -551,6 +551,103 @@ class AnalysisTests(unittest.TestCase):
         self.assertTrue(any(a['side'] == 'NEW' and 'finish()' in nodes[a['anchor']]['text']
                             for a in r['affected_calls']))
 
+    def test_lambda_body_change_locates_synthetic_method_and_preserves_catch_edge(self):
+        old_src = (
+            'final class Worker {\n'
+            '  void step() throws InterruptedException {}\n'
+            '  void record(InterruptedException ex) {}\n'
+            '  void start(boolean enabled) {\n'
+            '    Runnable task = () -> {\n'
+            '      if (enabled) {\n'
+            '        try {\n'
+            '          step();\n'
+            '        } catch (InterruptedException ex) {\n'
+            '        }\n'
+            '      }\n'
+            '    };\n'
+            '    task.run();\n'
+            '  }\n'
+            '}\n'
+        )
+        new_src = old_src.replace(
+            '        } catch (InterruptedException ex) {\n        }\n',
+            '        } catch (InterruptedException ex) {\n          record(ex);\n        }\n',
+        )
+        paths, jars = [], []
+        for side, text in [('old', old_src), ('new', new_src)]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / 'Worker.java'
+            path.write_text(text, encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        r = self.analyze(*jars, '--old', paths[0], '--new', paths[1], '--depth', '1')
+        graph = r['graphs']['new']
+        nodes = graph['nodes']
+        added = next(row for row in r['changes']
+                     if row['kind'] == 'ADD' and row['new_location'] and row['new_location']['line'] == 10)
+        self.assertTrue(added.get('new_in_lambda'))
+        self.assertEqual('LAMBDA_SYNTHETIC', added.get('new_jimple_basis'))
+        self.assertTrue(added['new_jimple'])
+        self.assertTrue(all('#lambda$start$' in nodes[u]['method'] for u in added['new_jimple']))
+        hit = next(a for a in r['affected_calls']
+                   if a['side'] == 'NEW' and 'record(' in nodes[a['anchor']]['text'])
+        self.assertIn(added['id'], hit['change_ids'])
+        self.assertIn(6, [nodes[u].get('line') for u in hit['guards']])
+        slice_set = set(hit['backward_slice'])
+        self.assertTrue(any(e[2] == 'CAUGHT_VALUE' and e[0] in slice_set and e[1] in slice_set
+                            for e in graph['pdg_edges']))
+        from verify_b_evidence import verify_locations
+        verify_locations(r, 'old', r['graphs']['old']['nodes'])
+        verify_locations(r, 'new', nodes)
+
+    def test_multiline_declaration_and_invocation_edit_recover_displaced_call(self):
+        old_src = (
+            'final class Fluent {\n'
+            '  static Fluent custom() { return new Fluent(); }\n'
+            '  static Fluent altField() { return new Fluent(); }\n'
+            '  static Fluent altLocal() { return new Fluent(); }\n'
+            '  Fluent set(int x) { return this; }\n'
+            '  Fluent build() { return this; }\n'
+            '  Fluent field;\n'
+            '  void assign(int x) {\n'
+            '    this.field = custom()\n'
+            '        .set(x)\n'
+            '        .build();\n'
+            '  }\n'
+            '  Fluent make(int x) {\n'
+            '    Fluent copy = custom()\n'
+            '        .set(x)\n'
+            '        .build();\n'
+            '    return copy;\n'
+            '  }\n'
+            '}\n'
+        )
+        new_src = old_src.replace('this.field = custom()', 'this.field = altField()').replace(
+            'Fluent copy = custom()', 'Fluent copy = altLocal()'
+        )
+        paths, jars = [], []
+        for side, text in [('old', old_src), ('new', new_src)]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / 'Fluent.java'
+            path.write_text(text, encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        r = self.analyze(*jars, '--old', paths[0], '--new', paths[1], '--depth', '0')
+        nodes = r['graphs']['new']['nodes']
+        decl_mapping = next(row for row in r['statement_mappings']
+                            if row['new_location']['line'] == 14)
+        self.assertEqual('BYTECODE_INVOCATION', decl_mapping.get('new_jimple_basis'))
+        self.assertTrue(any('altLocal()' in nodes[u]['text'] for u in decl_mapping['new_jimple']))
+        field_edits = [row for row in r['changes']
+                       if row['scope'] == 'CODE' and row['new_location'] and row['new_location']['line'] == 9]
+        self.assertTrue(field_edits)
+        self.assertTrue(all(row['new_jimple'] for row in field_edits))
+        from verify_b_evidence import verify_locations
+        verify_locations(r, 'old', r['graphs']['old']['nodes'])
+        verify_locations(r, 'new', nodes)
+
 
 if __name__ == '__main__':
     unittest.main()

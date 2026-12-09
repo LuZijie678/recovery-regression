@@ -28,12 +28,14 @@ public final class ChangeSet {
                           Location new_location, String match_basis, String ast_node_type,
                           ParameterIndices parameter_indices, Map<String, Object> declaration_targets,
                           JavaSource.SourceInvocation old_source_invocation,
-                          JavaSource.SourceInvocation new_source_invocation) {}
+                          JavaSource.SourceInvocation new_source_invocation,
+                          Boolean old_in_lambda, Boolean new_in_lambda) {}
     private record ParameterIndices(Integer old_index, Integer new_index) {}
     private record Correspondence(Location old_location, Location new_location, String match_basis) {}
     private record StatementCorrespondence(Location old_location, Location new_location, String match_basis,
                                             JavaSource.SourceInvocation old_source_invocation,
-                                            JavaSource.SourceInvocation new_source_invocation) {}
+                                            JavaSource.SourceInvocation new_source_invocation,
+                                            Boolean old_in_lambda, Boolean new_in_lambda) {}
     private record Diagnostic(String code, String side, String message, String change_id, Location location) {}
     private record MethodKey(String owner, String name, String descriptor) {}
     private record MoveCandidate(Location location, String text) {}
@@ -86,7 +88,8 @@ public final class ChangeSet {
             if ("CODE".equals(change.scope())) result.markGuards(row, change.old_location(), change.new_location());
             if (row.get("parameter_indices").isJsonNull()) row.remove("parameter_indices");
             if (row.getAsJsonObject("declaration_targets").size() == 0) row.remove("declaration_targets");
-            for (String field : List.of("old_source_invocation", "new_source_invocation")) {
+            for (String field : List.of("old_source_invocation", "new_source_invocation",
+                    "old_in_lambda", "new_in_lambda")) {
                 if (row.get(field).isJsonNull()) row.remove(field);
             }
         }
@@ -96,7 +99,8 @@ public final class ChangeSet {
             JsonObject row = statementRows.get(i).getAsJsonObject();
             StatementCorrespondence pair = result.statements.get(i);
             result.markGuards(row, pair.old_location(), pair.new_location());
-            for (String field : List.of("old_source_invocation", "new_source_invocation")) {
+            for (String field : List.of("old_source_invocation", "new_source_invocation",
+                    "old_in_lambda", "new_in_lambda")) {
                 if (row.get(field).isJsonNull()) row.remove(field);
             }
         }
@@ -245,7 +249,9 @@ public final class ChangeSet {
                 if (complete(oldLocation) && complete(newLocation)) {
                     String basis = sameText(old, before, next, after) ? "IDENTICAL_STATEMENT_TEXT" : "GUMTREE_STATEMENT";
                     statements.add(new StatementCorrespondence(oldLocation, newLocation, basis,
-                            old.sourceInvocation(before), next.sourceInvocation(after)));
+                            old.sourceInvocation(before), next.sourceInvocation(after),
+                            old.inLambda(before) ? Boolean.TRUE : null,
+                            next.inLambda(after) ? Boolean.TRUE : null));
                     continue;
                 }
                 if (oldLines.contains(oldLocation.line()) || newLines.contains(newLocation.line())) {
@@ -331,7 +337,9 @@ public final class ChangeSet {
                 if (right != null) targets.put("new", right);
                 emit(kind, "CODE", oldLocation, newLocation, basis, action.getNode().getType().name, indices, targets,
                         oldAnchor == null ? null : old.sourceInvocation(oldAnchor),
-                        newAnchor == null ? null : next.sourceInvocation(newAnchor));
+                        newAnchor == null ? null : next.sourceInvocation(newAnchor),
+                        oldAnchor != null && old.inLambda(oldAnchor) ? Boolean.TRUE : null,
+                        newAnchor != null && next.inLambda(newAnchor) ? Boolean.TRUE : null);
             }
         }
         commentChanges(old, next, oldLines, newLines, methods);
@@ -756,8 +764,10 @@ public final class ChangeSet {
         for (Tree statement : source.statements.keySet()) {
             Location loc = source.at(statement);
             var invocation = source.sourceInvocation(statement);
+            Boolean lambda = source.inLambda(statement) ? Boolean.TRUE : null;
             emit(kind, "CODE", isOld ? loc : null, isOld ? null : loc, "FILE_DIFF", statement.getType().name,
-                    null, Map.of(), isOld ? invocation : null, isOld ? null : invocation);
+                    null, Map.of(), isOld ? invocation : null, isOld ? null : invocation,
+                    isOld ? lambda : null, isOld ? null : lambda);
         }
         for (Object item : source.unit.getCommentList()) {
             Comment comment = (Comment) item;
@@ -891,19 +901,21 @@ public final class ChangeSet {
     }
 
     private String emit(String kind, String scope, Location old, Location next, String basis, String type) {
-        return emit(kind, scope, old, next, basis, type, null, Map.of(), null, null);
+        return emit(kind, scope, old, next, basis, type, null, Map.of(), null, null, null, null);
     }
 
     private String emit(String kind, String scope, Location old, Location next, String basis, String type,
                         ParameterIndices indices, Map<String, Object> targets) {
-        return emit(kind, scope, old, next, basis, type, indices, targets, null, null);
+        return emit(kind, scope, old, next, basis, type, indices, targets, null, null, null, null);
     }
 
     private String emit(String kind, String scope, Location old, Location next, String basis, String type,
                         ParameterIndices indices, Map<String, Object> targets,
-                        JavaSource.SourceInvocation oldInvocation, JavaSource.SourceInvocation newInvocation) {
+                        JavaSource.SourceInvocation oldInvocation, JavaSource.SourceInvocation newInvocation,
+                        Boolean oldInLambda, Boolean newInLambda) {
         String id = "c" + (changes.size() + 1);
-        changes.add(new Change(id, kind, scope, old, next, basis, type, indices, targets, oldInvocation, newInvocation));
+        changes.add(new Change(id, kind, scope, old, next, basis, type, indices, targets,
+                oldInvocation, newInvocation, oldInLambda, newInLambda));
         if (scope.equals("CODE")) {
             if (old != null && !complete(old) && !(type.equals("FieldDeclaration") && targets.containsKey("old"))) missingLocation("OLD", id, old);
             if (next != null && !complete(next) && !(type.equals("FieldDeclaration") && targets.containsKey("new"))) missingLocation("NEW", id, next);

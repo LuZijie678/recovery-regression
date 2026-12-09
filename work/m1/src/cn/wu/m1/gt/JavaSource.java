@@ -35,6 +35,7 @@ final class JavaSource {
     final Map<Tree, FieldDeclaration> fields = new LinkedHashMap<>();
     final Map<Tree, ASTNode> owners = new IdentityHashMap<>();
     final Map<Tree, Statement> statements = new LinkedHashMap<>();
+    final Map<Tree, MethodInvocation> invocations = new LinkedHashMap<>();
     final List<ASTNode> types = new ArrayList<>();
     final List<MethodDeclaration> declarations = new ArrayList<>();
     private final List<Initialization> initializations = new ArrayList<>();
@@ -99,7 +100,8 @@ final class JavaSource {
                         initializations.add(new Initialization(variable.getInitializer(), owner, staticField));
                     }
                 }
-                if (node instanceof MethodDeclaration || node instanceof FieldDeclaration || node instanceof Statement || types.contains(node)) {
+                if (node instanceof MethodDeclaration || node instanceof FieldDeclaration || node instanceof Statement
+                        || node instanceof MethodInvocation || types.contains(node)) {
                     nodes.put(new NodeKey(node.getClass().getSimpleName(), node.getStartPosition(), node.getLength()), node);
                 }
             }
@@ -120,6 +122,9 @@ final class JavaSource {
             if (candidate instanceof Statement statement && !(candidate instanceof Block)) {
                 statements.put(node, statement);
             }
+            if (candidate instanceof MethodInvocation invocation) {
+                invocations.put(node, invocation);
+            }
         }
         for (Tree comment : comments) {
             comment.getParent().getChildren().remove(comment);
@@ -132,22 +137,72 @@ final class JavaSource {
     record SourceInvocation(int end_line, String target) {}
 
     SourceInvocation sourceInvocation(Tree tree) {
-        if (!(statements.get(tree) instanceof ExpressionStatement statement)) return null;
-        int first = unit.getLineNumber(statement.getStartPosition());
-        int last = unit.getLineNumber(statement.getStartPosition() + statement.getLength() - 1);
-        if (first >= last) return null;
-        List<MethodInvocation> calls = new ArrayList<>();
-        statement.accept(new ASTVisitor() {
-            @Override public boolean visit(MethodInvocation call) {
-                if (unit.getLineNumber(call.getName().getStartPosition()) == first) calls.add(call);
-                return true;
+        Statement statement = statements.get(tree);
+        if (statement instanceof ExpressionStatement
+                || statement instanceof VariableDeclarationStatement
+                || statement instanceof ReturnStatement) {
+            int first = unit.getLineNumber(statement.getStartPosition());
+            int last = unit.getLineNumber(statement.getStartPosition() + statement.getLength() - 1);
+            if (first >= last) return null;
+            List<IMethodBinding> calls = new ArrayList<>();
+            statement.accept(new ASTVisitor() {
+                @Override public boolean visit(MethodInvocation call) {
+                    if (unit.getLineNumber(call.getName().getStartPosition()) == first) {
+                        calls.add(call.resolveMethodBinding());
+                    }
+                    return true;
+                }
+                @Override public boolean visit(SuperMethodInvocation call) {
+                    if (unit.getLineNumber(call.getName().getStartPosition()) == first) {
+                        calls.add(call.resolveMethodBinding());
+                    }
+                    return true;
+                }
+                @Override public boolean visit(AnonymousClassDeclaration nested) { return false; }
+                @Override public boolean visit(LambdaExpression nested) { return false; }
+            });
+            if (calls.size() != 1) return null;
+            String target = invocationKey(calls.get(0));
+            return target == null ? null : new SourceInvocation(last, target);
+        }
+        MethodInvocation call = invocations.get(tree);
+        if (call == null && tree != null && tree.getParent() != null) {
+            MethodInvocation parentCall = invocations.get(tree.getParent());
+            if (parentCall != null && parentCall.getName().getStartPosition() == tree.getPos()
+                    && parentCall.getName().getLength() == tree.getLength()) {
+                call = parentCall;
             }
-            @Override public boolean visit(AnonymousClassDeclaration nested) { return false; }
-            @Override public boolean visit(LambdaExpression nested) { return false; }
-        });
-        if (calls.size() != 1) return null;
-        String target = invocationKey(calls.get(0).resolveMethodBinding());
-        return target == null ? null : new SourceInvocation(last, target);
+        }
+        if (call != null) {
+            Tree enclosingTree = statementOf(tree);
+            if (enclosingTree == null) return null;
+            Statement enclosing = statements.get(enclosingTree);
+            int nodeLine = unit.getLineNumber(tree.getPos());
+            int nameLine = unit.getLineNumber(call.getName().getStartPosition());
+            int last = unit.getLineNumber(enclosing.getStartPosition() + enclosing.getLength() - 1);
+            if (nodeLine != nameLine || nodeLine >= last) return null;
+            String target = invocationKey(call.resolveMethodBinding());
+            return target == null ? null : new SourceInvocation(last, target);
+        }
+        return null;
+    }
+
+    boolean inLambda(Tree node) {
+        if (node == null) return false;
+        for (Tree current = node.getParent(); current != null; current = current.getParent()) {
+            if (current.getType().name.equals("LambdaExpression")) return true;
+            if (methods.containsKey(current) || owners.containsKey(current)) return false;
+        }
+        return false;
+    }
+
+    private Tree statementOf(Tree node) {
+        for (Tree current = node == null ? null : node.getParent(); current != null; current = current.getParent()) {
+            if (statements.containsKey(current)) return current;
+            if (methods.containsKey(current) || owners.containsKey(current)
+                    || current.getType().name.equals("LambdaExpression")) return null;
+        }
+        return null;
     }
 
     /** Standalone AST statement headers that emit no independent JVM bytecode instruction on their line. */
