@@ -1,0 +1,40 @@
+introduce all-source diagnostics
+  category                         OLD    NEW SHARED
+  ARTIFACT_PROVENANCE_DECLARED        1      1      0
+  FIELD_ACCESS_UNMAPPED               1      1      0
+  JVM_LOCATION_UNRESOLVED             0     15      0
+  METHOD_MAPPING_UNRESOLVED           0      0      1
+  METHOD_SIGNATURE_CHANGED            0      0      1
+  MOVE_MAPPING_UNRESOLVED             1      0      0
+  STATEMENT_MAPPING_UNRESOLVED        0      0      4
+  depth cutoff                      564    522      0
+  heap scope                        102    103      0
+  missing class                       8      8      0
+  missing stage                     211    191      0
+  source location                  2691   2717      0
+  unresolved call                  1232   1231      0
+introduce  old   476 anchors   738 exception edges  close L379 <- retry guard L375 (223 nodes, 8 caught edges)
+introduce  new   458 anchors   745 exception edges  close L357 <- retry guard L353 (221 nodes, 8 caught edges)
+introduce  Git parent, 12 Java files, source coordinates and unchanged retry switch
+  main statement pairs located on both sides=1141/1189 (executable=1141/1146, structural=43, jimple_locatable=1141/1141, unexplained=0); both single=284; multiple=857; bytecode recovered=3; test pairs=2635
+  old main changes located=80/88; single=30; multiple=50; method entry=7; field access=1; local definitions=0; no evidence=0; test change sides=9
+  new main changes located=58/64; single=23; multiple=35; method entry=2; field access=2; local definitions=2; no evidence=0; test change sides=35
+fix all-source diagnostics
+  category                         OLD    NEW SHARED
+  ARTIFACT_PROVENANCE_DECLARED        1      1      0
+  JVM_LOCATION_UNRESOLVED             0      1      0
+  METHOD_SIGNATURE_CHANGED            0      0      4
+  MOVE_MAPPING_UNRESOLVED             1      0      0
+  depth cutoff                      270    274      0
+  heap scope                         57     57      0
+  missing class                       2      2      0
+  missing stage                      11     11      0
+  source location                   961    972      0
+  unresolved call                   671    671      0
+fix        old   262 anchors   535 exception edges  close L361 <- retry guard L357 (221 nodes, 8 caught edges)
+fix        new   262 anchors   535 exception edges  close L361 <- retry guard L357 (225 nodes, 8 caught edges)
+fix        Git parent, 5 Java files, source coordinates and unchanged retry switch
+  main statement pairs located on both sides=748/785 (executable=748/751, structural=34, jimple_locatable=748/748, unexplained=0); both single=217; multiple=531; bytecode recovered=2; test pairs=924
+  old main changes located=8/8; single=0; multiple=8; method entry=0; field access=0; local definitions=0; no evidence=0; test change sides=0
+  new main changes located=12/12; single=4; multiple=8; method entry=0; field access=0; local definitions=0; no evidence=0; test change sides=11
+Verified both historical pairs.

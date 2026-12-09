@@ -1,0 +1,37 @@
+test_change_set_json_bytes_are_deterministic_for_declaration_targets (test_change_set.ChangeSetTests.test_change_set_json_bytes_are_deterministic_for_declaration_targets) ... ok
+test_changed_return_stays_under_matching_guard (test_change_set.ChangeSetTests.test_changed_return_stays_under_matching_guard) ... ok
+test_duplicate_comment_added_and_deleted_in_snapshots (test_change_set.ChangeSetTests.test_duplicate_comment_added_and_deleted_in_snapshots) ... ok
+test_duplicate_comment_edits_follow_git_hunks (test_change_set.ChangeSetTests.test_duplicate_comment_edits_follow_git_hunks) ... ok
+test_duplicate_inline_block_comment_deleted_from_replaced_line (test_change_set.ChangeSetTests.test_duplicate_inline_block_comment_deleted_from_replaced_line) ... ok
+test_fixture_positions_and_ambiguous_return (test_change_set.ChangeSetTests.test_fixture_positions_and_ambiguous_return) ... ok
+test_git_ref_rename_comment_and_manifest (test_change_set.ChangeSetTests.test_git_ref_rename_comment_and_manifest) ... ok
+test_import_reordering_preserves_real_import_changes (test_change_set.ChangeSetTests.test_import_reordering_preserves_real_import_changes) ... ok
+test_initializers_use_jvm_methods_when_unique (test_change_set.ChangeSetTests.test_initializers_use_jvm_methods_when_unique) ... ok
+test_okhttp_build_manifest_from_exact_git_commit (test_change_set.ChangeSetTests.test_okhttp_build_manifest_from_exact_git_commit) ... ok
+test_overload_conflict_and_two_sided_invocation_edit (test_change_set.ChangeSetTests.test_overload_conflict_and_two_sided_invocation_edit) ... ok
+test_renamed_method_with_unchanged_body_has_move_diagnostic (test_change_set.ChangeSetTests.test_renamed_method_with_unchanged_body_has_move_diagnostic) ... ok
+test_reused_overload_descriptor_is_unresolved (test_change_set.ChangeSetTests.test_reused_overload_descriptor_is_unresolved) ... ok
+test_structural_only_role_marks_only_instructionless_headers (test_change_set.ChangeSetTests.test_structural_only_role_marks_only_instructionless_headers) ... ok
+test_unsupported_syntax_reports_both_files (test_change_set.ChangeSetTests.test_unsupported_syntax_reports_both_files) ... ok
+test_a_fixture_overload_missing_side_and_evidence (test_program_analysis.AnalysisTests.test_a_fixture_overload_missing_side_and_evidence) ... ok
+test_close_guard_ports_and_invalid_partition (test_program_analysis.AnalysisTests.test_close_guard_ports_and_invalid_partition) ... ok
+test_complete_empty_scope_from_verified_commits (test_program_analysis.AnalysisTests.test_complete_empty_scope_from_verified_commits) ... ok
+test_declarations_use_exact_method_and_field_evidence (test_program_analysis.AnalysisTests.test_declarations_use_exact_method_and_field_evidence) ... ok
+test_depth_cutoff_retains_direct_call_site_and_guards (test_program_analysis.AnalysisTests.test_depth_cutoff_retains_direct_call_site_and_guards) ... ok
+test_displaced_call_used_as_change_seed (test_program_analysis.AnalysisTests.test_displaced_call_used_as_change_seed) ... ok
+test_field_write_reaches_callee_read (test_program_analysis.AnalysisTests.test_field_write_reaches_callee_read) ... ok
+test_history_recovers_displaced_call_and_bound_local_definitions (test_program_analysis.AnalysisTests.test_history_recovers_displaced_call_and_bound_local_definitions) ... ok
+test_history_statistics_count_production_locations_and_both_sides_of_pairs (test_program_analysis.AnalysisTests.test_history_statistics_count_production_locations_and_both_sides_of_pairs) ... ok
+test_history_verifier_rejects_invalid_mapping_and_slice (test_program_analysis.AnalysisTests.test_history_verifier_rejects_invalid_mapping_and_slice) ... ok
+test_if_header_candidates_and_change_seeds (test_program_analysis.AnalysisTests.test_if_header_candidates_and_change_seeds) ... ok
+test_matching_call_site_and_depth (test_program_analysis.AnalysisTests.test_matching_call_site_and_depth) ... ok
+test_multiline_change_recovers_displaced_invocation (test_program_analysis.AnalysisTests.test_multiline_change_recovers_displaced_invocation) ... ok
+test_parameter_addition_and_deletion_use_formal_index (test_program_analysis.AnalysisTests.test_parameter_addition_and_deletion_use_formal_index) ... ok
+test_real_a_to_b_outer_guard_exception_and_context (test_program_analysis.AnalysisTests.test_real_a_to_b_outer_guard_exception_and_context) ... ok
+test_verifier_rejects_premature_cutoff_summary (test_program_analysis.AnalysisTests.test_verifier_rejects_premature_cutoff_summary) ... ok
+test_wrong_artifact_and_no_line_table (test_program_analysis.AnalysisTests.test_wrong_artifact_and_no_line_table) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 103.270s
+
+OK

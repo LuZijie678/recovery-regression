@@ -1,0 +1,150 @@
+[8tests]
+test_history_verifier_rejects_invalid_mapping_and_slice (test_program_analysis.AnalysisTests.test_history_verifier_rejects_invalid_mapping_and_slice) ... ok
+test_if_header_candidates_and_change_seeds (test_program_analysis.AnalysisTests.test_if_header_candidates_and_change_seeds) ... ok
+test_close_guard_ports_and_invalid_partition (test_program_analysis.AnalysisTests.test_close_guard_ports_and_invalid_partition) ... ok
+test_history_statistics_count_production_locations_and_both_sides_of_pairs (test_program_analysis.AnalysisTests.test_history_statistics_count_production_locations_and_both_sides_of_pairs) ... ok
+test_history_recovers_displaced_call_and_bound_local_definitions (test_program_analysis.AnalysisTests.test_history_recovers_displaced_call_and_bound_local_definitions) ... ok
+test_matching_call_site_and_depth (test_program_analysis.AnalysisTests.test_matching_call_site_and_depth) ... ok
+test_verifier_rejects_premature_cutoff_summary (test_program_analysis.AnalysisTests.test_verifier_rejects_premature_cutoff_summary) ... ok
+test_displaced_call_used_as_change_seed (test_program_analysis.AnalysisTests.test_displaced_call_used_as_change_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.443s
+
+OK
+
+[verified]
+introduce all-source diagnostics
+  category                         OLD    NEW SHARED
+  ARTIFACT_PROVENANCE_DECLARED        1      1      0
+  FIELD_ACCESS_UNMAPPED               1      1      0
+  JVM_LOCATION_UNRESOLVED             0     15      0
+  METHOD_MAPPING_UNRESOLVED           0      0      1
+  METHOD_SIGNATURE_CHANGED            0      0      1
+  MOVE_MAPPING_UNRESOLVED             1      0      0
+  STATEMENT_MAPPING_UNRESOLVED        0      0      4
+  depth cutoff                      564    522      0
+  heap scope                        102    103      0
+  missing class                       8      8      0
+  missing stage                     211    191      0
+  source location                  2691   2717      0
+  unresolved call                  1232   1231      0
+introduce  old   476 anchors   738 exception edges  close L379 <- retry guard L375 (223 nodes, 8 caught edges)
+introduce  new   458 anchors   745 exception edges  close L357 <- retry guard L353 (221 nodes, 8 caught edges)
+introduce  Git parent, 12 Java files, source coordinates and unchanged retry switch
+  main statement pairs located on both sides=1141/1189; both single=284; multiple=857; bytecode recovered=3; test pairs=2635
+  old main changes located=80/88; single=30; multiple=50; method entry=7; field access=1; local definitions=0; no evidence=0; test change sides=9
+  new main changes located=58/64; single=23; multiple=35; method entry=2; field access=2; local definitions=2; no evidence=0; test change sides=35
+fix all-source diagnostics
+  category                         OLD    NEW SHARED
+  ARTIFACT_PROVENANCE_DECLARED        1      1      0
+  JVM_LOCATION_UNRESOLVED             0      1      0
+  METHOD_SIGNATURE_CHANGED            0      0      4
+  MOVE_MAPPING_UNRESOLVED             1      0      0
+  depth cutoff                      270    274      0
+  heap scope                         57     57      0
+  missing class                       2      2      0
+  missing stage                      11     11      0
+  source location                   961    972      0
+  unresolved call                   671    671      0
+fix        old   262 anchors   535 exception edges  close L361 <- retry guard L357 (221 nodes, 8 caught edges)
+fix        new   262 anchors   535 exception edges  close L361 <- retry guard L357 (225 nodes, 8 caught edges)
+fix        Git parent, 5 Java files, source coordinates and unchanged retry switch
+  main statement pairs located on both sides=748/785; both single=217; multiple=531; bytecode recovered=2; test pairs=924
+  old main changes located=8/8; single=0; multiple=8; method entry=0; field access=0; local definitions=0; no evidence=0; test change sides=0
+  new main changes located=12/12; single=4; multiple=8; method entry=0; field access=0; local definitions=0; no evidence=0; test change sides=11
+Verified both historical pairs.
+
+[anchor-fix]
+NEW  status=PARTIAL  commit=51e4e39842596ece3d0d2c327911a7702607cb3e
+
+ANCHOR 1724  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L361  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+CHANGES c17, c18, c19, c20, c21, c22, c25, c28
+FORWARD c28  okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L319  if $z2 == 0 goto $z7 = 0
+  CONTROL -> okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L321  return $z8
+  RETURN -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L?  CALL_OUTCOME
+  DATA_LOCAL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L353  if $z1 != 0 goto $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+  CONTROL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+  DATA_LOCAL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  $z2 = virtualinvoke $r4.<okhttp3.OkHttpClient: boolean retryOnConnectionFailure()>()
+  UNKNOWN_CALL_SUMMARY -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L?  CALL_OUTCOME
+  DATA_LOCAL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  if $z2 != 0 goto r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+  CONTROL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L361  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+BACKWARD 225 nodes; 24 guards
+  DIRECT control of call site (1)
+    okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  if $z2 != 0 goto r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+  SITE only (0)
+  OUTCOME only (3)
+    okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L418  if $r1 == null goto $r2 = r0.<okhttp3.internal.http.HttpEngine: okio.Sink requestBodyOut>
+    okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L421  if $r2 == null goto $r12 = r0
+    okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L425  if $r15 == null goto $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+  BOTH ports (21)
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L208  if r0 == null goto $r55 = r1
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L212  if r54 == null goto $r36 = r0
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L217  if $b0 == 0 goto virtualinvoke r53.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>("Transfer-Encoding", "chunked")
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L233  if $z6 == 0 goto z7 = 1
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L269  if 0 == 0 goto $r25 = r1
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L249  if r70 == null goto $r48 = virtualinvoke r69.<okhttp3.internal.http.RouteException: java.io.IOException getLastConnectException()>()
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L269  if 0 == 0 goto $r65 = r1
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L259  if r73 == null goto throw r72
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L269  if 0 == 0 goto $r65 = r1
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L278  if $r29 != null goto $r6 = r1.<okhttp3.RealCall: okhttp3.internal.http.HttpEngine engine>
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L287  if i4 <= 20 goto $r7 = r1.<okhttp3.RealCall: okhttp3.internal.http.HttpEngine engine>
+    okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L292  if $z1 != 0 goto $r11 = r76
+    okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L353  if $z1 != 0 goto $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+    okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  if $z2 != 0 goto r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L313  if $r1 == null goto $r11 = r2
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L317  if $r11 == null goto $z6 = 1
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L317  if $z5 == 0 goto $z6 = 0
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L318  if $r3 == null goto $r8 = r0
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L318  if $z3 == 0 goto $z7 = 0
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L319  if $z2 == 0 goto $z7 = 0
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;ZLokio/Sink;)Z L319  if z0 != 0 goto return 1
+STAGES ['RECOVER', 'RECOVER_EXCEPTION', 'SA_RECOVER_DECISION']
+
+[anchor-introduce]
+NEW  status=PARTIAL  commit=3b44fa37675c1d68298283ae4b8b45cd5771888d
+
+ANCHOR 3608  okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+CHANGES c44, c45, c72
+FORWARD c44  okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L294  $r46 = r1.<okhttp3.Call: okhttp3.internal.http.HttpEngine engine>
+  ACTUAL_FORMAL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L?  r0 := @this: okhttp3.internal.http.HttpEngine
+  DATA_LOCAL -> okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L357  r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+BACKWARD 221 nodes; 24 guards
+  DIRECT control of call site (1)
+    okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L353  if $z1 != 0 goto r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+  SITE only (0)
+  OUTCOME only (3)
+    okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L415  if $r1 == null goto $r2 = r0.<okhttp3.internal.http.HttpEngine: okio.Sink requestBodyOut>
+    okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L418  if $r2 == null goto $r12 = r0
+    okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation; L422  if $r15 == null goto $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation streamAllocation>
+  BOTH ports (21)
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L254  if r0 == null goto $r55 = r1
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L258  if r54 == null goto $r36 = r0
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L263  if $b0 == 0 goto virtualinvoke r53.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>("Transfer-Encoding", "chunked")
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L279  if $z6 == 0 goto z7 = 1
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L315  if 0 == 0 goto $r25 = r1
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L295  if r70 == null goto $r48 = virtualinvoke r69.<okhttp3.internal.http.RouteException: java.io.IOException getLastConnectException()>()
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L315  if 0 == 0 goto $r65 = r1
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L305  if r73 == null goto throw r72
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L315  if 0 == 0 goto $r65 = r1
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L324  if $r29 != null goto $r6 = r1.<okhttp3.Call: okhttp3.internal.http.HttpEngine engine>
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L333  if i4 <= 20 goto $r7 = r1.<okhttp3.Call: okhttp3.internal.http.HttpEngine engine>
+    okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response; L338  if $z1 != 0 goto $r11 = r76
+    okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L349  if $z0 != 0 goto $r4 = r0.<okhttp3.internal.http.HttpEngine: okhttp3.OkHttpClient client>
+    okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine; L353  if $z1 != 0 goto r5 = virtualinvoke r0.<okhttp3.internal.http.HttpEngine: okhttp3.internal.http.StreamAllocation close()>()
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L303  if $r1 == null goto $r11 = r2
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L307  if $r11 == null goto $z4 = 1
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L307  if $z3 == 0 goto $z4 = 0
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L308  if $r3 == null goto $r8 = r0
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L308  if $z2 == 0 goto $z5 = 0
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L309  if $z1 == 0 goto $z5 = 0
+    okhttp3.internal.http.StreamAllocation#recover(Ljava/io/IOException;Lokio/Sink;)Z L309  if z0 != 0 goto return 1
+STAGES ['RECOVER', 'RECOVER_EXCEPTION', 'SA_RECOVER_DECISION']
+
+[independent recomputation]
+introduce archive SHA256 63a06a9b29ee04cc7389db2477a092f9ae678be732b74b3130aa2cca9d48fb7f
+introduce/old: 476 anchors, 2668 change-anchor pairs, 286 direct summary sites, 11 static hooks. PASS
+introduce/new: 458 anchors, 2473 change-anchor pairs, 273 direct summary sites, 11 static hooks. PASS
+fix archive SHA256 27120a91648e2d01d14dbe95355c1139cf9d640f36818ea144db9f80e9793873
+fix/old: 262 anchors, 607 change-anchor pairs, 168 direct summary sites, 11 static hooks. PASS
+fix/new: 262 anchors, 693 change-anchor pairs, 168 direct summary sites, 11 static hooks. PASS
