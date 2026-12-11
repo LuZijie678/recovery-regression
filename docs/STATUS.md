@@ -7,7 +7,7 @@
 | §10 第 1 步，回放 | 三案例、三版本、正常与故障条件共 18 次有效执行，已有断言结果和服务端记录。见 [验收报告](evidence/harness/ACCEPTANCE-step1-2.md) 和 [结果矩阵](evidence/harness/run-20261127-191222/summary.md)。 | 首轮验收完成。正式实验所需的重复执行与版本顺序交替待做。 |
 | §10 第 2 步，运行阶段对齐 | 11-27 归档批次 `191222` 按阶段判定为 18/18。11-30 `093241` 批次为 16/18，C2 连接超时条件未复验通过。阶段由版本族 hook 表映射，注入坐标为 `(logical, attempt, boundary)`。见 [11-27 对齐报告](evidence/harness/run-20261127-191222/align.md)。 | 首轮验收完成。源码语句与运行阶段的对应待 M1 接入。 |
 | §10 第 3 步，M1 | 两组 OkHttp 历史提交已通过正式 A+B 入口复跑与 36 项自动化测试验证（A 17 项 + B 19 项）。已合入条件头候选筛选（`IF_HEADER_EXCLUDES_HANDLER`）、分端口守卫（`guard_analysis_version: 1`）、`DEPTH_CUTOFF_SUMMARY` 截断连通性、`change_set.json` 确定性有序输出、修复提交专用 `okhttp-3.3.0-early.hooks`、三层语句统计口径（全量 AST 96.0%/95.3%、可执行语句 99.6%/99.6%、Jimple 可直连语句 **100.0%/100.0%** 且未知漏配为 0），以及 Java 8 Lambda 合成方法定位（`LAMBDA_SYNTHETIC`）与多行声明/调用 `BYTECODE_INVOCATION` 扩展。生产 `CODE` 变更侧 100% 取得切片种子。已在 `http-upgrade-tasks-v0.6` 全部 42 个 Java 版本对（Apache HttpClient 4.x/5.x、OkHttp 3.x，110 条任务）完成无特判跨库盲测：构建与建图 42/42（100%）、可执行语句双侧定位 99.52%、具体方法可执行 `CODE` 种子覆盖 98.29%、225,215 个受影响锚点中孤立 `CALL_OUTCOME = 0`、外层守卫保留 93.61%、异常边保留 81.84%、平均切片裁剪率 97.20%。见 [A+B 联合复验](evidence/m1/dependence-slicing.md#ab-联合复验)、[交叉审核记录](evidence/m1/dependence-slicing.md#交叉审核记录) 与 [跨库盲测报告](evidence/m1/blind-cross-library-20261209.md)。 | 两组历史联合验收与双签完成，静态报告均为 `PARTIAL`；跨库 42 对 Java 盲测完成，完整测试 36/36 通过。A、B 双方均已完成交叉审核签字（`a63f4c3` 基线），B 已对 `cf2e4ce` 三层统计另行复核并签字，见 [补充审核记录](evidence/m1/b-review-20261209/README.md)。 |
-| §10 第 4 步，M2 | 已有 [独立 Z3 示例](../work/m2_pc_demo.py)。 | 有界 Java 路径执行及与 M1、运行回放的衔接待实现。 |
+| §10 第 4 步，M2 | 尚未开始实现。 | 有界 Java 路径执行、路径条件求解及与 M1、运行回放的衔接待实现。 |
 | §10 第 5–7 步 | 回放已具备手工案例执行和初步分类。历史 C3 分类仍把有意行为变更列为回归候选。 | M3 测试选择、M4 测试增强、完整 M5 判定与缩减、独立评估待做。 |
 
 ## 主仓迁入核验

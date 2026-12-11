@@ -99,7 +99,7 @@ Q1 缩小范围，Q2 制造可观测差异，Q3 决定差异是否算缺陷。�
 ## 进度记录
 
 - 2026-11-15：记录主题，阅读 motivation_example 与 ALGORITHM-IMPLEMENTATION-v4，完成上述问题拆解、概念约定、方法主线、判定准则与缺口梳理。未开展实现与实验。
-- 2026-11-26：澄清 v4 §5.3 与 §5.5 两个公式的关系（松弛式与完整式，非两阶段），补入 M2 段的约束集口径、状态链接要求与四类结果分列；SameInjectionPoint 缺口补记 `NO_CORRESPONDENCE` 的计数规则。附最小可跑求解示例 `work/m2_pc_demo.py`（简化模型，非真实源码），托管 venv 已装 z3-solver。
+- 2026-11-26：澄清 v4 §5.3 与 §5.5 两个公式的关系（松弛式与完整式，非两阶段），补入 M2 段的约束集口径、状态链接要求与四类结果分列；SameInjectionPoint 缺口补记 `NO_CORRESPONDENCE` 的计数规则。
 - 2026-11-27：完成 v4 §10 的第 1、2 步，代码在 `work/harness/`，验收报告 `work/harness/ACCEPTANCE-step1-2.md`。
   - 关卡 1：三案例 × 三版本（2.7.5 / 3.2.0 / 3.3.0）× {正常, 故障} = 18 次执行全部有效；结果与自然历史一致（C1 旧过新败、C2 三版皆过、C3 2.7.5 过而 3.x 败），并给出服务端「同一 logical 同一 body 的 POST 到达两次」这一结构性证据。
   - 关卡 2：agent 记录阶段事件，18/18 运行阶段对齐。规范阶段名 `NEW_STREAM / CONNECT / SEND_REQ / READ_RESP / RECOVER / FOLLOWUP`，逐版本方法映射在 `work/harness/hooks/`；方法入口插桩，不改控制流。

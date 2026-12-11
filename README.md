@@ -14,7 +14,6 @@
 |---|---|
 | [work/m1/](work/m1/) | M1 静态变更影响分析（A 源码差异与映射、B 字节码图与切片、测试与跨库盲测脚本） |
 | [work/harness/](work/harness/) | 本地固定服务端、运行记录与阶段对齐 |
-| [work/m2_pc_demo.py](work/m2_pc_demo.py) | 独立 Z3 路径条件示例 |
 | [docs/evidence/](docs/evidence/) | 已归档的验收记录与实验材料索引 |
 | [tools/](tools/) | 运行入口和 JAR 的 SHA-256 清单 |
 
@@ -54,4 +53,4 @@ python -m unittest discover -s work/m1 -p 'test_*.py' -v
 python work/m1/verify_b_evidence.py --statement-evidence docs/evidence/m1/statement-evidence.json
 ```
 
-完整 M1 联调与跨库盲测入口见 [M1 说明](work/m1/README.md) 与 [B 模块代码导读](work/m1/B-GUIDE.md)。回放使用 Python 3.10+ 运行 `python work/harness/python/run_all.py`，输出写入 `work/harness/runs/`。Z3 示例使用安装了 `z3-solver` 的 Python 运行 `python work/m2_pc_demo.py`。
+完整 M1 联调与跨库盲测入口见 [M1 说明](work/m1/README.md) 与 [B 模块代码导读](work/m1/B-GUIDE.md)。回放使用 Python 3.10+ 运行 `python work/harness/python/run_all.py`，输出写入 `work/harness/runs/`。
