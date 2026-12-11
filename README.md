@@ -1,6 +1,6 @@
 # HTTP 客户端依赖升级回归检测
 
-本仓是课题的本地 Git 主仓。研究目标是用代码变更定位受影响的故障恢复行为，再通过差分测试判断是否引入业务回归。截至 2026-11-30，三案例回放和阶段对齐已有验收证据，M1 的 GumTree 和 Soot 原型均可独立运行。当前里程碑是完成 M1 的变更影响分析闭环。
+本仓是课题的本地 Git 主仓。研究目标是用代码变更定位受影响的故障恢复行为，再通过差分测试判断是否引入业务回归。截至 2026-12-11，三案例回放与阶段对齐已有首轮验收证据；M1 纯静态变更影响分析已完成 A+B 联合验收、双签复核（36/36 自动化测试通过）及 42 个跨库 Java 版本对盲测。当前里程碑转向 M2（有界 Java 路径条件求解及与 M1、运行回放的衔接）。
 
 - [进度与证据](docs/STATUS.md)
 - [M1 两人分工、交付和验收](docs/M1-PLAN.md)
@@ -12,7 +12,7 @@
 
 | 路径 | 内容 |
 |---|---|
-| [work/m1/](work/m1/) | 静态分析工具原型 |
+| [work/m1/](work/m1/) | M1 静态变更影响分析（A 源码差异与映射、B 字节码图与切片、测试与跨库盲测脚本） |
 | [work/harness/](work/harness/) | 本地固定服务端、运行记录与阶段对齐 |
 | [work/m2_pc_demo.py](work/m2_pc_demo.py) | 独立 Z3 路径条件示例 |
 | [docs/evidence/](docs/evidence/) | 已归档的验收记录与实验材料索引 |
@@ -47,4 +47,11 @@ $source = 'okhttp/src/main/java/okhttp3/internal/http/StreamAllocation.java'
   -ClassName okhttp3.internal.http.StreamAllocation -Method isRecoverable
 ```
 
-两个分析原型的 UTF-8 报告写入 `work/m1/out/reports/`。回放使用 Python 3.10+ 运行 `python work/harness/python/run_all.py`，输出写入 `work/harness/runs/`。Z3 示例使用安装了 `z3-solver` 的 Python 运行 `python work/m2_pc_demo.py`。
+两个分析原型的 UTF-8 报告写入 `work/m1/out/reports/`。运行完整 M1 自动化测试与归档核验：
+
+```powershell
+python -m unittest discover -s work/m1 -p 'test_*.py' -v
+python work/m1/verify_b_evidence.py --statement-evidence docs/evidence/m1/statement-evidence.json
+```
+
+完整 M1 联调与跨库盲测入口见 [M1 说明](work/m1/README.md) 与 [B 模块代码导读](work/m1/B-GUIDE.md)。回放使用 Python 3.10+ 运行 `python work/harness/python/run_all.py`，输出写入 `work/harness/runs/`。Z3 示例使用安装了 `z3-solver` 的 Python 运行 `python work/m2_pc_demo.py`。

@@ -7,11 +7,10 @@
 
 ---
 
-## 一、实验定位与数据隔离说明
+## 一、实验定位与评估范围说明
 
-1. **调试集与验证集隔离**：
-   - M1 开发与双签复核阶段全程仅使用 OkHttp 3.2.0 的 2 个历史提交（引入 `3b44fa37^ → 3b44fa37`、修复 `51e4e398^ → 51e4e398`）及最小合成单测，该部分为 **M1 调试集（Dev Set）**。
-   - 本次从外部数据集 `http-upgrade-tasks-v0.6.zip` 提取的全部 **42 个 Java 依赖版本对**（对应 110 条可执行消费者升级任务，涵盖 Apache HttpClient 4.x、Apache HttpClient 5.x、OkHttp 3.x 三个独立库系、跨越 `4.0.1` 至 `5.2.1` 共 30 个上游发布 tag）不参与任何库级特判或参数调优，作为 **跨库留出验证集（Held-out Validation Set）** 直接运行 M1。
+1. **评估样本范围**：
+   - 本次从 `http-upgrade-tasks-v0.6.zip` 提取全部 **42 个 Java 依赖版本对**（对应 110 条可执行消费者升级任务，涵盖 Apache HttpClient 4.x、Apache HttpClient 5.x、OkHttp 3.x 三个独立库系、跨越 `4.0.1` 至 `5.2.1` 共 30 个上游发布 tag），未添加任何库级特判或参数调优，直接运行 M1。
 2. **评估目标边界**：
    - 数据集 `summary.json` 明确记录 `independent_fault_recovery_regressions_confirmed = 0`，因此本次盲测用于验证 **M1 静态分析的跨库工程稳定性、同源构建与建图成功率、语句定位与可执行种子覆盖率、切片裁剪率、异常边与外层守卫保留以及结构不变量（孤立 `CALL_OUTCOME = 0`）**，不据此宣称恢复回归缺陷召回率。
 3. **语言边界显式记录**：
@@ -31,25 +30,25 @@
 ### 核心结论
 
 1. **跨库稳定性与零回归**：42/42 个版本对（含 30 个独立上游 tag）全部通过 `javac --release 8 -g -proc:none` 同源编译、清单 SHA-256 核验（`ARTIFACT_PROVENANCE_DECLARED`）与 Soot CFG/PDG 建图，无一崩溃；全部 **225,215** 个受影响锚点中 **孤立 `CALL_OUTCOME` 为 0**。
-2. **可执行语句映射跨库高度一致**：剔除 `STRUCTURAL_ONLY` 后，三大库系的可执行语句双侧定位率分别为 **99.51% / 99.52% / 99.55%**（合计 **99.52%**），与 OkHttp 3.2.0 调试集上的 **99.6%** 高度一致。
+2. **可执行语句映射跨库高度一致**：剔除 `STRUCTURAL_ONLY` 后，三大库系的可执行语句双侧定位率分别为 **99.51% / 99.52% / 99.55%**（合计 **99.52%**），与 OkHttp 3.2.0 历史提交对上的 **99.6%** 高度一致。
 3. **具体方法可执行 `CODE` 种子覆盖达 98.29%**：
    - 全量主代码 `CODE` 变更侧共 **83,801**，排除无所属方法的类/接口常量变更（`no_method = 12,621`）和不在图中的抽象/接口方法（`method_not_in_graph = 2,669`）后，具体方法内共 **68,511** 侧，其中 **60,908** 侧取得切片种子（直接 Jimple **54,293**，含 `LAMBDA_SYNTHETIC` **223** 与 `BYTECODE_INVOCATION` **29**；声明证据 **6,615**）。
    - 具体方法内未命中种子的 **7,603** 侧按互斥 AST 类别拆分为：注解 **3,988**（`@Override` / `@Deprecated` 等）、结构外壳 **1,956**（`STRUCTURAL_ONLY` 及 `Block` / `TryStatement` / `SwitchCase` / `CatchClause` / `EmptyStatement`）、修饰符与类型签名 **601**（如 `final` 类方法头删冗余 `final`），以及真实可执行残余 **1,058**。剔除不产生可执行字节码的纯语法/外壳节点后，三大库系可执行 `CODE` 种子覆盖率分别为 **`httpclient` 98.67% / `httpclient5` 94.20% / `okhttp` 99.21%**（合计 **98.29%**）。
 4. **切片裁剪与守卫/异常边保留**：在无 hook 表盲测模式下，平均后向切片裁剪率达 **97.20%**（区间 85.46%–99.57%），同时 **93.61%** 的受影响锚点保留外层控制守卫（`guards_by_port`）、**81.84%** 保留异常传播边（`CAUGHT_VALUE` / `EXCEPTION_RETURN` / `EXCEPTION_VALUE`）。
 
-### 可执行 `CODE` 种子残余项（1,058 侧）成因拆解
+### 可执行 `CODE` 种子残余项（1,058 侧）成因拆解与缺口标注
 
-对上述具体方法可执行 `CODE` 种子中未命中的全部 **1,058** 侧（占 61,966 侧可执行分母的 **1.71%**，其中 `httpclient` 690、`httpclient5` 335、`okhttp` 33）逐条关联 AST 节点类型、源码上下文与 Jimple 方法行号表进行互斥归类，结果如下：
+对上述具体方法可执行 `CODE` 种子中未命中的全部 **1,058** 侧（占 61,966 侧可执行分母的 **1.71%**，其中 `httpclient` 690、`httpclient5` 335、`okhttp` 33）逐条关联 AST 节点类型、源码上下文与 Jimple 方法行号表进行互斥归类，并显式标注哪些属于当前 M1 已知能力缺口：
 
-| 成因类别 | 数量 | 占 1,058 比例 | 库分布（`hc4` / `hc5` / `okhttp`） | 典型源码实例与机制说明 |
-|---|---:|---:|---:|---|
-| 1. 多行实参/链式子表达式行号偏移 | **906** | **85.6%** | 562 / 317 / 27 | 如 `httpclient5` `RequestConfig.java:71` 多行 `this(...)` 实参列表中的字面量/常量参数（`SimpleName` 496、`ClassInstanceCreation` 132、`QualifiedName` 85、`StringLiteral` 56、`NullLiteral` 44 等）；`javac` 将整条调用的行号标在起止行，中间实参行无独立行号表项。这也是 `httpclient5` 可执行种子覆盖（94.20%）略低于 `okhttp`（99.21%）的主因（317/335 属此类）。 |
-| 2. 语句级编译/IR 折叠与前导注解声明偏移 | **99** | **9.4%** | 93 / 0 / 6 | ① 前导 `@SuppressWarnings` 注解或 `=` 后换行的局部声明（`VariableDeclarationStatement` 49，如 `CloneUtils.java:58`，AST 起始行落在注解行而字节码在下一行）；② `break;` / `continue;`（36 + 5，如 `URIUtils.java:354`）在 Jimple CFG 中折叠进条件分支的 `goto` 目标，无独立单元；③ 其余折行/常量折叠表达式语句（`ExpressionStatement` 9）。 |
-| 3. 方法体首行偏移（早于方法最小 Jimple 行号） | **35** | **3.3%** | 29 / 6 / 0 | 如 `BasicHttpClientConnectionManager.java:480` 的方法体首行多行链式调用（`MethodInvocation` 2、`SimpleName` 20）及首句前导注解声明（`VariableDeclarationStatement` 13），AST 起始行早于 Soot 为该方法保留的最小 Jimple 行号。 |
-| 4. 匿名类声明外壳 | **10** | **0.9%** | 6 / 4 / 0 | 如 `PoolingAsyncClientConnectionManager.java:404/459` 的 `AnonymousClassDeclaration` 类型声明外壳，其内部方法体编译在独立 `$1` 类中。 |
-| 5. Lambda 内前导注解声明 | **4** | **0.4%** | 0 / 4 / 0 | `MinimalH2AsyncClient.java:140` / `MinimalHttpAsyncClient.java:275`：Lambda 体内带 `@SuppressWarnings("deprecation")` 的局部声明，AST 起点在注解行，字节码在下一行。 |
-| 6. 同行嵌套 Lambda 歧义（保守跳过） | **4** | **0.4%** | 0 / 4 / 0 | `MinimalH2AsyncClient.java:249`（`cancellable.setDependency(() -> sessionFuture.cancel(true));`）：外层 Lambda 与内层单行 Lambda 共用同一源码行，命中 2 个 `lambda$*` 合成方法，按唯一匹配原则保守不猜测。 |
-| **合计** | **1,058** | **100.0%** | **690 / 335 / 33** | 全部 1,058 侧均可由编译期行号表归属、IR 折叠或保守唯一性约束解释，无异常漏建图或未解释错误。 |
+| 成因类别 | 数量 | 占 1,058 比例 | 库分布（`hc4` / `hc5` / `okhttp`） | 是否属当前 M1 缺口 | 典型源码实例与机制说明 |
+|---|---:|---:|---:|---|---|
+| 1. 多行实参/链式子表达式行号偏移 | **906** | **85.6%** | 562 / 317 / 27 | **是（已知缺口，可能漏种子）** | 如 `httpclient5` `RequestConfig.java:71` 多行 `this(...)` 实参列表中的字面量/常量参数（`SimpleName` 496、`ClassInstanceCreation` 132、`QualifiedName` 85、`StringLiteral` 56、`NullLiteral` 44 等）；`javac` 将整条调用的行号标在起止行，中间实参行无独立行号表项。当前尚未实现向所在多行语句起止行的回退，若一次升级仅修改中间实参行，该变更会漏掉切片种子。这也是 `httpclient5` 可执行种子覆盖（94.20%）低于 `okhttp`（99.21%）的主因（317/335 属此类）。 |
+| 2. 语句级编译/IR 折叠与前导注解声明偏移 | **99** | **9.4%** | 93 / 0 / 6 | **部分是缺口（58 缺口 / 41 非缺口）** | **缺口（58）**：前导 `@SuppressWarnings` 注解或 `=` 后换行的局部声明（`VariableDeclarationStatement` 49，如 `CloneUtils.java:58`，AST 起始行落在注解/声明头行而字节码在下一行）及折行表达式语句（`ExpressionStatement` 9），缺少语句范围回退，可能漏种子；**非缺口（41）**：`break;` / `continue;`（36 + 5，如 `URIUtils.java:354`）在 Jimple CFG 中折叠进条件分支的 `goto` 目标，无独立单元。 |
+| 3. 方法体首行偏移（早于方法最小 Jimple 行号） | **35** | **3.3%** | 29 / 6 / 0 | **是（已知缺口，可能漏种子）** | 如 `BasicHttpClientConnectionManager.java:480` 的方法体首行多行链式调用（`MethodInvocation` 2、`SimpleName` 20）及首句前导注解声明（`VariableDeclarationStatement` 13），AST 起始行早于 Soot 为该方法保留的最小 Jimple 行号且未被现有首行单调用 `BYTECODE_INVOCATION` 覆盖，需通过语句范围回退补齐。 |
+| 4. 匿名类声明外壳 | **10** | **0.9%** | 6 / 4 / 0 | **否（类型外壳）** | 如 `PoolingAsyncClientConnectionManager.java:404/459` 的 `AnonymousClassDeclaration` 类型声明外壳，其内部方法体编译在独立 `$1` 类中并按内部方法分析。 |
+| 5. Lambda 内前导注解声明 | **4** | **0.4%** | 0 / 4 / 0 | **是（已知缺口，可能漏种子）** | `MinimalH2AsyncClient.java:140` / `MinimalHttpAsyncClient.java:275`：Lambda 体内带 `@SuppressWarnings("deprecation")` 的局部声明，AST 起点在注解行，字节码在下一行，需通过语句范围回退补齐。 |
+| 6. 同行嵌套 Lambda 歧义（保守跳过） | **4** | **0.4%** | 0 / 4 / 0 | **是（保守边界，可能漏种子）** | `MinimalH2AsyncClient.java:249`（`cancellable.setDependency(() -> sessionFuture.cancel(true));`）：外层 Lambda 与内层单行 Lambda 共用同一源码行，命中 2 个 `lambda$*` 合成方法；当前按唯一匹配原则保守跳过，后续可结合列位置或调用目标消歧。 |
+| **合计** | **1,058** | **100.0%** | **690 / 335 / 33** | **1,007 属已知缺口或保守边界 / 51 非缺口** | 其中 **1,003 侧**（第 1、3、5 类及第 2 类中 58 侧）共因均为缺少向所在多行语句起止行的回退机制（`ENCLOSING_STATEMENT`），另 **4 侧**属同行嵌套 Lambda 保守跳过；其余 **51 侧**（`break`/`continue` CFG 折叠 41 + 匿名类外壳 10）属 IR/语法结构固有特性。 |
 
 ---
 

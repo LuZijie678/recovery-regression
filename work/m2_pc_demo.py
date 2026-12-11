@@ -16,7 +16,7 @@
 
 脚本末尾带自检：每组查询的期望 sat/unsat 与实际不符会直接报错。
 """
-from z3 import *
+from z3 import And, Bool, Implies, Int, Not, Solver, sat, unsat
 
 # ---------------------------------------------------------------------------
 # 变量
@@ -120,7 +120,7 @@ def run(tag, cons, extra=None, expect=None):
                and d[k] != d['fault_withhold_response']]
         if bad:
             stage = {"True": "发送后读超时", "False": "连接阶段超时"}
-            f = d.get('fault_withhold_response')
+            f = d.get('fault_withhold_response', '?')
             print(f"    ^ 该解不可复现：故障配置是{stage.get(f, '?')}，"
                   f"但模型给旧版安排的是{stage.get(d.get('after_send0', '?'), '?')}、"
                   f"新版是{stage.get(d.get('after_send1', '?'), '?')}。"

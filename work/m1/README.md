@@ -26,7 +26,7 @@ python work/m1/test_change_set.py -v
 
 JDT 前端使用 Java 14 语法配置，检测到超出范围或语法解析失败时输出 `SOURCE_PARSE_FAILED`。局部类和匿名类的 JVM 二进制名留作未解析。产生字节码的静态初始化定位到 `<clinit>()V`，实例初始化在有唯一直接执行的构造器时定位到对应的 `<init>`。如果有多个这样的构造器，保留 `<init>`、空描述符和诊断。
 
-Git 模式用提交差异的增删行约束输出。`if` 同级语句可用唯一相同的条件建立对应。缺少语句或守卫上下文支持的 GumTree 候选会保留诊断，并从对应关系和双侧变更中排除。
+Git 模式用提交差异的增删行约束输出。`if` 同级语句可用唯一相同的条件建立对应。缺少语句或守卫上下文支持的 GumTree 候选会保留诊断，并从对应关系和双侧变更中排除。A 同时按侧输出 `IF_HEADER` / `STRUCTURAL_ONLY` 角色、`*_in_lambda`（Java 8 Lambda 体内标记）、多行声明/调用/返回语句的 `*_source_invocation` 提示以及声明目标 `declaration_targets`（`METHOD_ENTRY`、`FIELD_ACCESS`、`LOCAL_DEFINITION`），字段语义见 [接口契约](../../docs/M1-CONTRACT.md)。
 
 ## 运行 B 与 A+B 联调
 
@@ -35,9 +35,9 @@ Git 模式用提交差异的增删行约束输出。`if` 同级语句可用唯�
 ```powershell
 python work/m1/prepare_b_assets.py
 ./tools/m1.ps1 -Action Build
-python work/m1/test_program_analysis.py -v
+python -m unittest discover -s work/m1 -p 'test_*.py' -v
 ./work/m1/run_b_history.ps1 -Pair both
 python work/m1/verify_b_evidence.py --root work/m1/out/b-history
 ```
 
-[B 模块使用与代码导读](B-GUIDE.md)包含直接读取 A 输出的命令、源码到 Jimple 的映射规则、调用深度和逐锚点切片的读法。[历史验收记录](../../docs/evidence/m1/dependence-slicing.md)包含两份完整归档和可复查的重试守卫。
+当前自动化测试共 36 项（A 侧 `test_change_set.py` 17 项 + B 侧 `test_program_analysis.py` 19 项）。[B 模块使用与代码导读](B-GUIDE.md)包含直接读取 A 输出的命令、源码到 Jimple 的映射规则、调用深度和逐锚点切片的读法。[历史验收记录](../../docs/evidence/m1/dependence-slicing.md)包含两份完整归档和可复查的重试守卫；跨库 42 个 Java 版本对的无特判盲测脚本与结果见 `build_library_snapshot.py`、`eval_blind_pairs.py` 与 [跨库盲测报告](../../docs/evidence/m1/blind-cross-library-20261209.md)。

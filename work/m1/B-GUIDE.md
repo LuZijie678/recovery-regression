@@ -24,8 +24,7 @@ $env:JAVA_HOME = Split-Path (Split-Path (Get-Command javac).Source)
 & "$env:JAVA_HOME/bin/java.exe" -version
 python work/m1/prepare_b_assets.py
 ./tools/m1.ps1 -Action Build
-python work/m1/test_change_set.py -v
-python work/m1/test_program_analysis.py -v
+python -m unittest discover -s work/m1 -p 'test_*.py' -v
 ```
 
 `Build` 分别用 GumTree 和 Soot 的类路径编译两组 Java 类，写到 `work/m1/out/classes`。B 使用锁定的 Soot 4.5.0 all JAR，Python 只用标准库。依赖齐备后可用 `python work/m1/prepare_b_assets.py --check` 离线校验。使用历史归档的四个 JAR 的重建方式和实际哈希见验收记录。
@@ -69,7 +68,7 @@ python work/m1/verify_b_evidence.py --root work/m1/out/b-history `
 | 2　异常 CFG | `JimpleGraph.method` | 用 Soot 的 `ExceptionalUnitGraph` 取正常、分支及异常后继。记录 if 的两个结果、switch 的 case/default、异常表、捕获点与未捕获出口。正常返回也有独立出口。 |
 | 3　受限调用关系 | `JimpleGraph.call`、`dependence.Graph.link_calls` | 用二进制类名、方法名与完整 JVM 描述符区分重载。直接调用解析到具体目标，虚调用枚举选定接收类的可能实现。每个调用点同时保存声明目标、解析方式、候选目标与有方法体的目标。 |
 | 4　语句级 PDG | `Graph.add_method`、`control_dependences` | Soot 的 reaching definitions 连接局部变量定义与使用。在含异常边的 CFG 上用后支配关系计算控制依赖。字段按声明签名、数组按一个可能别名集合做保守分析。 |
-| 5　定位 A 的锚点 | `analyze_changes.locate` | 用版本侧、类、方法、描述符、源码行匹配。ADD 取新侧，DELETE 取旧侧，UPDATE/MOVE 取各个可用侧。COMMENT 继续出现在报告中。未能映射时查看对应的 `change_id` 或 `mapping_index` 诊断。 |
+| 5　定位 A 的锚点 | `analyze_changes.locate` | 用版本侧、类、方法、描述符、源码行（或形参索引）匹配；支持 `IF_HEADER_EXCLUDES_HANDLER` 排除同源码行 `@caughtexception` 处理器、`LAMBDA_SYNTHETIC` 定位 Java 8 `lambda$*` 合成方法、`BYTECODE_INVOCATION` 按字节码调用行补齐多行声明/调用/返回语句，以及无直接 Jimple 时的 `declaration_targets`（`METHOD_ENTRY` / `FIELD_ACCESS` / `LOCAL_DEFINITION`）。ADD 取新侧，DELETE 取旧侧，UPDATE/MOVE 取各个可用侧。COMMENT 继续出现在报告中。未能映射时查看对应的 `change_id` 或 `mapping_index` 诊断。 |
 | 6　变更驱动切片 | `Graph.walk`、`slice_anchors`、`witness` | 先对每个变更做前向搜索，再对每个命中的调用、逸出 throw 或方法异常出口独立做后向搜索。调用点栈用于匹配进入和返回。每个变更到锚点保存一条可逐边复核的证据。 |
 | 7　阶段和交接 | `stages`、`analyze_side`、`main` | 两侧分别读仓库 hook 表，匹配方法入口、正常返回或第一个形参。阶段按规范名和模式对照。报告将节点、变更、阶段和诊断关联，再写入同目录临时文件并替换输出。 |
 
@@ -95,8 +94,8 @@ python work/m1/verify_b_evidence.py --root work/m1/out/b-history `
 ## 分析范围与排错
 
 - **范围。** 默认选择 A 的代码位置、语句映射及本侧 hook 中出现的类，分析这些类在目标 JAR 内的具体方法。可重复传 `--old-owner` 或 `--new-owner` 纳入其他调用者或接收类。每侧可重复传 `--old-classpath` 或 `--new-classpath` 提供符号解析所需的依赖。
-- **保守近似。** 入口会影响整个被调用方法。一个参数变化也可能使分析保留多个语句。字段处理采用弱更新，可能混合同名字段的不同实例；数组采用统一的可能别名集合。跨多个间接调用、兄弟调用、并发、反射或第三方方法的堆副作用覆盖有限。未展开调用的输入与结果之间有 `UNKNOWN_CALL_SUMMARY`，涉及的结果保留 `CALL_TARGET_INCOMPLETE`；已解析直接调用在跨方法边触达 `DEPTH_LIMIT` 时由 `DEPTH_CUTOFF_SUMMARY` 维持调用点与 `CALL_OUTCOME` 的过程内连通，避免后向切片只留结果节点而丢失调用点及局部守卫。正常结果与异常完成在调用的结果节点合流，可能扩大切片。JVM 通用后台错误集合不单独作为每一条指令的异常出口。
-- **没有源码行。** `SOURCE_LINE_UNMAPPED` 表示该方法没有这一行的 Jimple 标签。常见原因有调试信息缺失以及编译器或前端合并语句。先核对同次 JAR，随后可用 `javap -p -s -l -classpath <jar> <类名>` 检查方法描述符及行号表。一般保留同一行候选。A 对独占一行的 if 条件头提供源码角色后，B 可从含判断的候选中排除经异常表确认的捕获入口。原始候选仍可复核。
+- **保守近似。** 入口会影响整个被调用方法。一个参数变化也可能使分析保留多个语句。字段处理采用弱更新，可能混合同名字段的不同实例；数组采用统一的可能别名集合。跨多个间接调用、兄弟调用、并发、反射或第三方方法的堆副作用覆盖有限。`invokedynamic` 调用边记为 `UNRESOLVED`（Lambda 体内变更通过 `LAMBDA_SYNTHETIC` 直接定位合成方法体）。未展开调用的输入与结果之间有 `UNKNOWN_CALL_SUMMARY`，涉及的结果保留 `CALL_TARGET_INCOMPLETE`；已解析直接调用在跨方法边触达 `DEPTH_LIMIT` 时由 `DEPTH_CUTOFF_SUMMARY` 维持调用点与 `CALL_OUTCOME` 的过程内连通，避免后向切片只留结果节点而丢失调用点及局部守卫。正常结果与异常完成在调用的结果节点合流，可能扩大切片。JVM 通用后台错误集合不单独作为每一条指令的异常出口。
+- **没有源码行。** `SOURCE_LINE_UNMAPPED` 表示该方法没有这一行的 Jimple 标签。常见原因有调试信息缺失、多行实参/链式调用中间行或前导注解行号偏移（跨库盲测中已标注为当前缺口，缺少 `ENCLOSING_STATEMENT` 语句范围回退）以及编译器或前端合并语句。先核对同次 JAR，随后可用 `javap -p -s -l -classpath <jar> <类名>` 检查方法描述符及行号表。一般保留同一行候选。A 对独占一行的 if 条件头提供源码角色后，B 可从含判断的候选中排除经异常表确认的捕获入口。原始候选仍可复核。
 - **工件混用。** `ARTIFACT_HASH_MISMATCH` 会让该侧停止。应取与 A 的报告配套的 JAR，或用同一组新构建的清单和 JAR 重跑 A+B。缺少 Git 溯源时可以调试，报告会携带 `VERSION_PROVENANCE_UNAVAILABLE`。
 - **阶段映射。** `CONNECT` 的候选边界为 `during_connect`；`READ_RESP` 可提示 `after_request_body_read`、`during_response_body` 两个服务端候选。其他匹配的 hook 可有阶段但无具体边界。候选来自匹配 hook 在该锚点切片中出现，或锚点有该已解析调用目标。运行时序号 `logical / attempt`、故障动作和因果顺序由 harness 核对。一侧 hook 缺失或未能关联锚点时可见 `NO_CORRESPONDENCE`。
 - **验收职责。** B 的受控与历史检查可自动重跑。A、B 应对同一份归档交叉审核提交/JAR、源码变更和守卫，再按 M1 计划合并。后续路径条件求解和业务回归判定使用下游里程碑的证据。
