@@ -234,7 +234,8 @@ def main():
                 classpath = getattr(options, f'{side}_classpath')
                 # Source bindings take their dependencies from the explicit, side-specific classpath.
                 request[side] = dict(root=str(root), source_roots=source_roots,
-                                     classpath=[str(path.resolve(strict=True)) for path in classpath])
+                                     classpath=[str(path.resolve(strict=True)) for path in classpath],
+                                     jar=str(jar.resolve(strict=True)) if jar else None)
                 indexes.append(index)
                 commits.append(commit)
             renames = git_renames(options.repo, *commits) if options.repo else []

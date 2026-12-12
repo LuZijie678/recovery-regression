@@ -24,7 +24,7 @@ python work/m1/test_change_set.py -v
 
 输出包含 `file_mappings`、`method_mappings` 和契约已有的 `changes`、`statement_mappings`、`diagnostics`。位置行和列均从 1 起算。源码行差异和 GumTree AST 共同约束变更位置。Javadoc、块注释和行注释用 `COMMENT` 标记。方法优先按类、方法名和 JVM 描述符匹配，描述符与其他重载的方法体证据冲突时报告 `METHOD_MAPPING_UNRESOLVED`。签名只增删一个参数且有唯一双向方法体证据时可跨签名匹配。类声明的相同文本以同类、同角色和唯一匹配为证据保留为对应节点。方法重命名时，相同方法体可作为 `MOVE_MAPPING_UNRESOLVED` 的候选证据。快照模式会识别唯一的字节相同文件搬迁，Git 模式还使用 Git 识别的重命名。
 
-JDT 前端使用 Java 14 语法配置，检测到超出范围或语法解析失败时输出 `SOURCE_PARSE_FAILED`。局部类和匿名类的 JVM 二进制名留作未解析。产生字节码的静态初始化定位到 `<clinit>()V`，实例初始化在有唯一直接执行的构造器时定位到对应的 `<init>`。如果有多个这样的构造器，保留 `<init>`、空描述符和诊断。
+JDT 前端使用 Java 14 语法配置，检测到超出范围或语法解析失败时输出 `SOURCE_PARSE_FAILED`。局部类和匿名类按 JDT 源码先序推算 `$1/$2` 与 `$1LocalClass`（含嵌套类型与枚举常量匿名体）JVM 二进制名；提供同侧 JAR 时，结合类表与字节码元数据（行号范围、超类/接口、非构造器方法签名，过滤 `ACC_SYNTHETIC`）交叉校验并回填，JAR 中缺失对应类时保持未解析。匿名类与局部类的构造器及实例初始化不猜测捕获参数描述符。其余类型中，产生字节码的静态初始化定位到 `<clinit>()V`，实例初始化在有唯一直接执行的构造器时定位到对应的 `<init>`；如果有多个这样的构造器，保留 `<init>`、空描述符和诊断。
 
 Git 模式用提交差异的增删行约束输出。`if` 同级语句可用唯一相同的条件建立对应。缺少语句或守卫上下文支持的 GumTree 候选会保留诊断，并从对应关系和双侧变更中排除。A 同时按侧输出 `IF_HEADER` / `STRUCTURAL_ONLY` 角色、`*_in_lambda`（Java 8 Lambda 体内标记）、多行声明/调用/返回语句的 `*_source_invocation`、语句范围 `*_enclosing_statement` 与间接种子提示 `*_seed_hint`，以及声明目标 `declaration_targets`（`METHOD_ENTRY`、`FIELD_ACCESS`、`LOCAL_DEFINITION`），字段语义见 [接口契约](../../docs/M1-CONTRACT.md)。
 
@@ -40,4 +40,4 @@ python -m unittest discover -s work/m1 -p 'test_*.py' -v
 python work/m1/verify_b_evidence.py --root work/m1/out/b-history
 ```
 
-当前自动化测试共 **45 项**（A 侧 `test_change_set.py` 17 项 + B 侧 `test_program_analysis.py` 28 项），间接种子核验逻辑在 `seed_evidence.py`。B 侧使用说明见 [B 模块使用与代码导读](B-GUIDE.md)；两组 OkHttp 历史归档与复核见 [历史验收记录](../../docs/evidence/m1/dependence-slicing.md)；跨库 42 个 Java 版本对的无特判盲测与 2026-12-12 种子定位复核（含剩余 36 侧说明）见 `build_library_snapshot.py`、`eval_blind_pairs.py` 与 [跨库盲测报告](../../docs/evidence/m1/blind-cross-library-20261209.md#未定位原因与处理建议)。
+当前自动化测试共 **53 项**（A 侧 `test_change_set.py` 19 项 + B 侧 `test_program_analysis.py` 29 项 + B 扩展 `test_b_extensions.py` 5 项），间接种子核验逻辑在 `seed_evidence.py`。B 侧使用说明见 [B 模块使用与代码导读](B-GUIDE.md)；两组 OkHttp 历史归档与复核见 [历史验收记录](../../docs/evidence/m1/dependence-slicing.md)；跨库 42 个 Java 版本对的无特判盲测与 2026-12-12 种子定位复核（含剩余 36 侧说明）见 `build_library_snapshot.py`、`eval_blind_pairs.py` 与 [跨库盲测报告](../../docs/evidence/m1/blind-cross-library-20261209.md#未定位原因与处理建议)。

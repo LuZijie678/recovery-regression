@@ -7,6 +7,8 @@ import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.matchers.Matchers;
 import com.github.gumtreediff.tree.Tree;
 import com.google.gson.*;
+import org.eclipse.jdt.core.dom.AbstractTypeDeclaration;
+import org.eclipse.jdt.core.dom.ASTNode;
 import org.eclipse.jdt.core.dom.Comment;
 import org.eclipse.jdt.core.dom.MethodInvocation;
 import org.eclipse.jdt.core.dom.ReturnStatement;
@@ -70,12 +72,14 @@ public final class ChangeSet {
     public static void main(String[] args) throws IOException {
         JsonObject request = new JsonParser().parse(Files.readString(Path.of(args[0]))).getAsJsonObject();
         ChangeSet result = new ChangeSet();
+        JarClassIndex oldJar = loadJar(request.getAsJsonObject("old"));
+        JarClassIndex newJar = loadJar(request.getAsJsonObject("new"));
         for (JsonElement item : request.getAsJsonArray("files")) {
             JsonArray file = item.getAsJsonArray();
             FilePair pair = new FilePair(string(file, 0), string(file, 1), string(file, 2));
             result.files.add(pair);
-            JavaSource old = result.read(request, "old", pair.old_path());
-            JavaSource next = result.read(request, "new", pair.new_path());
+            JavaSource old = result.read(request, "old", pair.old_path(), oldJar);
+            JavaSource next = result.read(request, "new", pair.new_path(), newJar);
             collectGuardLocations(old, result.oldGuardLocations);
             collectGuardLocations(next, result.newGuardLocations);
             collectStructuralLocations(old, result.oldStructuralLocations);
@@ -172,10 +176,15 @@ public final class ChangeSet {
         return values;
     }
 
-    private JavaSource read(JsonObject request, String side, String path) throws IOException {
+    private static JarClassIndex loadJar(JsonObject side) throws IOException {
+        if (side == null || !side.has("jar") || side.get("jar").isJsonNull()) return JarClassIndex.EMPTY;
+        return JarClassIndex.load(Path.of(side.get("jar").getAsString()));
+    }
+
+    private JavaSource read(JsonObject request, String side, String path, JarClassIndex jarIndex) throws IOException {
         if (path == null) return null;
         try {
-            return new JavaSource(request.getAsJsonObject(side), path);
+            return new JavaSource(request.getAsJsonObject(side), path, jarIndex);
         } catch (JavaSource.SourceSyntaxException error) {
             note("SOURCE_PARSE_FAILED", side.toUpperCase(Locale.ROOT), error.getMessage(), null,
                     new Location(path, null, null, null, error.line > 0 ? error.line : null, null));
@@ -717,15 +726,17 @@ public final class ChangeSet {
         Tree left = old.ownerOf(before);
         Tree right = next.ownerOf(after);
         if (left == null || right == null) return left == right;
-        String leftName = JavaSource.binaryName(old.owners.get(left));
-        return leftName != null && leftName.equals(JavaSource.binaryName(next.owners.get(right)));
+        String leftName = old.binaryName(old.owners.get(left));
+        return leftName != null && leftName.equals(next.binaryName(next.owners.get(right)));
     }
 
     private static Map<String, Tree> namedTypes(JavaSource source, Set<Tree> nodes) {
         Map<String, Tree> result = new LinkedHashMap<>();
         for (Tree node : source.root.preOrder()) {
             if (!nodes.contains(node)) continue;
-            String name = JavaSource.binaryName(source.owners.get(node));
+            ASTNode owner = source.owners.get(node);
+            if (!(owner instanceof AbstractTypeDeclaration)) continue;
+            String name = source.binaryName(owner);
             if (name != null) result.put(name, node);
         }
         return result;

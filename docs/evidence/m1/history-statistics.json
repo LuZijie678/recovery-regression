@@ -14,35 +14,35 @@
     },
     "statement_pairs": {
       "main": {
-        "total": 1189,
-        "both_located": 1141,
-        "both_single": 284,
-        "multiple": 857,
-        "unlocated": 48,
+        "total": 1216,
+        "both_located": 1165,
+        "both_single": 290,
+        "multiple": 875,
+        "unlocated": 51,
         "bytecode_recovered": 3,
-        "structural": 43,
-        "executable_total": 1146,
-        "executable_both_located": 1141,
+        "structural": 46,
+        "executable_total": 1170,
+        "executable_both_located": 1165,
         "executable_unlocated": 5,
         "compiler_or_ir_non_direct": {
           "folded_boolean": 3,
           "finally_inlined_continue": 2
         },
-        "jimple_locatable_total": 1141,
-        "jimple_locatable_both_located": 1141,
+        "jimple_locatable_total": 1165,
+        "jimple_locatable_both_located": 1165,
         "unexplained_unlocated": 0
       },
       "test": {
-        "total": 2635,
+        "total": 2719,
         "both_located": 0,
         "both_single": 0,
         "multiple": 0,
-        "unlocated": 2635,
+        "unlocated": 2719,
         "bytecode_recovered": 0,
-        "structural": 94,
-        "executable_total": 2541,
+        "structural": 97,
+        "executable_total": 2622,
         "executable_both_located": 0,
-        "executable_unlocated": 2541
+        "executable_unlocated": 2622
       }
     },
     "change_location_sides": {
@@ -97,24 +97,24 @@
     },
     "graphs": {
       "old": {
-        "methods": 221,
-        "pdg_nodes": 7159,
-        "exception_edges": 738,
-        "affected_anchors": 476
+        "methods": 377,
+        "pdg_nodes": 10097,
+        "exception_edges": 768,
+        "affected_anchors": 524
       },
       "new": {
-        "methods": 216,
-        "pdg_nodes": 7087,
-        "exception_edges": 745,
-        "affected_anchors": 458
+        "methods": 372,
+        "pdg_nodes": 10025,
+        "exception_edges": 775,
+        "affected_anchors": 501
       }
     },
     "diagnostics": {
-      "total": 9606,
-      "test_related": 5346,
-      "analysis_limits": 3754,
+      "total": 10670,
+      "test_related": 5566,
+      "analysis_limits": 4502,
       "informational": 3,
-      "other": 503
+      "other": 599
     }
   },
   "fix": {
@@ -132,35 +132,35 @@
     },
     "statement_pairs": {
       "main": {
-        "total": 785,
-        "both_located": 748,
-        "both_single": 217,
-        "multiple": 531,
-        "unlocated": 37,
+        "total": 808,
+        "both_located": 769,
+        "both_single": 223,
+        "multiple": 546,
+        "unlocated": 39,
         "bytecode_recovered": 2,
-        "structural": 34,
-        "executable_total": 751,
-        "executable_both_located": 748,
+        "structural": 36,
+        "executable_total": 772,
+        "executable_both_located": 769,
         "executable_unlocated": 3,
         "compiler_or_ir_non_direct": {
           "folded_boolean": 1,
           "finally_inlined_continue": 2
         },
-        "jimple_locatable_total": 748,
-        "jimple_locatable_both_located": 748,
+        "jimple_locatable_total": 769,
+        "jimple_locatable_both_located": 769,
         "unexplained_unlocated": 0
       },
       "test": {
-        "total": 924,
+        "total": 979,
         "both_located": 0,
         "both_single": 0,
         "multiple": 0,
-        "unlocated": 924,
+        "unlocated": 979,
         "bytecode_recovered": 0,
-        "structural": 23,
-        "executable_total": 901,
+        "structural": 26,
+        "executable_total": 953,
         "executable_both_located": 0,
-        "executable_unlocated": 901
+        "executable_unlocated": 953
       }
     },
     "change_location_sides": {
@@ -215,24 +215,24 @@
     },
     "graphs": {
       "old": {
-        "methods": 123,
-        "pdg_nodes": 4179,
-        "exception_edges": 535,
-        "affected_anchors": 262
+        "methods": 270,
+        "pdg_nodes": 7444,
+        "exception_edges": 566,
+        "affected_anchors": 264
       },
       "new": {
-        "methods": 123,
-        "pdg_nodes": 4189,
-        "exception_edges": 535,
-        "affected_anchors": 262
+        "methods": 270,
+        "pdg_nodes": 7454,
+        "exception_edges": 566,
+        "affected_anchors": 264
       }
     },
     "diagnostics": {
-      "total": 3967,
-      "test_related": 1865,
-      "analysis_limits": 2000,
+      "total": 4977,
+      "test_related": 2009,
+      "analysis_limits": 2860,
       "informational": 6,
-      "other": 96
+      "other": 102
     }
   }
 }

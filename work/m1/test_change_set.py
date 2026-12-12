@@ -419,6 +419,167 @@ class ChangeSetTests(unittest.TestCase):
             by_line[9].get('new_source_invocation'),
         )
 
+    def test_anonymous_and_local_class_binary_names_and_nesting(self):
+        old_src = (
+            'package p;\n'
+            'enum E {\n'
+            '  A { int f() { return 1; } },\n'
+            '  B { int f() { return 2; } };\n'
+            '  abstract int f();\n'
+            '}\n'
+            'class Outer {\n'
+            '  Runnable field = new Runnable() {\n'
+            '    public void run() { int a = 1; }\n'
+            '  };\n'
+            '  void m1(int cap) {\n'
+            '    class Local {\n'
+            '      Local() {}\n'
+            '      class Member {\n'
+            '        int z() { return 1; }\n'
+            '      }\n'
+            '      int g() {\n'
+            '        Runnable inner = new Runnable() {\n'
+            '          public void run() { int b = 1; }\n'
+            '        };\n'
+            '        return cap;\n'
+            '      }\n'
+            '    }\n'
+            '    class Other {\n'
+            '      int h() { return 1; }\n'
+            '    }\n'
+            '    Runnable r = new Runnable() {\n'
+            '      public void run() {\n'
+            '        class InAnon {\n'
+            '          int q() { return 1; }\n'
+            '        }\n'
+            '        Runnable nested = new Runnable() {\n'
+            '          public void run() { int c = 1; }\n'
+            '        };\n'
+            '      }\n'
+            '    };\n'
+            '    Runnable lam = () -> {\n'
+            '      Runnable inLam = new Runnable() {\n'
+            '        public void run() { int d = 1; }\n'
+            '      };\n'
+            '    };\n'
+            '  }\n'
+            '  void m2() {\n'
+            '    class Local {\n'
+            '      int k() { return 1; }\n'
+            '    }\n'
+            '  }\n'
+            '}\n'
+        )
+        new_src = (old_src
+                   .replace('return 1;', 'return 10;')
+                   .replace('int a = 1;', 'int a = 2;')
+                   .replace('int b = 1;', 'int b = 2;')
+                   .replace('int c = 1;', 'int c = 2;')
+                   .replace('int d = 1;', 'int d = 2;')
+                   .replace('Local() {}', 'Local() { int init = 1; }'))
+        old, new = self.work / 'old', self.work / 'new'
+        for directory, source in [(old, old_src), (new, new_src)]:
+            pkg = directory / 'p'
+            pkg.mkdir(parents=True)
+            (pkg / 'Outer.java').write_text(source, encoding='utf-8')
+        result = self.run_changes(old, new)
+        mapped = {
+            (row['new_location']['binary_class_name'], row['new_location']['method_name'],
+             row['new_location']['method_descriptor'])
+            for row in result['method_mappings']
+        }
+        expected_methods = {
+            ('p.E$1', 'f', '()I'),
+            ('p.E$2', 'f', '()I'),
+            ('p.Outer$1', 'run', '()V'),
+            ('p.Outer$1Local', 'g', '()I'),
+            ('p.Outer$1Local$Member', 'z', '()I'),
+            ('p.Outer$1Local$1', 'run', '()V'),
+            ('p.Outer$1Other', 'h', '()I'),
+            ('p.Outer$2', 'run', '()V'),
+            ('p.Outer$2$1InAnon', 'q', '()I'),
+            ('p.Outer$2$1', 'run', '()V'),
+            ('p.Outer$3', 'run', '()V'),
+            ('p.Outer$2Local', 'k', '()I'),
+        }
+        self.assertTrue(expected_methods <= mapped, f'missing: {expected_methods - mapped}')
+        # Local class constructors capture outer/local values; their JVM descriptor must remain unresolved.
+        local_ctor_edits = [
+            row for row in result['changes']
+            if row['new_location'] and row['new_location']['binary_class_name'] == 'p.Outer$1Local'
+            and row['new_location']['method_name'] == '<init>'
+        ]
+        self.assertTrue(local_ctor_edits)
+        self.assertTrue(all(row['new_location']['method_descriptor'] is None for row in local_ctor_edits))
+
+    def test_jar_cross_check_resolves_reordered_anonymous_and_skips_missing(self):
+        old_src = (
+            'package p;\n'
+            'enum Kind { A, B }\n'
+            'public class Chain {\n'
+            '  void call(Runnable r) { r.run(); }\n'
+            '  void test(Kind k) {\n'
+            '    switch (k) {\n'
+            '      case A: break;\n'
+            '      case B: break;\n'
+            '    }\n'
+            '    class UnusedLocal {\n'
+            '      int v() { return 1; }\n'
+            '    }\n'
+            '    new Chain() { int tag() { return 1; } }.call(new Runnable() { public void run() { int x = 1; } });\n'
+            '  }\n'
+            '}\n'
+        )
+        new_src = old_src.replace('return 1;', 'return 2;').replace('int x = 1;', 'int x = 2;')
+        assets = Path(os.environ.get('RECOVERY_ASSETS', ROOT / '.assets'))
+        jdk = Path(os.environ.get('JAVA_HOME', assets / 'tools/jdk17'))
+        javac = jdk / 'bin' / ('javac.exe' if os.name == 'nt' else 'javac')
+        jars = {}
+        for side, source in [('old', old_src), ('new', new_src)]:
+            src_dir = self.work / side
+            pkg = src_dir / 'p'
+            pkg.mkdir(parents=True)
+            java_file = pkg / 'Chain.java'
+            java_file.write_text(source, encoding='utf-8')
+            cls_dir = self.work / f'{side}_classes'
+            cls_dir.mkdir()
+            subprocess.run([str(javac), '--release', '8', '-g', '-d', str(cls_dir), str(java_file)],
+                           check=True, capture_output=True)
+            jar_path = self.work / f'{side}.jar'
+            with zipfile.ZipFile(jar_path, 'w') as archive:
+                for cls in sorted(cls_dir.rglob('*.class')):
+                    # Intentionally omit UnusedLocal from the new JAR to test missing-class handling.
+                    if side == 'new' and 'UnusedLocal' in cls.name:
+                        continue
+                    archive.write(cls, cls.relative_to(cls_dir).as_posix())
+            jars[side] = jar_path
+
+        result = self.run_changes(self.work / 'old', self.work / 'new',
+                                  '--old-jar', jars['old'], '--new-jar', jars['new'])
+        # javac numbers the argument Runnable ($1) before the receiver Chain ($2) and puts $SwitchMap at $3.
+        by_method = {
+            (row['new_location']['method_name'], row['new_location']['method_descriptor']):
+                row['new_location']['binary_class_name']
+            for row in result['changes']
+            if row['scope'] == 'CODE' and row['new_location'] and row['new_location']['method_name'] in ('run', 'tag')
+        }
+        self.assertEqual('p.Chain$1', by_method[('run', '()V')])
+        self.assertEqual('p.Chain$2', by_method[('tag', '()I')])
+        # Missing local class in new JAR must stay unresolved on NEW while resolved on OLD.
+        local_edits = [
+            row for row in result['changes']
+            if row['scope'] == 'CODE' and row['new_location'] and row['new_location']['method_name'] == 'v'
+        ]
+        self.assertTrue(local_edits)
+        self.assertTrue(all(row['new_location']['binary_class_name'] is None for row in local_edits))
+        old_local_edits = [
+            row for row in result['changes']
+            if row['scope'] == 'CODE' and row['old_location'] and row['old_location']['method_name'] == 'v'
+        ]
+        self.assertTrue(old_local_edits)
+        self.assertTrue(all(row['old_location']['binary_class_name'] == 'p.Chain$1UnusedLocal'
+                            for row in old_local_edits))
+
 
 if __name__ == '__main__':
     unittest.main()

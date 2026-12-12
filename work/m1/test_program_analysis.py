@@ -952,6 +952,65 @@ class Worker extends Base {
         verify_locations(r, 'old', r['graphs']['old']['nodes'])
         verify_locations(r, 'new', nodes)
 
+    def test_anonymous_and_local_class_changes_locate_bytecode_and_slice(self):
+        old_src = (
+            'final class Callback {\n'
+            '  void retry() {}\n'
+            '  void abort() {}\n'
+            '  void run(boolean allowRetry) {\n'
+            '    Runnable task = new Runnable() {\n'
+            '      public void run() {\n'
+            '        if (allowRetry) {\n'
+            '          retry();\n'
+            '        }\n'
+            '      }\n'
+            '    };\n'
+            '    class Handler {\n'
+            '      void onError(boolean fatal) {\n'
+            '        if (!fatal) {\n'
+            '          retry();\n'
+            '        }\n'
+            '      }\n'
+            '    }\n'
+            '    task.run();\n'
+            '    new Handler().onError(false);\n'
+            '  }\n'
+            '}\n'
+        )
+        new_src = old_src.replace('          retry();', '          abort();')
+        paths, jars = [], []
+        for side, text in [('old', old_src), ('new', new_src)]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / 'Callback.java'
+            path.write_text(text, encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        report = self.analyze(*jars, '--old', paths[0], '--new', paths[1], '--depth', '0')
+        from verify_b_evidence import verify_locations
+        for side in ('old', 'new'):
+            graph = report['graphs'][side]
+            self.assertIn('Callback$1', graph['owners'])
+            self.assertIn('Callback$1Handler', graph['owners'])
+            verify_locations(report, side, graph['nodes'])
+        anon_edit = next(r for r in report['changes']
+                         if r['scope'] == 'CODE' and (r.get('new_location') or {}).get('binary_class_name') == 'Callback$1'
+                         and r['new_location'].get('line') == 8)
+        local_edit = next(r for r in report['changes']
+                          if r['scope'] == 'CODE' and (r.get('new_location') or {}).get('binary_class_name') == 'Callback$1Handler'
+                          and r['new_location'].get('line') == 15)
+        self.assertTrue(anon_edit['old_jimple'] and anon_edit['new_jimple'])
+        self.assertTrue(local_edit['old_jimple'] and local_edit['new_jimple'])
+        new_nodes = report['graphs']['new']['nodes']
+        anon_hit = next(a for a in report['affected_calls']
+                        if a['side'] == 'NEW' and new_nodes[a['anchor']]['method'] == 'Callback$1#run()V')
+        local_hit = next(a for a in report['affected_calls']
+                         if a['side'] == 'NEW' and new_nodes[a['anchor']]['method'] == 'Callback$1Handler#onError(Z)V')
+        self.assertIn(anon_edit['id'], anon_hit['change_ids'])
+        self.assertIn(local_edit['id'], local_hit['change_ids'])
+        self.assertIn(7, [new_nodes[u].get('line') for u in anon_hit['guards']])
+        self.assertIn(14, [new_nodes[u].get('line') for u in local_hit['guards']])
+
 
 if __name__ == '__main__':
     unittest.main()

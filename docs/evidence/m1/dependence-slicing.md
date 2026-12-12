@@ -1,24 +1,24 @@
 # M1 B 历史验收记录
 
-2026-12-01 完成两组 [A+B 联合复验](#ab-联合复验)。2026-12-05 修正导入重排与形参定位。2026-12-06 增加条件候选筛选（`IF_HEADER_EXCLUDES_HANDLER`）与分起点守卫（`guard_analysis_version: 1`）。2026-12-08 在此基础上补齐深度截断下的 `DIRECT` 调用点连通性（`DEPTH_CUTOFF_SUMMARY`）、固定 `change_set.json` 与 Soot 中间 JSON 的确定性键序、扩展变更侧 `BYTECODE_INVOCATION` 补齐并接入修复提交 `51e4e398` 专用的 `okhttp-3.3.0-early.hooks`，两组均重新构建并归档。
+2026-12-01 完成两组 [A+B 联合复验](#ab-联合复验)。2026-12-05 修正导入重排与形参定位。2026-12-06 增加条件候选筛选（`IF_HEADER_EXCLUDES_HANDLER`）与分起点守卫（`guard_analysis_version: 1`）。2026-12-08 补齐 `DEPTH_CUTOFF_SUMMARY`、确定性键序与修复提交专用 `okhttp-3.3.0-early.hooks`。2026-12-12 在合入 M1 第 1–6 项增强（`guard_details`、种子定位补齐、`LambdaMetafactory` 跨 Lambda 建边、同 JAR 按需扩展 `owners`、匿名类/局部类 JVM 二进制名解析及 JAR 交叉校验、无 hook 启发式阶段识别）后，使用 `run_b_history.ps1 -Pair both -Offline -Archive` 与 `audit_statement_evidence.py` 刷新了两组归档、[statement-evidence.json](statement-evidence.json) 和 [history-statistics.json](history-statistics.json)。
 
-两组归档使用 Windows 和 Temurin JDK 17.0.21。四个快照均由 `build_okhttp_snapshot.py` 从上游 Git 对象构建，使用 Soot 4.5.0 和 Okio 1.6.0。分析调用深度为 1，四侧实际均到达 1。运行步骤见[代码导读](../../../work/m1/B-GUIDE.md)。
+当前归档在 Windows 上使用 `javac 21.0.13.1`（`--release 8 -g -proc:none`）、Soot 4.5.0 和 Okio 1.6.0 从上游 Git 对象构建。分析调用深度为 1，四侧实际均到达 1。运行步骤见[代码导读](../../../work/m1/B-GUIDE.md)。
 
 | 历史样本 | A 变更数 | A 语句对应数 | 旧 / 新方法图 | 旧 / 新受影响锚点 | 旧 / 新 CFG 处理器异常边 | 完整输出 |
 |---|---:|---:|---:|---:|---:|---|
-| 引入 | 169 | 3,824 | 221 / 216 | 476 / 458 | 738 / 745 | [program_analysis.json.gz](b-history/introduce/program_analysis.json.gz) |
-| 修复 | 30 | 1,709 | 123 / 123 | 262 / 262 | 535 / 535 | [program_analysis.json.gz](b-history/fix/program_analysis.json.gz) |
+| 引入 | 169 | 3,935 | 377 / 372 | 524 / 501 | 768 / 775 | [program_analysis.json.gz](b-history/introduce/program_analysis.json.gz) |
+| 修复 | 30 | 1,787 | 270 / 270 | 264 / 264 | 566 / 566 | [program_analysis.json.gz](b-history/fix/program_analysis.json.gz) |
 
 两组总状态均为 `PARTIAL`。锚点数按每侧唯一编号统计，包含调用、显式逸出 throw 或方法异常出口。两个版本即使数量相等，调用目标、守卫或依赖证据也可能不同。处理器异常边按 `cfg_edges` 中的 `EXCEPTION` 统计，逸出方法的 `ESCAPE` 另行存放。
 
 ## 工件溯源
 
-| 样本与侧 | 完整上游提交 | 本次 JAR 的 SHA-256 |
+| 样本与侧 | 完整上游提交 | 本次 JAR 的 SHA-256（2026-12-12 `javac 21.0.13.1 --release 8`） |
 |---|---|---|
-| 引入旧 | `00c9db7859ed4edac380b25c3be61afd9ece0e5d` | `6488bec7bb780b415bae9093d6f74ca693d343912a8ba5af8b45ee5a501e4a9a` |
-| 引入新 | `3b44fa37675c1d68298283ae4b8b45cd5771888d` | `0803e171f738d923409b25cd45be3948d25af4cb5e29da654051024710764343` |
-| 修复旧 | `c9ad163e92fe252f23b743d694f68967a29eae7c` | `ac83d8057edfec80756c9721191691e1ded14f7256b9f446489a78b8ad35bd2e` |
-| 修复新 | `51e4e39842596ece3d0d2c327911a7702607cb3e` | `b08c83910d053e5bc7f3bf02f34b1ea92a704a032260766de283a53422d7393b` |
+| 引入旧 | `00c9db7859ed4edac380b25c3be61afd9ece0e5d` | `a3836dba0f4c044998ec9464fa66499958cf8fee63ff677fecfeac4ad51ae2f2` |
+| 引入新 | `3b44fa37675c1d68298283ae4b8b45cd5771888d` | `17166f493c85496ad019af72b59d65556d4675230625590c1471039f70b76778` |
+| 修复旧 | `c9ad163e92fe252f23b743d694f68967a29eae7c` | `5719ff889cdca42cf4ccc28bc696c3e84a3fb628a0da62d307a95fb6bc1bd366` |
+| 修复新 | `51e4e39842596ece3d0d2c327911a7702607cb3e` | `3bde90be0bfefd00941bccae32a3a2796dbab22a0fea16e1425fd5af89d791de` |
 
 两组归档的 JAR 哈希与 [A 的 Windows 构建记录](diff-mapping.md)一致。每侧用同批次的 JAR、构建清单、A 的 `change_set` 与 B 实测哈希核对工件溯源。
 
@@ -40,10 +40,10 @@
 - 按 JAR 构建输入统计生产代码变更位置，引入组旧侧定位 80/88、新侧 58/64，修复组旧侧 8/8、新侧 12/12。分母为该侧适用的生产 `CODE` 变更。取得至少一个 Jimple 候选计为定位。另有测试变更侧引入组旧 9、新 35，修复组旧 0、新 11。
 - 引入组移除了 10 条内容相同的导入重排记录。引入组 1 处、修复组 4 处新增形参只在新侧计入，并按方法描述符和 JVM 参数序号取得 `@parameter` 节点。
 - 引入组旧侧另有 7 条方法入口证据、1 条字段读写证据。新侧另有 2 条方法入口、2 条字段读写和 2 条局部变量定义证据。两条局部变量记录均来自 `StreamAllocation.findConnection` 第 142 行的 `selectedRoute` 声明，并引用第 160、164 行对同一个 Jimple 局部变量的赋值。引入组旧侧 88/88、新侧 64/64 个生产变更侧具有切片种子。
-- 生产语句对采用“全量 AST → 可执行语句 → Jimple 可直连语句”三层口径统计：
-  - **全量 AST 生产语句对**：双侧候选命中为引入组 `1141/1189`（96.0%）、修复组 `748/785`（95.3%）；两侧各有一个候选的分别为 284、217 对，至少一侧有多个候选的分别为 857、531 对。
-  - **可执行生产语句对**：拆出由 A 按 JDT AST 标注并经 `javap` 反查确认的无独立指令结构头（`STRUCTURAL_ONLY`，引入组 43 对、修复组 34 对，含 `try {`、`case/default:`、未初始化局部声明与 `do / while (true)`）后，命中率为引入组 `1141/1146`（99.6%）、修复组 `748/751`（99.6%）。
-  - **Jimple 可直连生产语句对**：再依据 [statement-evidence.json](statement-evidence.json) 的同源 JAR 字节码审计拆出编译器/IR 转换导致无独立 Jimple 单元的项（引入组 3 对 Soot 布尔常量折叠 + 2 对 `finally` 内联 `continue;`；修复组 1 对 Soot 布尔常量折叠 + 2 对 `finally` 内联 `continue;`）后，**命中率为引入组 `1141/1141`（100.0%）、修复组 `748/748`（100.0%），未知漏配 `unexplained_unlocated = 0`**。测试语句对分别为 2635、924 条。见[统计数据](history-statistics.json)和[本轮复现日志](repro-20261208.log)。
+- 生产语句对采用“全量 AST → 可执行语句 → Jimple 可直连语句”三层口径统计（2026-12-12 归档，含匿名类与局部类映射）：
+  - **全量 AST 生产语句对**：双侧候选命中为引入组 `1165/1216`（95.8%）、修复组 `769/808`（95.2%）；两侧各有一个候选的分别为 290、223 对，至少一侧有多个候选的分别为 875、546 对。
+  - **可执行生产语句对**：拆出由 A 按 JDT AST 标注并经 `javap` 反查确认的无独立指令结构头（`STRUCTURAL_ONLY`，引入组 46 对、修复组 36 对，含 `try {`、`case/default:`、未初始化局部声明与 `do / while (true)`）后，命中率为引入组 `1165/1170`（99.6%）、修复组 `769/772`（99.6%）。
+  - **Jimple 可直连生产语句对**：再依据 [statement-evidence.json](statement-evidence.json) 的同源 JAR 字节码审计拆出编译器/IR 转换导致无独立 Jimple 单元的项（引入组 3 对 Soot 布尔常量折叠 + 2 对 `finally` 内联 `continue;`；修复组 1 对 Soot 布尔常量折叠 + 2 对 `finally` 内联 `continue;`）后，**命中率为引入组 `1165/1165`（100.0%）、修复组 `769/769`（100.0%），未知漏配 `unexplained_unlocated = 0`**。测试语句对分别为 2,719、979 条。见[统计数据](history-statistics.json)与历史复现日志 [repro-20261208.log](repro-20261208.log)。
 - JAR 只包含三个主代码模块。源代码变更中的测试类等没有同侧字节码。引入组每侧各有 8 个请求类未进入 JAR，修复组每侧各有 2 个。相关类、未映射的位置和所属变更保留在报告中。
 - 默认只展开所选类中的具体方法。外部 getter、开放虚分派、未解析调用、堆传播范围及深度截断均有诊断。实际取得的四侧方法图中，本次未出现 `GRAPH_UNAVAILABLE`。上述范围约束仍会扩大或缩小静态候选集合。
 - 每份归档均保留可解释的空结果语义。受控用例中，Git 提交与工件一致、所有变更均已定位的纯计算方法可得到 `OK` 和空的 `affected_calls`。在行号缺失的用例中则为 `PARTIAL`，两侧 JAR 均对调时为 `FAILED`。

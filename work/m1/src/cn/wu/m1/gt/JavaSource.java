@@ -39,9 +39,15 @@ final class JavaSource {
     final List<ASTNode> types = new ArrayList<>();
     final List<MethodDeclaration> declarations = new ArrayList<>();
     private final List<Initialization> initializations = new ArrayList<>();
+    private final Map<ASTNode, String> binaryNames = new IdentityHashMap<>();
+    private final Map<String, String> bindingBinaryNames = new HashMap<>();
+
+    JavaSource(JsonObject side, String path) throws IOException {
+        this(side, path, JarClassIndex.EMPTY);
+    }
 
     @SuppressWarnings("deprecation") // Match GumTree 3's JDT frontend grammar and offsets.
-    JavaSource(JsonObject side, String path) throws IOException {
+    JavaSource(JsonObject side, String path, JarClassIndex jarIndex) throws IOException {
         this.path = path;
         Path file = Path.of(side.get("root").getAsString()).resolve(path);
         text = Files.readString(file);
@@ -110,6 +116,7 @@ final class JavaSource {
             throw new SourceSyntaxException("JDT recovered a malformed syntax tree.",
                     unit.getLineNumber(malformed.get(0).getStartPosition()));
         }
+        resolveBinaryNames(jarIndex == null ? JarClassIndex.EMPTY : jarIndex);
         List<Tree> comments = new ArrayList<>();
         for (Tree node : root.preOrder()) {
             if (node.getType().name.equals("Javadoc")) comments.add(node);
@@ -172,14 +179,20 @@ final class JavaSource {
         if (tree == null || inLambda(tree)) return null;
         if (tree.getType().name.equals("ClassInstanceCreation") && statementRange(tree) != null
                 && NodeFinder.perform(unit, tree.getPos(), tree.getLength()) instanceof ClassInstanceCreation creation) {
+            if (creation.getAnonymousClassDeclaration() != null) {
+                // javac adds captured parameters. Do not guess their types or order.
+                String owner = binaryName(creation.getAnonymousClassDeclaration());
+                if (owner == null) {
+                    IMethodBinding ctor = creation.resolveConstructorBinding();
+                    ITypeBinding type = ctor == null || ctor.isRecovered() ? null : ctor.getDeclaringClass();
+                    owner = binaryName(type);
+                }
+                return owner == null ? null : orderedMap("basis", "ANONYMOUS_CREATION", "owner", owner);
+            }
             IMethodBinding ctor = creation.resolveConstructorBinding();
             if (ctor == null || ctor.isRecovered()) return null;
             ITypeBinding type = ctor.getDeclaringClass();
-            if (type == null || type.isRecovered() || type.getBinaryName() == null) return null;
-            if (creation.getAnonymousClassDeclaration() != null) {
-                // javac adds captured parameters. Do not guess their types or order.
-                return orderedMap("basis", "ANONYMOUS_CREATION", "owner", type.getBinaryName());
-            }
+            if (type == null || type.isRecovered() || binaryName(type) == null) return null;
             String target = constructorKey(ctor);
             return target == null ? null : orderedMap("basis", "CONSTRUCTOR_CALL", "target", target);
         }
@@ -388,21 +401,24 @@ final class JavaSource {
         return false;
     }
 
-    private static String invocationKey(IMethodBinding binding) {
+    private String invocationKey(IMethodBinding binding) {
         if (binding == null || binding.isRecovered()) return null;
         binding = binding.getMethodDeclaration();
         ITypeBinding owner = binding.getDeclaringClass();
-        if (owner == null || owner.getBinaryName() == null) return null;
+        String ownerName = binaryName(owner);
+        if (ownerName == null) return null;
         String signature = descriptor(binding, false);
-        return signature == null ? null : owner.getBinaryName() + "#" + binding.getName() + signature;
+        return signature == null ? null : ownerName + "#" + binding.getName() + signature;
     }
 
-    private static String constructorKey(IMethodBinding ctor) {
+    private String constructorKey(IMethodBinding ctor) {
         if (ctor == null || ctor.isRecovered()) return null;
         ITypeBinding type = ctor.getDeclaringClass();
-        if (type == null || type.isRecovered() || type.isLocal() || type.getBinaryName() == null) return null;
+        if (type == null || type.isRecovered() || type.isLocal() || type.isAnonymous()) return null;
+        String ownerName = binaryName(type);
+        if (ownerName == null) return null;
         String desc = descriptor(ctor.getMethodDeclaration(), true);
-        return desc == null ? null : type.getBinaryName() + "#<init>" + desc;
+        return desc == null ? null : ownerName + "#<init>" + desc;
     }
 
     private static boolean sameRange(Tree tree, ASTNode node) {
@@ -490,12 +506,12 @@ final class JavaSource {
         return map;
     }
 
-    private static String fieldSignature(IVariableBinding binding) {
+    private String fieldSignature(IVariableBinding binding) {
         if (binding == null || binding.isRecovered() || !binding.isField() || binding.getDeclaringClass() == null) return null;
         ITypeBinding type = binding.getType().getErasure();
         ITypeBinding base = type.isArray() ? type.getElementType() : type;
-        String name = base.isPrimitive() ? base.getName() : base.getBinaryName();
-        String owner = binding.getDeclaringClass().getBinaryName();
+        String name = base.isPrimitive() ? base.getName() : binaryName(base);
+        String owner = binaryName(binding.getDeclaringClass());
         if (typeDescriptor(type) == null || name == null || owner == null) return null;
         return "<" + owner + ": " + name + "[]".repeat(type.getDimensions()) + " " + binding.getName() + ">";
     }
@@ -538,7 +554,7 @@ final class JavaSource {
         if (method.isConstructor()) {
             IMethodBinding binding = method.resolveBinding();
             ITypeBinding owner = binding == null ? null : binding.getDeclaringClass();
-            if (owner == null) return null;
+            if (owner == null || owner.isLocal() || owner.isAnonymous()) return null;
             if (owner.isEnum()) implicit = 2;
             else if (owner.isMember() && !Modifier.isStatic(owner.getModifiers())) implicit = 1;
         }
@@ -587,6 +603,7 @@ final class JavaSource {
     }
 
     private List<String> initializerConstructors(ASTNode owner) {
+        if (isLocalOrAnonymous(owner)) return List.of();
         var constructors = declarations.stream()
                 .filter(method -> method.isConstructor() && declaringType(method) == owner).toList();
         if (constructors.isEmpty() && owner instanceof AbstractTypeDeclaration named && binaryName(owner) != null) {
@@ -599,7 +616,7 @@ final class JavaSource {
         }
         return constructors.stream().filter(method -> method.getBody() != null && (method.getBody().statements().isEmpty()
                 || !(method.getBody().statements().get(0) instanceof ConstructorInvocation)))
-                .map(JavaSource::descriptor).toList();
+                .map(this::descriptor).toList();
     }
 
     String textOf(Tree node) {
@@ -619,16 +636,187 @@ final class JavaSource {
         return null;
     }
 
-    static String binaryName(ASTNode owner) {
-        if (!(owner instanceof AbstractTypeDeclaration named)) return null;
-        if (!named.isPackageMemberTypeDeclaration() && !named.isMemberTypeDeclaration()) return null;
-        ASTNode enclosing = declaringType(named);
-        if (enclosing != null) {
-            String prefix = binaryName(enclosing);
-            return prefix == null ? null : prefix + '$' + named.getName().getIdentifier();
+    private static boolean isLocalOrAnonymous(ASTNode owner) {
+        if (owner instanceof AnonymousClassDeclaration) return true;
+        return owner instanceof AbstractTypeDeclaration named
+                && !named.isPackageMemberTypeDeclaration() && !named.isMemberTypeDeclaration();
+    }
+
+    private static ITypeBinding resolveTypeBinding(ASTNode node) {
+        if (node instanceof AbstractTypeDeclaration named) return named.resolveBinding();
+        if (node instanceof AnonymousClassDeclaration anon) return anon.resolveBinding();
+        return null;
+    }
+
+    private void recordBinaryName(ASTNode owner, String name) {
+        if (owner == null || name == null) return;
+        binaryNames.put(owner, name);
+        ITypeBinding binding = resolveTypeBinding(owner);
+        if (binding != null && !binding.isRecovered() && binding.getKey() != null) {
+            bindingBinaryNames.put(binding.getKey(), name);
         }
-        var pkg = ((CompilationUnit) named.getRoot()).getPackage();
-        return (pkg == null ? "" : pkg.getName().getFullyQualifiedName() + '.') + named.getName().getIdentifier();
+    }
+
+    private void resolveBinaryNames(JarClassIndex jarIndex) {
+        Map<ASTNode, List<AnonymousClassDeclaration>> anonymousChildren = new IdentityHashMap<>();
+        Map<ASTNode, Map<String, List<AbstractTypeDeclaration>>> localChildren = new IdentityHashMap<>();
+        for (ASTNode type : types) {
+            ASTNode enclosing = declaringType(type);
+            if (enclosing == null) continue;
+            if (type instanceof AnonymousClassDeclaration anon) {
+                anonymousChildren.computeIfAbsent(enclosing, ignored -> new ArrayList<>()).add(anon);
+            } else if (type instanceof AbstractTypeDeclaration named
+                    && !named.isPackageMemberTypeDeclaration() && !named.isMemberTypeDeclaration()) {
+                localChildren.computeIfAbsent(enclosing, ignored -> new LinkedHashMap<>())
+                        .computeIfAbsent(named.getName().getIdentifier(), ignored -> new ArrayList<>())
+                        .add(named);
+            }
+        }
+        Map<ASTNode, List<MethodDeclaration>> methodsByOwner = new IdentityHashMap<>();
+        for (MethodDeclaration method : declarations) {
+            if (!method.isConstructor()) {
+                methodsByOwner.computeIfAbsent(declaringType(method), ignored -> new ArrayList<>()).add(method);
+            }
+        }
+        var pkg = unit.getPackage();
+        String pkgPrefix = pkg == null ? "" : pkg.getName().getFullyQualifiedName() + '.';
+        // types is in AST pre-order, so enclosing types are resolved before their nested types.
+        for (ASTNode type : types) {
+            if (type instanceof AbstractTypeDeclaration named) {
+                if (named.isPackageMemberTypeDeclaration()) {
+                    recordBinaryName(named, pkgPrefix + named.getName().getIdentifier());
+                } else if (named.isMemberTypeDeclaration()) {
+                    String prefix = binaryNames.get(declaringType(named));
+                    if (prefix != null) recordBinaryName(named, prefix + '$' + named.getName().getIdentifier());
+                }
+            }
+            String ownerName = binaryNames.get(type);
+            if (ownerName == null) continue;
+            List<AnonymousClassDeclaration> anons = anonymousChildren.get(type);
+            if (anons != null && !anons.isEmpty()) {
+                resolveNestedGroup(ownerName, anons, null, jarIndex, methodsByOwner);
+            }
+            Map<String, List<AbstractTypeDeclaration>> locals = localChildren.get(type);
+            if (locals != null) {
+                for (var entry : locals.entrySet()) {
+                    resolveNestedGroup(ownerName, entry.getValue(), entry.getKey(), jarIndex, methodsByOwner);
+                }
+            }
+        }
+    }
+
+    private void resolveNestedGroup(String ownerName, List<? extends ASTNode> nodes, String localName,
+                                    JarClassIndex jarIndex, Map<ASTNode, List<MethodDeclaration>> methodsByOwner) {
+        List<String> predicted = new ArrayList<>(nodes.size());
+        for (int i = 0; i < nodes.size(); i++) {
+            predicted.add(localName == null
+                    ? ownerName + '$' + (i + 1)
+                    : ownerName + '$' + (i + 1) + localName);
+        }
+        if (jarIndex.isEmpty() || !jarIndex.contains(ownerName)) {
+            for (int i = 0; i < nodes.size(); i++) recordBinaryName(nodes.get(i), predicted.get(i));
+            return;
+        }
+        List<JarClassIndex.ClassInfo> rawCandidates = localName == null
+                ? jarIndex.anonymousOf(ownerName)
+                : jarIndex.localsOf(ownerName, localName);
+        List<JarClassIndex.ClassInfo> candidates = rawCandidates.stream()
+                .filter(info -> !info.synthetic()).toList();
+        if (candidates.isEmpty()) {
+            // Stand-in JARs in unit tests may contain class entries without valid bytecode.
+            for (int i = 0; i < nodes.size(); i++) {
+                String candidate = predicted.get(i);
+                if (jarIndex.contains(candidate) && jarIndex.info(candidate) == null) {
+                    recordBinaryName(nodes.get(i), candidate);
+                }
+            }
+            return;
+        }
+        List<List<JarClassIndex.ClassInfo>> consistent = new ArrayList<>(nodes.size());
+        for (ASTNode node : nodes) {
+            List<JarClassIndex.ClassInfo> matches = new ArrayList<>();
+            for (JarClassIndex.ClassInfo info : candidates) {
+                if (matchesClassInfo(node, info, methodsByOwner)) matches.add(info);
+            }
+            consistent.add(matches);
+        }
+        String[] assigned = new String[nodes.size()];
+        Set<String> used = new HashSet<>();
+        boolean progress;
+        do {
+            progress = false;
+            for (int i = 0; i < nodes.size(); i++) {
+                if (assigned[i] != null) continue;
+                List<JarClassIndex.ClassInfo> remaining = consistent.get(i).stream()
+                        .filter(info -> !used.contains(info.binaryName())).toList();
+                if (remaining.size() == 1) {
+                    assigned[i] = remaining.get(0).binaryName();
+                    used.add(assigned[i]);
+                    progress = true;
+                }
+            }
+        } while (progress);
+        for (int i = 0; i < nodes.size(); i++) {
+            if (assigned[i] != null) continue;
+            String expected = predicted.get(i);
+            boolean allowed = !used.contains(expected) && consistent.get(i).stream()
+                    .anyMatch(info -> info.binaryName().equals(expected));
+            if (allowed) {
+                assigned[i] = expected;
+                used.add(expected);
+            }
+        }
+        for (int i = 0; i < nodes.size(); i++) {
+            if (assigned[i] != null) recordBinaryName(nodes.get(i), assigned[i]);
+        }
+    }
+
+    private boolean matchesClassInfo(ASTNode node, JarClassIndex.ClassInfo info,
+                                     Map<ASTNode, List<MethodDeclaration>> methodsByOwner) {
+        ASTNode span = node instanceof AnonymousClassDeclaration && node.getParent() != null
+                ? node.getParent() : node;
+        if (info.minLine() > 0) {
+            int start = firstLine(span);
+            int end = lastLine(span);
+            if (info.minLine() < start || info.maxLine() > end) return false;
+        }
+        for (MethodDeclaration method : methodsByOwner.getOrDefault(node, List.of())) {
+            String name = method.getName().getIdentifier();
+            String desc = descriptor(method);
+            if (desc != null) {
+                if (!info.methods().contains(name + desc)) return false;
+            } else if (!info.methodNames().contains(name)) {
+                return false;
+            }
+        }
+        ITypeBinding binding = resolveTypeBinding(node);
+        if (binding != null && !binding.isRecovered()) {
+            ITypeBinding superType = binding.getSuperclass();
+            if (superType != null && !superType.isRecovered()) {
+                String superBinary = binaryName(superType);
+                if (superBinary != null && !superBinary.equals(info.superName())) return false;
+            }
+            for (ITypeBinding iface : binding.getInterfaces()) {
+                if (iface == null || iface.isRecovered()) continue;
+                String ifaceBinary = binaryName(iface);
+                if (ifaceBinary != null && !info.interfaces().contains(ifaceBinary)) return false;
+            }
+        }
+        return true;
+    }
+
+    String binaryName(ASTNode owner) {
+        return owner == null ? null : binaryNames.get(owner);
+    }
+
+    private String binaryName(ITypeBinding binding) {
+        if (binding == null || binding.isRecovered()) return null;
+        ITypeBinding erased = binding.getErasure();
+        if (erased == null || erased.isRecovered()) return null;
+        String key = erased.getKey();
+        if (key != null && bindingBinaryNames.containsKey(key)) return bindingBinaryNames.get(key);
+        String name = erased.getBinaryName();
+        return name == null || name.isBlank() ? null : name;
     }
 
     static String methodName(MethodDeclaration method) {
@@ -636,15 +824,18 @@ final class JavaSource {
         return method.isConstructor() ? "<init>" : method.getName().getIdentifier();
     }
 
-    static String descriptor(MethodDeclaration method) {
+    String descriptor(MethodDeclaration method) {
         if (method == null) return null;
         IMethodBinding binding = method.resolveBinding();
         if (binding == null || binding.isRecovered()) return null;
-        if (method.isConstructor() && binaryName(declaringType(method)) == null) return null;
+        if (method.isConstructor()) {
+            ASTNode owner = declaringType(method);
+            if (binaryName(owner) == null || isLocalOrAnonymous(owner)) return null;
+        }
         return descriptor(binding, method.isConstructor());
     }
 
-    private static String descriptor(IMethodBinding binding, boolean constructor) {
+    private String descriptor(IMethodBinding binding, boolean constructor) {
         StringBuilder result = new StringBuilder("(");
         if (constructor) {
             ITypeBinding declaring = binding.getDeclaringClass();
@@ -666,7 +857,7 @@ final class JavaSource {
         return returns == null ? null : result.append(')').append(returns).toString();
     }
 
-    private static String typeDescriptor(ITypeBinding binding) {
+    private String typeDescriptor(ITypeBinding binding) {
         if (binding == null || binding.isRecovered()) return null;
         ITypeBinding erased = binding.getErasure();
         if (erased == null || erased.isRecovered()) return null;
@@ -686,7 +877,7 @@ final class JavaSource {
             case "double" -> "D";
             default -> null;
         };
-        String binary = erased.getBinaryName();
+        String binary = binaryName(erased);
         return binary == null || binary.isBlank() ? null : 'L' + binary.replace('.', '/') + ';';
     }
 }
