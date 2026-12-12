@@ -4,6 +4,8 @@ import com.google.gson.*;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.Label;
+import org.objectweb.asm.Handle;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import soot.*;
@@ -26,6 +28,11 @@ public final class JimpleGraph {
     private final List<Object> methods = new ArrayList<>();
     private final List<Object> diagnostics = new ArrayList<>();
     private final Map<String, Map<String, List<Integer>>> bytecodeCalls = new HashMap<>();
+    private final Map<String, Integer> candidates = new HashMap<>();
+    private final Map<String, Set<String>> virtualRefs = new TreeMap<>();
+    private final List<String> expanded = new ArrayList<>();
+    private record Factory(String caller, String signature, String target, int tag) {}
+    private final Map<Factory, String> factories = new HashMap<>();
     private final Set<String> localMethods = new HashSet<>();
 
     private static String key(SootMethodRef ref) {
@@ -46,6 +53,7 @@ public final class JimpleGraph {
         analysis.run(req);
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("methods", analysis.methods);
+        payload.put("expanded_owners", analysis.expanded);
         payload.put("diagnostics", analysis.diagnostics);
         try (var out = Files.newBufferedWriter(Path.of(args[1]))) {
             JSON.toJson(payload, out);
@@ -67,27 +75,36 @@ public final class JimpleGraph {
         opt.set_allow_phantom_refs(true);
         opt.set_keep_line_number(true);
         opt.set_keep_offset(true);
+        // Keep the actual bootstrap handle instead of Soot's generated factory stub.
+        opt.setPhaseOption("jb", "model-lambdametafactory:false");
         // Preserve assignments that would disappear under local constant/copy folding.
         for (String phase : List.of("jb.sils", "jb.a", "jb.cp", "jb.dae", "jb.cp-ule", "jb.ule"))
             opt.setPhaseOption(phase, "enabled:false");
         try (JarFile archive = new JarFile(jar)) {
-            for (JsonElement item : req.getAsJsonArray("owners")) {
-                String name = item.getAsString();
-                var classEntry = archive.getEntry(name.replace('.', '/') + ".class");
-                if (classEntry == null) {
+            Set<String> roots = new TreeSet<>();
+            req.getAsJsonArray("owners").forEach(item -> roots.add(item.getAsString()));
+            int limit = req.has("owner_limit") ? req.get("owner_limit").getAsInt() : 0;
+            for (String name : roots) {
+                if (archive.getEntry(name.replace('.', '/') + ".class") == null) {
                     note("CLASS_NOT_IN_ARTIFACT", name, "Requested owner has no class file in this JAR.");
-                    continue;
+                } else {
+                    loadOwner(archive, name);
                 }
-                SootClass owner = Scene.v().loadClassAndSupport(name);
-                if (owner.isPhantom()) {
-                    note("GRAPH_UNAVAILABLE", name, "Phantom owner.");
-                    continue;
+            }
+            // Snapshot once: newly discovered helpers cannot recursively expand the scope.
+            if (limit > 0) findFinalTargets(archive, roots);
+            else candidates.clear();
+            candidates.keySet().removeAll(roots);
+            List<String> extra = candidates.keySet().stream()
+                    .sorted(Comparator.<String>comparingInt(candidates::get).thenComparing(Comparator.naturalOrder()))
+                    .toList();
+            for (String name : extra) {
+                if (archive.getEntry(name.replace('.', '/') + ".class") == null) continue;
+                if (expanded.size() == limit) {
+                    note("OWNER_LIMIT", name, "Additional same-JAR owner limit reached.");
+                    break;
                 }
-                owner.setApplicationClass();
-                owners.add(owner);
-                try (var stream = archive.getInputStream(classEntry)) {
-                    readBytecodeCalls(name, new ClassReader(stream));
-                }
+                if (loadOwner(archive, name)) expanded.add(name);
             }
         }
         Scene.v().loadNecessaryClasses();
@@ -103,6 +120,44 @@ public final class JimpleGraph {
         }
     }
 
+    // An invokevirtual can also be direct when its target method or class is final.
+    private void findFinalTargets(JarFile archive, Set<String> roots) throws java.io.IOException {
+        for (var ref : virtualRefs.entrySet()) {
+            String owner = ref.getKey();
+            if (roots.contains(owner) || candidates.containsKey(owner)) continue;
+            var entry = archive.getEntry(owner.replace('.', '/') + ".class");
+            if (entry == null) continue;
+            try (var stream = archive.getInputStream(entry)) {
+                ClassReader reader = new ClassReader(stream);
+                reader.accept(new ClassVisitor(Opcodes.ASM9) {
+                    @Override public MethodVisitor visitMethod(int access, String name, String desc,
+                                                               String signature, String[] exceptions) {
+                        if (ref.getValue().contains(name + desc)
+                                && ((reader.getAccess() | access) & Opcodes.ACC_FINAL) != 0)
+                            candidates.put(owner, 2);
+                        return null;
+                    }
+                }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            }
+        }
+    }
+
+    private boolean loadOwner(JarFile archive, String name) throws java.io.IOException {
+        var entry = archive.getEntry(name.replace('.', '/') + ".class");
+        if (entry == null) return false;
+        SootClass owner = Scene.v().loadClassAndSupport(name);
+        if (owner.isPhantom()) {
+            note("GRAPH_UNAVAILABLE", name, "Phantom owner.");
+            return false;
+        }
+        owner.setApplicationClass();
+        owners.add(owner);
+        try (var stream = archive.getInputStream(entry)) {
+            readBytecodeCalls(name, new ClassReader(stream));
+        }
+        return true;
+    }
+
     private void readBytecodeCalls(String owner, ClassReader reader) {
         reader.accept(new ClassVisitor(Opcodes.ASM9) {
             @Override public MethodVisitor visitMethod(int access, String name, String descriptor,
@@ -114,8 +169,28 @@ public final class JimpleGraph {
                     @Override public void visitLineNumber(int value, Label start) { line = value; }
                     @Override public void visitMethodInsn(int opcode, String targetOwner, String targetName,
                                                           String targetDescriptor, boolean isInterface) {
-                        String target = targetOwner.replace('/', '.') + "#" + targetName + targetDescriptor;
+                        String binary = targetOwner.replace('/', '.');
+                        if (targetDescriptor.startsWith("()") && !targetDescriptor.endsWith("V")) {
+                            candidates.merge(binary, targetDescriptor.equals("()Z") ? 1 : 2, Math::min);
+                        } else if (opcode == Opcodes.INVOKESTATIC || opcode == Opcodes.INVOKESPECIAL) {
+                            candidates.merge(binary, 2, Math::min);
+                        } else if (opcode == Opcodes.INVOKEVIRTUAL) {
+                            virtualRefs.computeIfAbsent(binary, ignored -> new HashSet<>()).add(targetName + targetDescriptor);
+                        }
+                        String target = binary + "#" + targetName + targetDescriptor;
                         calls.computeIfAbsent(target, ignored -> new ArrayList<>()).add(line);
+                    }
+                    @Override public void visitInvokeDynamicInsn(String sam, String desc, Handle bootstrap,
+                                                                  Object... args) {
+                        if (!bootstrap.getOwner().equals("java/lang/invoke/LambdaMetafactory")
+                                || !Set.of("metafactory", "altMetafactory").contains(bootstrap.getName())
+                                || args.length < 3 || !(args[0] instanceof Type erased)
+                                || !(args[1] instanceof Handle impl)) return;
+                        String targetOwner = impl.getOwner().replace('/', '.');
+                        candidates.put(targetOwner, 0);
+                        String target = targetOwner + "#" + impl.getName() + impl.getDesc();
+                        Factory factory = new Factory(owner + "#" + name + descriptor, sam + desc, target, impl.getTag());
+                        factories.put(factory, Type.getReturnType(desc).getClassName() + "#" + sam + erased.getDescriptor());
                     }
                 };
             }
@@ -275,16 +350,66 @@ public final class JimpleGraph {
         return "UNIT";
     }
 
+    private Factory factory(InvokeExpr invoke, SootMethod caller) {
+        if (!(invoke instanceof DynamicInvokeExpr dyn) || dyn.getBootstrapArgCount() < 2
+                || !dyn.getBootstrapMethodRef().getDeclaringClass().getName().equals("java.lang.invoke.LambdaMetafactory")
+                || !(dyn.getBootstrapArg(1) instanceof MethodHandle handle) || !handle.isMethodRef()) return null;
+        SootMethodRef ref = dyn.getMethodRef();
+        Factory id = new Factory(key(caller.makeRef()), ref.getName() + ASMBackendUtils.toTypeDesc(ref),
+                key(handle.getMethodRef()), handle.getKind());
+        return factories.containsKey(id) ? id : null;
+    }
+
+    // Follow only single reaching definitions. A merge, field or escaping value is ambiguous.
+    private Stmt factorySite(InstanceInvokeExpr invoke, Stmt site, SootMethod caller, SimpleLocalDefs defs) {
+        Value base = invoke.getBase();
+        Set<Unit> seen = new HashSet<>();
+        while (base instanceof Local local && seen.add(site)) {
+            List<Unit> origins = defs.getDefsOfAt(local, site);
+            if (origins.size() != 1 || !(origins.get(0) instanceof AssignStmt assignment)) return null;
+            if (assignment.getRightOp() instanceof DynamicInvokeExpr dyn) {
+                Factory id = factory(dyn, caller);
+                return id != null && key(invoke.getMethodRef()).equals(factories.get(id)) ? assignment : null;
+            }
+            base = assignment.getRightOp();
+            if (base instanceof CastExpr cast) base = cast.getOp();
+            site = assignment;
+        }
+        return null;
+    }
+
+    private List<Integer> origins(Value value, Stmt site, SimpleLocalDefs defs, Map<Unit,Integer> index) {
+        return value instanceof Local local
+                ? defs.getDefsOfAt(local, site).stream().map(index::get).toList() : List.of();
+    }
+
     private Map<String,Object> call(InvokeExpr invoke, Stmt site, SootMethod caller, SimpleLocalDefs defs,
                                     Map<Unit,Integer> index) {
         SootMethodRef ref = invoke.getMethodRef();
         Map<String,Object> call = new LinkedHashMap<>();
         call.put("declared", key(ref));
+        Factory id = factory(invoke, caller);
+        if (id != null) {
+            call.put("lambda_target", id.target());
+            call.put("sam", factories.get(id));
+            call.put("handle_kind", id.tag());
+        }
+        Stmt origin = invoke instanceof InstanceInvokeExpr instance ? factorySite(instance, site, caller, defs) : null;
         Set<String> targets = new TreeSet<>();
         String resolution;
         try {
-            SootMethod decl = ref.tryResolve();
-            if (decl == null || decl.isPhantom() || invoke instanceof DynamicInvokeExpr) {
+            SootMethod decl = invoke instanceof DynamicInvokeExpr ? null : ref.tryResolve();
+            if (id != null) {
+                resolution = "LAMBDA_FACTORY";
+            } else if (origin != null) {
+                DynamicInvokeExpr dyn = (DynamicInvokeExpr) origin.getInvokeExpr();
+                Factory impl = factory(dyn, caller);
+                targets.add(impl.target());
+                call.put("lambda_factory", index.get(origin));
+                // Virtual method references can dispatch to an override.
+                resolution = impl.tag() == Opcodes.H_INVOKEVIRTUAL || impl.tag() == Opcodes.H_INVOKEINTERFACE
+                        ? "SCOPED_VIRTUAL" : "DIRECT";
+            } else if (decl == null || decl.isPhantom()) {
                 resolution = "UNRESOLVED";
             } else if (invoke instanceof StaticInvokeExpr || invoke instanceof SpecialInvokeExpr
                     || decl.isFinal() || decl.isPrivate() || ref.getDeclaringClass().isFinal()) {
@@ -308,9 +433,17 @@ public final class JimpleGraph {
         call.put("resolution", resolution);
         call.put("targets", targets);
         Map<Integer,List<Integer>> actuals = new TreeMap<>();
-        for (int i = invoke instanceof InstanceInvokeExpr ? -1 : 0; i < invoke.getArgCount(); i++) {
-            Value v = i == -1 ? ((InstanceInvokeExpr)invoke).getBase() : invoke.getArg(i);
-            actuals.put(i, v instanceof Local l ? defs.getDefsOfAt(l, site).stream().map(index::get).toList() : List.of());
+        if (origin != null) {
+            DynamicInvokeExpr dyn = (DynamicInvokeExpr) origin.getInvokeExpr();
+            int tag = factory(dyn, caller).tag();
+            int parameter = tag == Opcodes.H_INVOKESTATIC || tag == Opcodes.H_NEWINVOKESPECIAL ? 0 : -1;
+            for (Value capture : dyn.getArgs()) actuals.put(parameter++, origins(capture, origin, defs, index));
+            for (Value arg : invoke.getArgs()) actuals.put(parameter++, origins(arg, site, defs, index));
+        } else {
+            for (int i = invoke instanceof InstanceInvokeExpr ? -1 : 0; i < invoke.getArgCount(); i++) {
+                Value v = i == -1 ? ((InstanceInvokeExpr)invoke).getBase() : invoke.getArg(i);
+                actuals.put(i, origins(v, site, defs, index));
+            }
         }
         call.put("actual_defs", actuals);
         return call;
