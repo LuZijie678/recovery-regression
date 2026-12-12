@@ -14,7 +14,7 @@ def reachable(start, edges):
     return seen
 
 
-def control_dependences(successors, exit_id):
+def control_dependences(successors, exit_id, branch_targets=None):
     """A successor's postdominators, minus the branch's strict postdominators.
 
     Give non-exiting regions a conservative edge to the virtual exit, so
@@ -48,14 +48,25 @@ def control_dependences(successors, exit_id):
             mask = post[v] & ~(post[u] & ~(1 << u))
             while mask:
                 bit = mask & -mask
-                edges.add((u, bit.bit_length() - 1))
+                target = bit.bit_length() - 1
+                edges.add((u, target))
+                if branch_targets is not None and u in branch_targets:
+                    branch_targets[u][target].add(v)
                 mask -= bit
     return sorted(edges), sorted(no_exit)
 
 
+class ExpansionLimit(Exception):
+    """Discard a trial graph rather than publishing a truncated method or edge set."""
+
+
 class Graph:
-    def __init__(self, raw, note):
+    def __init__(self, raw, note, node_limit=4000, edge_limit=20000):
         self.note = note
+        self.guard_branches = defaultdict(list)
+        self.control_branches = {}
+        self.expanded_nodes = set()
+        self.remaining_edges = edge_limit
         self.nodes = []
         self.cfg = []
         self.pdg = []
@@ -72,7 +83,19 @@ class Graph:
         self.cfg_forward = defaultdict(list)
         self.cfg_backward = defaultdict(list)
         self.heap = defaultdict(lambda: [[], []])
+        expanded = set(raw.get('expanded_owners', []))
         for method in sorted(raw['methods'], key=lambda m: m['method']):
+            if method['method'].split('#')[0] in expanded:
+                size = 3 + len(method['units']) + sum('invoke' in unit for unit in method['units'])
+                if size + len(self.expanded_nodes) > node_limit:
+                    raise ExpansionLimit('nodes')
+                start = len(self.nodes)
+                self.expanded_nodes.update(range(start, start + size))
+                self.remaining_edges -= sum(e[2] not in ('DATA_LOCAL', 'CAUGHT_VALUE') for e in method['edges'])
+                self.remaining_edges -= 1 + sum((u['kind'] == 'RETURN') + bool(u.get('escapes'))
+                                                for u in method['units'])
+                if self.remaining_edges < 0:
+                    raise ExpansionLimit('edges')
             self.add_method(method)
         self.link_calls()
         # Across procedures, field identity alone does not tell us which receiver or
@@ -87,6 +110,10 @@ class Graph:
         return index
 
     def edge(self, u, v, kind, call=None):
+        if u in self.expanded_nodes or v in self.expanded_nodes:
+            self.remaining_edges -= 1
+            if self.remaining_edges < 0:
+                raise ExpansionLimit('edges')
         edge = [u, v, kind]
         if call is not None:
             edge.append(call)
@@ -120,6 +147,8 @@ class Graph:
             self.outcomes[u] = self.node(method, 'CALL_OUTCOME', call_site=u)
             call['outcome'] = self.outcomes[u]
             call['actual_defs'] = {p: [start + d for d in ds] for p, ds in call['actual_defs'].items()}
+            if 'lambda_factory' in call:
+                call['lambda_factory'] += start
             self.calls.append(call)
         ids = [start + i for i in local]
         self.methods[method] = dict(entry=entry, normal_exit=normal, exception_exit=exceptional, units=ids)
@@ -157,7 +186,12 @@ class Graph:
             for field in unit.get('reads', []):
                 reads[field].add(u)
                 self.heap[field][1].append(u)
-        control, no_exit = control_dependences(successors, virtual)
+        branch_targets = {}
+        for b, t, label in raw['branches']:
+            if t in successors[b]:
+                self.guard_branches[start + b].append(dict(target=start + t, label=label))
+                branch_targets.setdefault(b, defaultdict(set))
+        control, no_exit = control_dependences(successors, virtual, branch_targets)
         if no_exit:
             self.note('NONEXITING_REGION', method=method, units=[start + i for i in no_exit])
         for i, j in control:
@@ -165,6 +199,10 @@ class Graph:
                 continue
             u, v = start + i, start + j
             self.edge(self.value_node(u), v, 'CONTROL')
+            if i in branch_targets:
+                targets = branch_targets[i][j]
+                self.control_branches[u, v] = [b['label'] for b in self.guard_branches[u]
+                                               if b['target'] - start in targets]
         # Entry controls the whole activation. The local control edges above retain
         # the additional predicates that decide whether a particular statement runs.
         for u in ids:
@@ -185,6 +223,14 @@ class Graph:
             site, outcome = call['site'], call['outcome']
             supported = sorted(set(call['targets']) & self.methods.keys())
             call['analyzed_targets'] = supported
+            if call['resolution'] == 'LAMBDA_FACTORY':
+                # Creating a functional object does not execute its implementation.
+                target = self.methods.get(call['lambda_target'])
+                call['lambda_entry'] = target['entry'] if target else None
+                self.edge(site, outcome, 'LAMBDA_FACTORY_SUMMARY')
+                if not target:
+                    self.note('LAMBDA_TARGET_UNAVAILABLE', node=site, target=call['lambda_target'])
+                continue
             if call['resolution'] != 'DIRECT' or len(supported) != len(call['targets']) or not supported:
                 self.note(
                     'CALL_TARGET_INCOMPLETE', node=site, target=call['declared'], resolution=call['resolution']
