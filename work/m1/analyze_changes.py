@@ -13,7 +13,8 @@ import tempfile
 
 from change_set import digest
 from seed_evidence import SeedEvidence
-from dependence import Graph, witness
+from dependence import ExpansionLimit, Graph, witness
+from recovery_stages import infer_stages
 
 M1 = Path(__file__).resolve().parent
 ROOT = M1.parents[1]
@@ -427,6 +428,16 @@ def slice_anchors(graph, seeds, depth, note):
             incoming = (graph.pdg[index] for index in graph.incoming[anchor])
             hit['direct_control_guards'] = sorted({u for u, _, kind, *_ in incoming
                                                   if kind == 'CONTROL' and graph.nodes[u]['kind'] == 'GUARD'})
+        # Only direct control evidence identifies a branch leading to this anchor.
+        guard_ports = defaultdict(list)
+        for port, guards in guards_by_port.items():
+            for guard in guards:
+                guard_ports[guard].append(port)
+        hit['guard_details'] = [
+            dict(node=u, ports=guard_ports[u],
+                 branches=graph.guard_branches[u], direct_labels=graph.control_branches.get((u, anchor), []))
+            for u in hit['guards']
+        ]
         result.append(hit)
     return result, maximum
 
@@ -513,18 +524,39 @@ def analyze_side(report, side, args, directory):
             if row.get('declaration_targets', {}).get(side, {}).get('basis') == 'LOCAL_DEFINITION'
             and method_id(row.get(side + '_location'))
         })
-        raw = extract(dict(jar=str(jar), classpath=cp, owners=block['owners'], local_methods=local_methods), directory)
+        request = dict(jar=str(jar), classpath=cp, owners=block['owners'], local_methods=local_methods,
+                       owner_limit=args.owner_limit)
+        raw = extract(request, directory)
+        # Diagnostics from a rejected trial must not leak node IDs into the final report.
+        pending = []
+
+        def capture(code, **details):
+            pending.append((code, details))
+
+        try:
+            graph = Graph(raw, capture, args.owner_node_limit, args.owner_edge_limit)
+        except ExpansionLimit as limit:
+            note('OWNER_GRAPH_LIMIT', resource=str(limit), discarded=raw['expanded_owners'])
+            raw = extract(dict(request, owner_limit=0), directory)
+            pending.clear()
+            graph = Graph(raw, capture)
+        for code, details in pending:
+            note(code, **details)
+        block['requested_owners'] = request['owners']
+        block['expanded_owners'] = sorted(raw.get('expanded_owners', []))
+        block['owners'] = sorted(owners.union(block['expanded_owners']))
+        block['expansion_limits'] = dict(owners=args.owner_limit, nodes=args.owner_node_limit,
+                                         edges=args.owner_edge_limit)
     except (ValueError, OSError, subprocess.CalledProcessError) as e:
         note('SIDE_INPUT_OR_GRAPH_FAILED', detail=str(e))
         return
     for d in raw['diagnostics']:
         report['diagnostics'].append(dict(side=side.upper(), **d))
-    graph = Graph(raw, note)
     block.update(graph.export())
     seeds = locate(report, side, graph, note)
     affected, block['actual_call_depth'] = slice_anchors(graph, seeds, args.depth, note)
-    candidates = stages(rows, graph, affected, note)
-    if not rows:
+    candidates = stages(rows, graph, affected, note) if rows else infer_stages(graph, affected, BOUNDARIES)
+    if not candidates:
         candidates.append(
             dict(status='NO_CORRESPONDENCE', reason='HOOK_TABLE_UNAVAILABLE', affected_anchors=[])
         )
@@ -538,7 +570,7 @@ def analyze_side(report, side, args, directory):
             note(
                 'NO_CORRESPONDENCE',
                 anchor=row['anchor'],
-                reason='No hooked site or target in the bounded slice.',
+                reason='No matching stage in the bounded slice.',
             )
     report['affected_calls'].extend(dict(side=side.upper(), **r) for r in affected)
     report['stage_candidates'].extend(dict(side=side.upper(), **r) for r in candidates)
@@ -565,6 +597,8 @@ MESSAGES = {
     'LOCAL_DEFINITION_UNMAPPED': 'The source assignments could not be tied to one Jimple local.',
     'METHOD_NOT_ANALYZED': 'No graph for this exact binary owner, method and descriptor.',
     'SOURCE_LOCATION_INCOMPLETE': 'A required source coordinate is missing.',
+    'OWNER_GRAPH_LIMIT': 'Expansion exceeded its graph budget. Rebuilt with requested owners only.',
+    'LAMBDA_TARGET_UNAVAILABLE': 'Bootstrap identifies the callback but its body is outside the graph.',
     'HOOK_TABLE_UNAVAILABLE': 'No static hook rules supplied for this side.',
     'NO_CORRESPONDENCE': 'No bytecode evidence for this exact hook and mode.',
     'NONEXITING_REGION': 'Virtual exit added for postdominance in a non-exiting region.',
@@ -578,6 +612,9 @@ def main():
     parser.add_argument('--change-set', type=Path)
     parser.add_argument('--repo', type=Path)
     parser.add_argument('--depth', type=int, default=1)
+    parser.add_argument('--owner-limit', type=int, default=8, help='Extra same-JAR classes per side, 0 disables')
+    parser.add_argument('--owner-node-limit', type=int, default=4000)
+    parser.add_argument('--owner-edge-limit', type=int, default=20000)
     parser.add_argument('--output', required=True, type=Path, help='UTF-8 JSON or .json.gz')
     for side in SIDES:
         parser.add_argument('--' + side)
@@ -587,6 +624,8 @@ def main():
         parser.add_argument(f'--{side}-owner', action='append', default=[])
         parser.add_argument(f'--{side}-hooks', type=Path)
     args = parser.parse_args()
+    if min(args.owner_limit, args.owner_node_limit, args.owner_edge_limit) < 0:
+        parser.error('owner limits must be nonnegative')
     if args.depth < 0:
         parser.error('--depth must be nonnegative')
     output = args.output.resolve()
@@ -630,7 +669,7 @@ def main():
             for i, row in enumerate(report['stage_candidates']):
                 if row.get('stage'):
                     group = groups[row['stage'], row['mode']]
-                    if row['status'] == 'STATIC_MATCH':
+                    if row['status'] in ('STATIC_MATCH', 'HEURISTIC_CANDIDATE'):
                         group[row['side'].lower()].append(i)
             report['stage_comparison'] = [
                 dict(
@@ -651,7 +690,7 @@ def main():
                             side=side.upper(),
                             stage=comparison['stage'],
                             mode=comparison['mode'],
-                            message='This version has no matched hook for the cross-version stage and mode.',
+                            message='This version has no candidate for the cross-version stage and mode.',
                         )
                     )
                     if report['graphs'][side]['status'] == 'OK':
