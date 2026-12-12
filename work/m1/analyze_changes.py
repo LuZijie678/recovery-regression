@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 from change_set import digest
+from seed_evidence import SeedEvidence
 from dependence import Graph, witness
 
 M1 = Path(__file__).resolve().parent
@@ -187,7 +188,7 @@ def index_lambda_nodes(method_nodes):
     return indexed
 
 
-def _pick_lambda_method(candidates, enclosing_method):
+def _pick_lambda_method(candidates, enclosing_method, calls=None, hint=None):
     if not candidates:
         return []
     token = 'new' if enclosing_method == '<init>' else 'static' if enclosing_method == '<clinit>' else (enclosing_method or '')
@@ -197,6 +198,9 @@ def _pick_lambda_method(candidates, enclosing_method):
         if token and f'${token}$' in method.split('#', 1)[1]
     } if token else {}
     chosen = narrowed or candidates
+    if len(chosen) > 1 and calls and isinstance(hint, dict) and hint.get('target'):
+        chosen = {method: ids for method, ids in chosen.items()
+                  if any(calls.get(u) == hint['target'] for u in ids)}
     if len(chosen) == 1:
         return list(next(iter(chosen.values())))
     return []
@@ -208,7 +212,7 @@ def lambda_candidates(loc, lambda_lines, lambda_method_nodes=None, calls=None, h
     if not owner or not line:
         return []
     enclosing = (loc or {}).get('method_name') or ''
-    direct = _pick_lambda_method(lambda_lines.get((owner, line), {}), enclosing)
+    direct = _pick_lambda_method(lambda_lines.get((owner, line), {}), enclosing, calls, hint)
     if direct:
         return direct
     if hint and lambda_method_nodes and calls is not None:
@@ -221,13 +225,51 @@ def lambda_candidates(loc, lambda_lines, lambda_method_nodes=None, calls=None, h
     return []
 
 
+# These edits cannot use a whole statement as a substitute for specific evidence.
+NO_STATEMENT_FALLBACK = {
+    'MarkerAnnotation', 'SingleMemberAnnotation', 'NormalAnnotation', 'Modifier',
+    'SimpleType', 'ParameterizedType', 'PrimitiveType', 'ArrayType', 'WildcardType',
+    'Block', 'TryStatement', 'SwitchCase', 'CatchClause', 'EmptyStatement',
+    'BreakStatement', 'ContinueStatement', 'AnonymousClassDeclaration',
+}
+
+
+def statement_candidates(row, side, method_nodes, lambda_lines, lambda_nodes, calls):
+    span = row.get(side + '_enclosing_statement')
+    loc = row.get(side + '_location')
+    if (not isinstance(span, dict) or not method_id(loc)
+            or row.get('ast_node_type') in NO_STATEMENT_FALLBACK
+            or row.get(side + '_source_role') == 'STRUCTURAL_ONLY'
+            or side in row.get('declaration_targets', {})):
+        return []
+    start, end = span.get('start_line'), span.get('end_line')
+    line = loc.get('line')
+    if (type(start) is not int or type(end) is not int or type(line) is not int
+            or not 0 < start <= line <= end or start == end):
+        return []
+
+    def inside(nodes):
+        return [node['id'] for node in nodes if start <= node.get('line', 0) <= end]
+
+    if not row.get(side + '_in_lambda'):
+        return inside(method_nodes.get(method_id(loc), []))
+    owner = loc['binary_class_name']
+    # An ambiguous exact line must not be widened to another lambda.
+    if lambda_lines.get((owner, line)):
+        return []
+    candidates = {method: ids for method, nodes in lambda_nodes.get(owner, {}).items()
+                  if (ids := inside(nodes))}
+    return _pick_lambda_method(candidates, loc['method_name'], calls, row.get(side + '_source_invocation'))
+
+
 def locate(report, side, graph, note):
     seeds = defaultdict(list)
     calls = {call['site']: call['declared'] for call in graph.calls}
     method_nodes = defaultdict(list)
     for node in graph.nodes:
-        if 'bytecode_call_line' in node or 'local_definition' in node:
+        if 'unit_index' in node:
             method_nodes[node['method']].append(node)
+    indirect = None
     lambda_lines = index_lambda_lines(graph.lines)
     lambda_method_nodes = index_lambda_nodes(method_nodes)
     handlers = {handler for _, _, _, handler, _ in graph.traps
@@ -284,6 +326,17 @@ def locate(report, side, graph, note):
                 if len(matches) == 1:
                     refs.extend(matches)
                     row[side + '_jimple_basis'] = 'BYTECODE_INVOCATION'
+            if not refs and parameter is None and group == 'changes':
+                if key and loc.get('line') and row.get(side + '_seed_hint'):
+                    if indirect is None:
+                        indirect = SeedEvidence(graph.nodes, graph.branches, graph.cfg)
+                    refs.extend(indirect.resolve(row, side, method_nodes[key], calls))
+                    if refs:
+                        row[side + '_jimple_basis'] = row[side + '_seed_hint']['basis']
+            if not refs and parameter is None and group == 'changes':
+                refs.extend(statement_candidates(row, side, method_nodes, lambda_lines, lambda_method_nodes, calls))
+                if refs:
+                    row[side + '_jimple_basis'] = 'ENCLOSING_STATEMENT'
             if not refs and declaration:
                 if field:
                     access = set()

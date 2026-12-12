@@ -134,16 +134,156 @@ final class JavaSource {
 
     private record NodeKey(String type, int position, int length) {}
 
+    record StatementRange(int start_line, int end_line) {}
+
+    StatementRange statementRange(Tree tree) {
+        if (tree == null || owners.containsKey(tree)) return null;
+        Statement statement = statements.get(statements.containsKey(tree) ? tree : statementOf(tree));
+        // Never use a compound statement's body as evidence for its header.
+        ASTNode region = statement;
+        if (statement == null) {
+            // Field initializers have no enclosing Statement, but execute in <init> or <clinit>.
+            if (inLambda(tree)) return null;
+            for (Initialization init : initializations) {
+                if (init.code() instanceof Expression && contains(init.code(), tree.getPos())
+                        && init.owner() == owners.get(ownerOf(tree))) {
+                    region = init.code().getParent();
+                    break;
+                }
+            }
+        } else if (statement instanceof IfStatement branch) region = branch.getExpression();
+        else if (statement instanceof WhileStatement loop) region = loop.getExpression();
+        else if (statement instanceof EnhancedForStatement loop) region = loop.getExpression();
+        else if (statement instanceof ForStatement loop) region = loop.getExpression();
+        else if (statement instanceof SwitchStatement branch) region = branch.getExpression();
+        else if (!(statement instanceof ExpressionStatement || statement instanceof VariableDeclarationStatement
+                || statement instanceof ReturnStatement || statement instanceof ThrowStatement
+                || statement instanceof ConstructorInvocation || statement instanceof SuperConstructorInvocation
+                || statement instanceof AssertStatement)) return null;
+        if (region == null) return null;
+        int first = unit.getLineNumber(region.getStartPosition());
+        int last = unit.getLineNumber(region.getStartPosition() + region.getLength() - 1);
+        int line = unit.getLineNumber(tree.getPos());
+        return first < last && first <= line && line <= last ? new StatementRange(first, last) : null;
+    }
+
+    // Evidence for an indirect seed must describe this side's AST, not the action on its peer.
+    Map<String, Object> seedHint(Tree tree) {
+        if (tree == null || inLambda(tree)) return null;
+        if (tree.getType().name.equals("ClassInstanceCreation") && statementRange(tree) != null
+                && NodeFinder.perform(unit, tree.getPos(), tree.getLength()) instanceof ClassInstanceCreation creation) {
+            IMethodBinding ctor = creation.resolveConstructorBinding();
+            if (ctor == null || ctor.isRecovered()) return null;
+            ITypeBinding type = ctor.getDeclaringClass();
+            if (type == null || type.isRecovered() || type.getBinaryName() == null) return null;
+            if (creation.getAnonymousClassDeclaration() != null) {
+                // javac adds captured parameters. Do not guess their types or order.
+                return orderedMap("basis", "ANONYMOUS_CREATION", "owner", type.getBinaryName());
+            }
+            String desc = descriptor(ctor.getMethodDeclaration(), true);
+            if (desc == null || type.isLocal()) return null;
+            return orderedMap("basis", "CONSTRUCTOR_CALL", "target", type.getBinaryName() + "#<init>" + desc);
+        }
+        Statement stmt = statements.get(tree);
+        if (stmt instanceof BreakStatement jump && jump.getLabel() == null) return jumpHint(stmt, false);
+        if (stmt instanceof ContinueStatement jump && jump.getLabel() == null) return jumpHint(stmt, true);
+        if (stmt == null) stmt = statements.get(statementOf(tree));
+        if (stmt instanceof VariableDeclarationStatement decl && decl.fragments().size() == 1
+                && decl.fragments().get(0) instanceof VariableDeclarationFragment var
+                && var.getInitializer() instanceof NullLiteral
+                && (statements.get(tree) == decl || contains(var, tree.getPos()))) {
+            return nullUse(decl, var);
+        }
+        return null;
+    }
+
+    private int firstLine(ASTNode node) { return unit.getLineNumber(node.getStartPosition()); }
+    private int lastLine(ASTNode node) { return unit.getLineNumber(node.getStartPosition() + node.getLength() - 1); }
+
+    private Map<String, Object> jumpHint(Statement jump, boolean nextIteration) {
+        ASTNode parent = jump.getParent();
+        while (parent instanceof Block) parent = parent.getParent();
+        Expression test;
+        if (parent instanceof IfStatement branch) test = branch.getExpression();
+        else if (!nextIteration && parent instanceof SwitchStatement sw) test = sw.getExpression();
+        else return null;
+        ASTNode target = parent;
+        while (!(target instanceof ForStatement || target instanceof EnhancedForStatement
+                || target instanceof WhileStatement || target instanceof DoStatement
+                || !nextIteration && target instanceof SwitchStatement)) {
+            if (!(target instanceof Statement)) return null;
+            target = target.getParent();
+        }
+        return orderedMap("basis", "JUMP_GUARD", "jump", nextIteration ? "CONTINUE" : "BREAK",
+                "switch", parent instanceof SwitchStatement,
+                "start_line", firstLine(test), "end_line", lastLine(test),
+                "scope_start", firstLine(target), "scope_end", lastLine(target));
+    }
+
+    private Map<String, Object> nullUse(VariableDeclarationStatement decl, VariableDeclarationFragment var) {
+        if (!(decl.getParent() instanceof Block block)) return null;
+        int index = block.statements().indexOf(decl);
+        if (index < 0 || index + 1 >= block.statements().size()) return null;
+        Object next = block.statements().get(index + 1);
+        IVariableBinding binding = var.resolveBinding();
+        if (binding == null || binding.isRecovered()) return null;
+        // Direct argument of the next return, with no intervening write.
+        if (next instanceof ReturnStatement ret && ret.getExpression() instanceof MethodInvocation call
+                && (binding.isEffectivelyFinal() || Modifier.isFinal(binding.getModifiers()))) {
+            String target = invocationKey(call.resolveMethodBinding());
+            if (target == null) return null;
+            for (int i = 0; i < call.arguments().size(); i++) {
+                if (call.arguments().get(i) instanceof SimpleName arg && binding.isEqualTo(arg.resolveBinding()))
+                    return orderedMap("basis", "NULL_ARGUMENT", "target", target, "argument", i,
+                            "start_line", firstLine(call), "end_line", lastLine(call));
+            }
+        }
+        // If the sole RHS call throws, its assignment has not executed on entry to the catch.
+        if (next instanceof TryStatement attempt && attempt.resources().isEmpty()
+                && attempt.getBody().statements().size() == 1 && attempt.catchClauses().size() == 1
+                && attempt.getBody().statements().get(0) instanceof ExpressionStatement expr
+                && expr.getExpression() instanceof Assignment assign && assign.getOperator() == Assignment.Operator.ASSIGN
+                && assign.getLeftHandSide() instanceof SimpleName lhs && binding.isEqualTo(lhs.resolveBinding())
+                && assign.getRightHandSide() instanceof MethodInvocation rhs
+                && attempt.catchClauses().get(0) instanceof CatchClause caught && !caught.getBody().statements().isEmpty()
+                && caught.getBody().statements().get(0) instanceof IfStatement guard
+                && guard.getExpression() instanceof InfixExpression cmp
+                && (cmp.getOperator() == InfixExpression.Operator.NOT_EQUALS || cmp.getOperator() == InfixExpression.Operator.EQUALS)
+                && cmp.getLeftOperand() instanceof SimpleName name && binding.isEqualTo(name.resolveBinding())
+                && cmp.getRightOperand() instanceof NullLiteral && !cmp.hasExtendedOperands()) {
+            String target = invocationKey(rhs.resolveMethodBinding());
+            if (target != null) return orderedMap("basis", "NULL_GUARD", "target", target,
+                    "call_line", firstLine(rhs), "start_line", firstLine(cmp), "end_line", lastLine(cmp));
+        }
+        return null;
+    }
+
     record SourceInvocation(int end_line, String target) {}
 
     SourceInvocation sourceInvocation(Tree tree) {
+        if (inLambda(tree)) {
+            // Stop at the nearest lambda so its body cannot borrow an outer call.
+            for (Tree current = tree; current != null; current = current.getParent()) {
+                if (current.getType().name.equals("LambdaExpression")) break;
+                MethodInvocation call = invocations.get(current);
+                if (call != null) {
+                    int line = unit.getLineNumber(tree.getPos());
+                    if (unit.getLineNumber(call.getName().getStartPosition()) == line
+                            && unit.getLineNumber(call.getStartPosition() + call.getLength() - 1) == line) {
+                        String target = invocationKey(call.resolveMethodBinding());
+                        if (target != null) return new SourceInvocation(line, target);
+                    }
+                    break;
+                }
+            }
+        }
         Statement statement = statements.get(tree);
         if (statement instanceof ExpressionStatement
                 || statement instanceof VariableDeclarationStatement
                 || statement instanceof ReturnStatement) {
             int first = unit.getLineNumber(statement.getStartPosition());
             int last = unit.getLineNumber(statement.getStartPosition() + statement.getLength() - 1);
-            if (first >= last) return null;
+            if (first >= last && !inLambda(tree)) return null;
             List<IMethodBinding> calls = new ArrayList<>();
             statement.accept(new ASTVisitor() {
                 @Override public boolean visit(MethodInvocation call) {
@@ -258,19 +398,21 @@ final class JavaSource {
         return signature == null ? null : owner.getBinaryName() + "#" + binding.getName() + signature;
     }
 
-    private Map<String, Object> localTarget(Tree node) {
-        VariableDeclarationStatement declaration;
-        if (statements.get(node) instanceof VariableDeclarationStatement statement) {
-            declaration = statement;
-        } else if (statements.get(node.getParent()) instanceof VariableDeclarationStatement statement
-                && node.getPos() == statement.getType().getStartPosition()
-                && node.getLength() == statement.getType().getLength()) {
-            declaration = statement;
-        } else {
-            return null;
-        }
-        if (declaration.fragments().size() != 1) return null;
+    private static boolean sameRange(Tree tree, ASTNode node) {
+        return tree.getPos() == node.getStartPosition() && tree.getLength() == node.getLength();
+    }
+
+    Map<String, Object> localTarget(Tree node) {
+        if (node == null) return null;
+        Tree statement = statements.containsKey(node) ? node : statementOf(node);
+        if (!(statements.get(statement) instanceof VariableDeclarationStatement declaration)
+                || declaration.fragments().size() != 1) return null;
         VariableDeclarationFragment variable = (VariableDeclarationFragment) declaration.fragments().get(0);
+        // GumTree can anchor a move or an initializer edit on just the fragment or its name.
+        // A use of the same name elsewhere must never inherit the declaration's definitions.
+        if (node != statement && !(node.getParent() == statement && sameRange(node, declaration.getType()))
+                && !(node.getType().name.equals("VariableDeclarationFragment") && sameRange(node, variable))
+                && !(node.getType().name.equals("SimpleName") && sameRange(node, variable.getName()))) return null;
         IVariableBinding binding = variable.resolveBinding();
         if (binding == null || binding.isRecovered() || variable.getInitializer() != null) return null;
         MethodDeclaration method = methods.get(methodOf(node));

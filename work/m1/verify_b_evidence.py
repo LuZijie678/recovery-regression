@@ -8,10 +8,11 @@ import os
 from pathlib import Path
 import re
 
+from seed_evidence import SeedEvidence
 from dependence import Graph
 from analyze_changes import (
     INFORMATIONAL, index_lambda_lines, index_lambda_nodes,
-    invocation_candidate, lambda_candidates, local_definition_candidates, method_id,
+    invocation_candidate, lambda_candidates, local_definition_candidates, method_id, statement_candidates,
 )
 from build_okhttp_snapshot import MAIN_MODULES
 from change_set import ROOT, digest, git, git_changed_lines, resolve_commit
@@ -338,7 +339,7 @@ def verify_locations(report, side, nodes):
     method_nodes = defaultdict(list)
     calls = {call['site']: call['declared'] for call in report['graphs'][side]['calls']}
     for node in nodes:
-        if 'bytecode_call_line' in node or 'local_definition' in node:
+        if 'unit_index' in node:
             method_nodes[node['method']].append(node)
         if node['kind'] == 'ENTRY':
             entries[node['method']] = node['id']
@@ -348,6 +349,7 @@ def verify_locations(report, side, nodes):
             by_line[node['method'], node['line']].append(node['id'])
         if 'formal' in node:
             by_formal[node['method'], node['formal']].append(node['id'])
+    indirect = None
     lambda_lines = index_lambda_lines(by_line)
     lambda_method_nodes = index_lambda_nodes(method_nodes)
     diagnostics = {
@@ -398,6 +400,18 @@ def verify_locations(report, side, nodes):
                 if len(matches) == 1:
                     expected = matches
                     expected_basis = 'BYTECODE_INVOCATION'
+            if not expected and parameter is None and group == 'changes':
+                if method_id(loc) and loc.get('line') and row.get(side + '_seed_hint'):
+                    if indirect is None:
+                        graph = report['graphs'][side]
+                        indirect = SeedEvidence(nodes, graph['branches'], graph['cfg_edges'])
+                    expected = indirect.resolve(row, side, method_nodes[method_id(loc)], calls)
+                    if expected:
+                        expected_basis = row[side + '_seed_hint']['basis']
+            if not expected and parameter is None and group == 'changes':
+                expected = statement_candidates(row, side, method_nodes, lambda_lines, lambda_method_nodes, calls)
+                if expected:
+                    expected_basis = 'ENCLOSING_STATEMENT'
             require(row.get(side + '_jimple_basis') == expected_basis, 'invalid Jimple match basis')
             require(refs == expected, f'{side} Jimple candidates for {group} {label}')
             target = row.get('declaration_targets', {}).get(side)

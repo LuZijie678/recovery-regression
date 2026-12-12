@@ -76,6 +76,8 @@ python work/m1/verify_b_evidence.py --root work/m1/out/b-history `
 
 **如何理解跨方法。** 假设两处代码都调用 `policy(n)`。搜索由第一处进入时会记住其调用点，返回时检查调用点是否相同，防止拼出“从第一处进入、从第二处返回”的伪路径。若起点本来就在 `policy` 内，则每个已解析的调用者都可能受影响。实参定义可以连接到相应形参；方法返回连到原调用点的 `CALL_OUTCOME`，再连向调用方使用返回值的语句。调用点本身与其结果各有编号。字段依赖还保留同一直接调用两端可达到的写入和读取。
 
+第 5 步还会通过 [seed_evidence.py](seed_evidence.py) 核验构造调用、跳转守卫和空值使用点。多行语句可按 `ENCLOSING_STATEMENT` 回退，未初始化局部声明可按变量绑定关联后续赋值，详见[接口契约](../../docs/M1-CONTRACT.md)。
+
 ## 按字段读 program_analysis
 
 | 字段 | 读法 |

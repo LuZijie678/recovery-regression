@@ -29,7 +29,20 @@ public final class ChangeSet {
                           ParameterIndices parameter_indices, Map<String, Object> declaration_targets,
                           JavaSource.SourceInvocation old_source_invocation,
                           JavaSource.SourceInvocation new_source_invocation,
-                          Boolean old_in_lambda, Boolean new_in_lambda) {}
+                          Boolean old_in_lambda, Boolean new_in_lambda,
+                          JavaSource.StatementRange old_enclosing_statement,
+                          JavaSource.StatementRange new_enclosing_statement,
+                          Map<String, Object> old_seed_hint, Map<String, Object> new_seed_hint) {}
+    private record EditEvidence(JavaSource.SourceInvocation invocation, Boolean inLambda,
+                                JavaSource.StatementRange range, Map<String, Object> hint) {
+        static final EditEvidence EMPTY = new EditEvidence(null, null, null, null);
+
+        static EditEvidence of(JavaSource source, Tree node) {
+            if (node == null) return EMPTY;
+            return new EditEvidence(source.sourceInvocation(node), source.inLambda(node) ? Boolean.TRUE : null,
+                    source.statementRange(node), source.seedHint(node));
+        }
+    }
     private record ParameterIndices(Integer old_index, Integer new_index) {}
     private record Correspondence(Location old_location, Location new_location, String match_basis) {}
     private record StatementCorrespondence(Location old_location, Location new_location, String match_basis,
@@ -89,7 +102,8 @@ public final class ChangeSet {
             if (row.get("parameter_indices").isJsonNull()) row.remove("parameter_indices");
             if (row.getAsJsonObject("declaration_targets").size() == 0) row.remove("declaration_targets");
             for (String field : List.of("old_source_invocation", "new_source_invocation",
-                    "old_in_lambda", "new_in_lambda")) {
+                    "old_in_lambda", "new_in_lambda", "old_enclosing_statement", "new_enclosing_statement",
+                    "old_seed_hint", "new_seed_hint")) {
                 if (row.get(field).isJsonNull()) row.remove(field);
             }
         }
@@ -331,15 +345,13 @@ public final class ChangeSet {
                 var indices = oldParameter == null && newParameter == null ? null
                         : new ParameterIndices(oldParameter, newParameter);
                 Map<String, Object> targets = new LinkedHashMap<>();
-                var left = old.declarationTarget(before);
-                var right = next.declarationTarget(after);
+                // A mapped counterpart can supply local definitions, never a synthetic method/field edit.
+                var left = before == null ? old.localTarget(oldAnchor) : old.declarationTarget(before);
+                var right = after == null ? next.localTarget(newAnchor) : next.declarationTarget(after);
                 if (left != null) targets.put("old", left);
                 if (right != null) targets.put("new", right);
                 emit(kind, "CODE", oldLocation, newLocation, basis, action.getNode().getType().name, indices, targets,
-                        oldAnchor == null ? null : old.sourceInvocation(oldAnchor),
-                        newAnchor == null ? null : next.sourceInvocation(newAnchor),
-                        oldAnchor != null && old.inLambda(oldAnchor) ? Boolean.TRUE : null,
-                        newAnchor != null && next.inLambda(newAnchor) ? Boolean.TRUE : null);
+                        EditEvidence.of(old, oldAnchor), EditEvidence.of(next, newAnchor));
             }
         }
         commentChanges(old, next, oldLines, newLines, methods);
@@ -763,11 +775,9 @@ public final class ChangeSet {
         }
         for (Tree statement : source.statements.keySet()) {
             Location loc = source.at(statement);
-            var invocation = source.sourceInvocation(statement);
-            Boolean lambda = source.inLambda(statement) ? Boolean.TRUE : null;
+            EditEvidence evidence = EditEvidence.of(source, statement);
             emit(kind, "CODE", isOld ? loc : null, isOld ? null : loc, "FILE_DIFF", statement.getType().name,
-                    null, Map.of(), isOld ? invocation : null, isOld ? null : invocation,
-                    isOld ? lambda : null, isOld ? null : lambda);
+                    null, Map.of(), isOld ? evidence : EditEvidence.EMPTY, isOld ? EditEvidence.EMPTY : evidence);
         }
         for (Object item : source.unit.getCommentList()) {
             Comment comment = (Comment) item;
@@ -901,21 +911,21 @@ public final class ChangeSet {
     }
 
     private String emit(String kind, String scope, Location old, Location next, String basis, String type) {
-        return emit(kind, scope, old, next, basis, type, null, Map.of(), null, null, null, null);
+        return emit(kind, scope, old, next, basis, type, null, Map.of());
     }
 
     private String emit(String kind, String scope, Location old, Location next, String basis, String type,
                         ParameterIndices indices, Map<String, Object> targets) {
-        return emit(kind, scope, old, next, basis, type, indices, targets, null, null, null, null);
+        return emit(kind, scope, old, next, basis, type, indices, targets, EditEvidence.EMPTY, EditEvidence.EMPTY);
     }
 
     private String emit(String kind, String scope, Location old, Location next, String basis, String type,
                         ParameterIndices indices, Map<String, Object> targets,
-                        JavaSource.SourceInvocation oldInvocation, JavaSource.SourceInvocation newInvocation,
-                        Boolean oldInLambda, Boolean newInLambda) {
+                        EditEvidence before, EditEvidence after) {
         String id = "c" + (changes.size() + 1);
         changes.add(new Change(id, kind, scope, old, next, basis, type, indices, targets,
-                oldInvocation, newInvocation, oldInLambda, newInLambda));
+                before.invocation(), after.invocation(), before.inLambda(), after.inLambda(),
+                before.range(), after.range(), before.hint(), after.hint()));
         if (scope.equals("CODE")) {
             if (old != null && !complete(old) && !(type.equals("FieldDeclaration") && targets.containsKey("old"))) missingLocation("OLD", id, old);
             if (next != null && !complete(next) && !(type.equals("FieldDeclaration") && targets.containsKey("new"))) missingLocation("NEW", id, next);

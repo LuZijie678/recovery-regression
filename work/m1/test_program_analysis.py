@@ -234,6 +234,66 @@ class AnalysisTests(unittest.TestCase):
             self.assertEqual([160, 164], [node['line'] for node in nodes])
             self.assertEqual(1, len({node['local_definition'] for node in nodes}))
 
+    def test_local_declaration_name_and_mapped_initializer_seed_only_bound_writes(self):
+        source = """class C {
+  Object first() { return this; }
+  Object second() { return this; }
+  Object choose(boolean flag) {
+    Object value;
+    if (flag) {
+      value = first();
+    } else {
+      value = second();
+    }
+    return value;
+  }
+  Object renamed() {
+    Object before;
+    before = first();
+    return before;
+  }
+  Object mixed(boolean flag) {
+    Object other;
+    if (flag) other = first();
+    else other = null;
+    return other;
+  }
+}
+"""
+        updated = source.replace('Object value;', 'Object value = null;').replace(
+            'before', 'after').replace('other', 'mixedValue')
+        paths, jars = [], []
+        for side, text in [('old', source), ('new', updated)]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / 'C.java'
+            path.write_text(text, encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        report = self.analyze(*jars, '--old', paths[0], '--new', paths[1], '--depth', '0')
+        from verify_b_evidence import verify_locations
+        for side in ('old', 'new'):
+            nodes = report['graphs'][side]['nodes']
+            verify_locations(report, side, nodes)
+            edits = {row[side + '_location']['line']: row for row in report['changes']
+                     if row.get(side + '_location')}
+            self.assertEqual('GUMTREE_MAPPED_STATEMENT_EDIT', edits[5]['match_basis'])
+            self.assertNotIn('new', edits[5].get('declaration_targets', {}))
+            for line in (15, 16, 19, 20, 22):
+                self.assertNotIn(side, edits[line].get('declaration_targets', {}))
+            expected = {14: [15]}
+            if side == 'old':
+                expected[5] = [7, 9]
+            for line, writes in expected.items():
+                edit = edits[line]
+                evidence = edit[side + '_declaration_evidence']
+                self.assertEqual('LOCAL_DEFINITION', evidence['basis'])
+                self.assertEqual(writes, [nodes[u]['line'] for u in evidence['nodes']])
+                self.assertEqual(1, len({nodes[u]['local_definition'] for u in evidence['nodes']}))
+                for site in evidence['nodes']:
+                    self.assertTrue(any(h['anchor'] == site and h['side'] == side.upper()
+                                        and edit['id'] in h['change_ids'] for h in report['affected_calls']))
+
     def test_declarations_use_exact_method_and_field_evidence(self):
         old, new = self.tmp / 'old', self.tmp / 'new'
         jars = []
@@ -550,6 +610,192 @@ class AnalysisTests(unittest.TestCase):
         self.assertTrue(any('start()' in nodes[u]['text'] for u in added['new_jimple']))
         self.assertTrue(any(a['side'] == 'NEW' and 'finish()' in nodes[a['anchor']]['text']
                             for a in r['affected_calls']))
+
+    def test_ambiguous_lambda_needs_unique_signature_and_cannot_widen(self):
+        graph = Graph({'methods': []}, lambda *args, **kwargs: None)
+        for i, target in enumerate(('C#use(I)V', 'C#use(Z)V')):
+            method = f'C#lambda$run${i}()V'
+            site = graph.node(method, 'CALL', line=8, unit_index=0)
+            graph.lines[method, 8].append(site)
+            graph.calls.append(dict(site=site, declared=target))
+        loc = dict(binary_class_name='C', method_name='run', method_descriptor='()V', line=8)
+        row = dict(id='c1', kind='ADD', scope='CODE', new_location=loc, new_in_lambda=True,
+                   new_enclosing_statement=dict(start_line=7, end_line=9),
+                   new_source_invocation=dict(end_line=8, target='C#use(Z)V'))
+        report = dict(changes=[row], statement_mappings=[])
+        self.assertEqual([1], locate(report, 'new', graph, lambda *a, **kw: None)['c1'])
+        graph.calls[0]['declared'] = 'C#use(Z)V'
+        row.pop('new_jimple_basis')
+        self.assertFalse(locate(report, 'new', graph, lambda *a, **kw: None))
+        self.assertEqual([], row['new_jimple'])
+
+    def test_indirect_jump_and_folded_null_seeds(self):
+        source = """class Flow {
+  int consume(Object x) { return x == null ? 0 : 1; }
+  int read() {
+    final Object value = null;
+    return consume(value);
+  }
+  Object fetch() throws Exception { return new Object(); }
+  void handle() {
+    Object result = null;
+    try {
+      result = fetch();
+    } catch (Exception ex) {
+      if (result != null) consume(result);
+    }
+  }
+  int loop(int n) {
+    while (n-- > 0) {
+      if (n != 3) {
+        consume(this);
+      } else {
+        break;
+      }
+      if (n != 2) {
+        consume(this);
+      } else {
+        continue;
+      }
+      consume(this);
+    }
+    return n;
+  }
+}
+"""
+        paths, jars = [], []
+        for side, filename, text in [('old', 'Empty.java', 'class Empty {}'), ('new', 'Flow.java', source)]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / filename
+            path.write_text(text, encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        report = self.analyze(*jars, '--old', paths[0], '--new', paths[1], '--depth', '0')
+        from verify_b_evidence import verify_locations
+        nodes = report['graphs']['new']['nodes']
+        verify_locations(report, 'new', nodes)
+        rows = {r['new_location']['line']: r for r in report['changes'] if r.get('new_seed_hint')}
+        for line, basis, target in [(4, 'NULL_ARGUMENT', 5), (9, 'NULL_GUARD', 13),
+                                    (21, 'JUMP_GUARD', 18), (26, 'JUMP_GUARD', 23)]:
+            row = rows[line]
+            self.assertEqual(basis, row.get('new_jimple_basis'), row)
+            self.assertEqual([target], [nodes[u]['line'] for u in row['new_jimple']])
+        self.assertTrue(any(rows[4]['id'] in hit['change_ids'] and hit['anchor'] == rows[4]['new_jimple'][0]
+                            for hit in report['affected_calls']))
+
+    def test_constructor_edit_does_not_seed_sibling_arguments(self):
+        source = """class Base {
+  Base(Object... args) {}
+}
+class Item {}
+class Worker extends Base {
+  Worker() {
+    super(new Object(),
+          new Item(),
+          new String());
+  }
+}
+"""
+        paths, jars = [], []
+        for side, text in [('old', source), ('new', source.replace('new Item()', 'new Item() { int x; }'))]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / 'Worker.java'
+            path.write_text(text, encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        report = self.analyze(*jars, '--old', paths[0], '--new', paths[1], '--depth', '0')
+        row = next(r for r in report['changes'] if r['ast_node_type'] == 'AnonymousClassDeclaration')
+        self.assertEqual('CONSTRUCTOR_CALL', row.get('old_jimple_basis'), row)
+        graph = report['graphs']['old']
+        calls = {c['site']: c['declared'] for c in graph['calls']}
+        self.assertEqual(['Item#<init>()V'], [calls[u] for u in row['old_jimple']])
+        self.assertTrue(any(h['anchor'] == row['old_jimple'][0] and h['side'] == 'OLD'
+                            and row['id'] in h['change_ids'] for h in report['affected_calls']))
+
+    def test_side_specific_constructor_requires_unique_target(self):
+        from seed_evidence import SeedEvidence
+        nodes = [dict(id=i, line=10, kind='CALL') for i in range(3)]
+        evidence = SeedEvidence(nodes, [], [])
+        calls = {0: 'C#<init>(I)V', 1: 'C#<init>()V', 2: 'Host$2#<init>(LHost;)V'}
+        row = dict(ast_node_type='AnonymousClassDeclaration',
+                   old_location=dict(line=11, binary_class_name='Host'),
+                   old_enclosing_statement=dict(start_line=10, end_line=13),
+                   old_seed_hint=dict(basis='CONSTRUCTOR_CALL', target='C#<init>()V'))
+        self.assertEqual([1], evidence.resolve(row, 'old', nodes, calls))
+        calls[0] = calls[1]
+        self.assertEqual([], evidence.resolve(row, 'old', nodes, calls))
+        row['old_seed_hint'] = dict(basis='ANONYMOUS_CREATION', owner='Host$2')
+        self.assertEqual([2], evidence.resolve(row, 'old', nodes, calls))
+        row['old_seed_hint']['owner'] = 'Other$2'
+        self.assertEqual([], evidence.resolve(row, 'old', nodes, calls))
+
+    def test_jump_requires_cfg_evidence(self):
+        from seed_evidence import SeedEvidence
+        nodes = [dict(id=0, line=3, kind='GUARD'), dict(id=1, line=5), dict(id=2, line=7)]
+        hint = dict(basis='JUMP_GUARD', jump='BREAK', start_line=3, end_line=3, scope_start=2, scope_end=6)
+        row = dict(old_seed_hint=hint, old_location=dict(line=4))
+        graph = SeedEvidence(nodes, [(0, 1, 'TRUE'), (0, 2, 'FALSE')], [])
+        self.assertEqual([0], graph.resolve(row, 'old', nodes, {}))
+        hint['scope_end'] = 7
+        self.assertEqual([], graph.resolve(row, 'old', nodes, {}))
+        hint['jump'] = 'CONTINUE'
+        self.assertEqual([], graph.resolve(row, 'old', nodes, {}))
+        # Only the opposite arm, via line 5 after the jump, returns to the header.
+        nodes.append(dict(id=3, line=2))
+        graph = SeedEvidence(nodes, [(0, 1, 'TRUE'), (0, 2, 'FALSE')], [(1, 3, 'BRANCH')])
+        self.assertEqual([], graph.resolve(row, 'old', nodes, {}))
+
+    def test_statement_range_and_nested_lambda_seeds(self):
+        source = """final class Worker {
+  void send(int x, int y, int z) {}
+  int value() { return 1; }
+  void install(Runnable task) {}
+  void run() {
+    send(1,
+         2,
+         3 - 3);
+    install(() -> {
+      // insert
+    });
+  }
+  static final Integer LIMIT = Integer.valueOf(
+      42);
+}
+"""
+        updated = source.replace("42);", "43);").replace("         2,", "         5,").replace(
+            "// insert", """@SuppressWarnings("unused")
+      int n = value();
+      install(() -> value());""")
+        paths, jars = [], []
+        for side, text in [('old', source), ('new', updated)]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / 'Worker.java'
+            path.write_text(text, encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        report = self.analyze(*jars, '--old', paths[0], '--new', paths[1], '--depth', '0')
+        from verify_b_evidence import verify_locations
+        for side in ('old', 'new'):
+            nodes = report['graphs'][side]['nodes']
+            verify_locations(report, side, nodes)
+            edit = next(r for r in report['changes'] if (r.get(side + '_location') or {}).get('line') == 7)
+            self.assertEqual({'start_line': 6, 'end_line': 8}, edit[side + '_enclosing_statement'])
+            self.assertEqual('ENCLOSING_STATEMENT', edit[side + '_jimple_basis'])
+            self.assertTrue(any('send(' in nodes[u]['text'] for u in edit[side + '_jimple']))
+            field = next(r for r in report['changes']
+                         if (r.get(side + '_location') or {}).get('method_name') == '<clinit>')
+            self.assertEqual('ENCLOSING_STATEMENT', field[side + '_jimple_basis'])
+            self.assertTrue(any('valueOf(' in nodes[u]['text'] for u in field[side + '_jimple']))
+        additions = {r['new_location']['line']: r for r in report['changes'] if r['kind'] == 'ADD'}
+        self.assertEqual('ENCLOSING_STATEMENT', additions[10]['new_jimple_basis'])
+        self.assertEqual('LAMBDA_SYNTHETIC', additions[12]['new_jimple_basis'])
+        outer = {nodes[u]['method'] for u in additions[10]['new_jimple']}
+        self.assertEqual(1, len(outer))
+        self.assertEqual(outer, {nodes[u]['method'] for u in additions[12]['new_jimple']})
+        self.assertTrue(any('install(' in nodes[u]['text'] for u in additions[12]['new_jimple']))
 
     def test_lambda_body_change_locates_synthetic_method_and_preserves_catch_edge(self):
         old_src = (

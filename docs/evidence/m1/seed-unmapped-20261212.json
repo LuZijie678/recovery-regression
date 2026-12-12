@@ -1,0 +1,1596 @@
+{
+  "path_base": "源码路径相对于各记录 commit 对应的上游仓库根目录。变更和图节点编号取自对应版本对及版本侧的原始报告。protected_units 为左闭右开区间。",
+  "dispositions": {
+    "IMPROVE_MAPPING": "建议补强声明映射，尚未证实漏掉受影响调用。",
+    "OPTIONAL_TRACE": "可选增强。后续赋值可追溯，初值没有被读取。",
+    "KEEP_DIAGNOSTIC": "现有证据不支持补种子，保留诊断。"
+  },
+  "records": [
+    {
+      "pair": "httpclient5_5.1.3_to_5.2",
+      "change_id": "c13739",
+      "side": "old",
+      "commit": "64d662d831408a1c3f82707d97749b0e5bdfa00e",
+      "location": {
+        "path": "httpclient5/src/main/java/org/apache/hc/client5/http/protocol/RequestAuthCache.java",
+        "binary_class_name": "org.apache.hc.client5.http.protocol.RequestAuthCache",
+        "method_name": "process",
+        "method_descriptor": "(Lorg/apache/hc/core5/http/HttpRequest;Lorg/apache/hc/core5/http/EntityDetails;Lorg/apache/hc/core5/http/protocol/HttpContext;)V",
+        "line": 100,
+        "column": 24
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "final HttpHost target;",
+      "category": "uninitialized_local",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNSUPPORTED_CONSTRUCTOR_DEFINITION",
+        "disposition": "IMPROVE_MAPPING"
+      }
+    },
+    {
+      "pair": "httpclient5_5.1.4_to_5.2.1",
+      "change_id": "c13744",
+      "side": "old",
+      "commit": "f67e99b50b60460ae3d7f30a64293df66afa1db3",
+      "location": {
+        "path": "httpclient5/src/main/java/org/apache/hc/client5/http/protocol/RequestAuthCache.java",
+        "binary_class_name": "org.apache.hc.client5.http.protocol.RequestAuthCache",
+        "method_name": "process",
+        "method_descriptor": "(Lorg/apache/hc/core5/http/HttpRequest;Lorg/apache/hc/core5/http/EntityDetails;Lorg/apache/hc/core5/http/protocol/HttpContext;)V",
+        "line": 100,
+        "column": 24
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "final HttpHost target;",
+      "category": "uninitialized_local",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNSUPPORTED_CONSTRUCTOR_DEFINITION",
+        "disposition": "IMPROVE_MAPPING"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c1664",
+      "side": "old",
+      "commit": "e685ec74d6fdc3c4fd1f8e65524da4a56a635c12",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/protocol/RequestAddCookies.java",
+        "binary_class_name": "org.apache.http.client.protocol.RequestAddCookies",
+        "method_name": "process",
+        "method_descriptor": "(Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)V",
+        "line": 134,
+        "column": 13
+      },
+      "ast_node_type": "NullLiteral",
+      "source_line": "URI requestURI;",
+      "category": "uninitialized_local",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNSUPPORTED_CONSTRUCTOR_DEFINITION",
+        "disposition": "IMPROVE_MAPPING"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c2714",
+      "side": "old",
+      "commit": "e685ec74d6fdc3c4fd1f8e65524da4a56a635c12",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/conn/routing/HttpRoute.java",
+        "binary_class_name": "org.apache.http.conn.routing.HttpRoute",
+        "method_name": "getHopTarget",
+        "method_descriptor": "(I)Lorg/apache/http/HttpHost;",
+        "line": 283,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "HttpHost result = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 3,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c3737",
+      "side": "old",
+      "commit": "e685ec74d6fdc3c4fd1f8e65524da4a56a635c12",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/auth/DigestScheme.java",
+        "binary_class_name": "org.apache.http.impl.auth.DigestScheme",
+        "method_name": "createDigest",
+        "method_descriptor": "(Lorg/apache/http/auth/Credentials;)Ljava/lang/String;",
+        "line": 309,
+        "column": 13
+      },
+      "ast_node_type": "ExpressionStatement",
+      "source_line": "algorithm = \"MD5\";",
+      "category": "constant_assignment",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 6,
+          "opcode": 18,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c4708",
+      "side": "old",
+      "commit": "e685ec74d6fdc3c4fd1f8e65524da4a56a635c12",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/cookie/BrowserCompatSpec.java",
+        "binary_class_name": "org.apache.http.impl.cookie.BrowserCompatSpec",
+        "method_name": "parse",
+        "method_descriptor": "(Lorg/apache/http/Header;Lorg/apache/http/cookie/CookieOrigin;)Ljava/util/List;",
+        "line": 147,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "HeaderElement[] elems = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 7,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c11523",
+      "side": "old",
+      "commit": "e685ec74d6fdc3c4fd1f8e65524da4a56a635c12",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/conn/scheme/PlainSocketFactory.java",
+        "binary_class_name": "org.apache.http.conn.scheme.PlainSocketFactory",
+        "method_name": "connectSocket",
+        "method_descriptor": "(Ljava/net/Socket;Ljava/lang/String;ILjava/net/InetAddress;ILorg/apache/http/params/HttpParams;)Ljava/net/Socket;",
+        "line": 116,
+        "column": 27
+      },
+      "ast_node_type": "VariableDeclarationFragment",
+      "source_line": "InetSocketAddress remoteAddress;",
+      "category": "uninitialized_local",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNSUPPORTED_CONSTRUCTOR_DEFINITION",
+        "disposition": "IMPROVE_MAPPING"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c12393",
+      "side": "old",
+      "commit": "e685ec74d6fdc3c4fd1f8e65524da4a56a635c12",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/conn/AbstractClientConnAdapter.java",
+        "binary_class_name": "org.apache.http.impl.conn.AbstractClientConnAdapter",
+        "method_name": "assertValid",
+        "method_descriptor": "(Lorg/apache/http/conn/OperatedClientConnection;)V",
+        "line": 138,
+        "column": 64
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "final OperatedClientConnection wrappedConn) throws IllegalStateException {",
+      "category": "throws_type",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c14849",
+      "side": "old",
+      "commit": "e685ec74d6fdc3c4fd1f8e65524da4a56a635c12",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/client/AbstractHttpClient.java",
+        "binary_class_name": "org.apache.http.impl.client.AbstractHttpClient",
+        "method_name": "execute",
+        "method_descriptor": "(Lorg/apache/http/HttpHost;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/HttpResponse;",
+        "line": 611,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "HttpContext execContext = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 4,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c14850",
+      "side": "old",
+      "commit": "e685ec74d6fdc3c4fd1f8e65524da4a56a635c12",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/client/AbstractHttpClient.java",
+        "binary_class_name": "org.apache.http.impl.client.AbstractHttpClient",
+        "method_name": "execute",
+        "method_descriptor": "(Lorg/apache/http/HttpHost;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/HttpResponse;",
+        "line": 612,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "RequestDirector director = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 5,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c14962",
+      "side": "old",
+      "commit": "e685ec74d6fdc3c4fd1f8e65524da4a56a635c12",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/client/DefaultHttpClient.java",
+        "binary_class_name": "org.apache.http.impl.client.DefaultHttpClient",
+        "method_name": "createClientConnectionManager",
+        "method_descriptor": "()Lorg/apache/http/conn/ClientConnectionManager;",
+        "line": 222,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "ClientConnectionManager connManager = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 2,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c1687",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/protocol/RequestAddCookies.java",
+        "binary_class_name": "org.apache.http.client.protocol.RequestAddCookies",
+        "method_name": "process",
+        "method_descriptor": "(Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)V",
+        "line": 131,
+        "column": 47
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "} catch (final URISyntaxException ignore) {",
+      "category": "catch_variable",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNUSED_CATCH_VARIABLE",
+        "handler": 4789,
+        "exception": "java.net.URISyntaxException",
+        "protected_units": [
+          4783,
+          4788
+        ],
+        "caught_sources": [
+          4969,
+          4970,
+          4971
+        ],
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c2229",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/utils/URLEncodedUtils.java",
+        "binary_class_name": "org.apache.http.client.utils.URLEncodedUtils",
+        "method_name": "parse",
+        "method_descriptor": "(Ljava/util/List;Ljava/util/Scanner;Ljava/lang/String;Ljava/lang/String;)V",
+        "line": 185,
+        "column": 13
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String name = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 4,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "OPTIONAL_TRACE",
+        "candidate_definition_lines": [
+          190,
+          193
+        ]
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c4809",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/cookie/NetscapeDraftHeaderParser.java",
+        "binary_class_name": "org.apache.http.impl.cookie.NetscapeDraftHeaderParser",
+        "method_name": "parseNameValuePair",
+        "method_descriptor": "(Lorg/apache/http/util/CharArrayBuffer;Lorg/apache/http/message/ParserCursor;)Lorg/apache/http/NameValuePair;",
+        "line": 82,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String name = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 7,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "OPTIONAL_TRACE",
+        "candidate_definition_lines": [
+          97,
+          99
+        ]
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c4813",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/cookie/NetscapeDraftHeaderParser.java",
+        "binary_class_name": "org.apache.http.impl.cookie.NetscapeDraftHeaderParser",
+        "method_name": "parseNameValuePair",
+        "method_descriptor": "(Lorg/apache/http/util/CharArrayBuffer;Lorg/apache/http/message/ParserCursor;)Lorg/apache/http/NameValuePair;",
+        "line": 109,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String value = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 8,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "OPTIONAL_TRACE",
+        "candidate_definition_lines": [
+          130
+        ]
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c12393",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java-deprecated/org/apache/http/impl/conn/AbstractClientConnAdapter.java",
+        "binary_class_name": "org.apache.http.impl.conn.AbstractClientConnAdapter",
+        "method_name": "assertValid",
+        "method_descriptor": "(Lorg/apache/http/conn/OperatedClientConnection;)V",
+        "line": 153,
+        "column": 64
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "final OperatedClientConnection wrappedConn) throws ConnectionShutdownException {",
+      "category": "throws_type",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c34447",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java-deprecated/org/apache/http/impl/client/AbstractHttpClient.java",
+        "binary_class_name": "org.apache.http.impl.client.AbstractHttpClient",
+        "method_name": "createClientConnectionManager",
+        "method_descriptor": "()Lorg/apache/http/conn/ClientConnectionManager;",
+        "line": 307,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "ClientConnectionManager connManager = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 2,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c34594",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java-deprecated/org/apache/http/impl/client/AbstractHttpClient.java",
+        "binary_class_name": "org.apache.http.impl.client.AbstractHttpClient",
+        "method_name": "doExecute",
+        "method_descriptor": "(Lorg/apache/http/HttpHost;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/client/methods/CloseableHttpResponse;",
+        "line": 789,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "HttpContext execContext = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 4,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c34595",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java-deprecated/org/apache/http/impl/client/AbstractHttpClient.java",
+        "binary_class_name": "org.apache.http.impl.client.AbstractHttpClient",
+        "method_name": "doExecute",
+        "method_descriptor": "(Lorg/apache/http/HttpHost;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/client/methods/CloseableHttpResponse;",
+        "line": 790,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "RequestDirector director = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 5,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c34596",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java-deprecated/org/apache/http/impl/client/AbstractHttpClient.java",
+        "binary_class_name": "org.apache.http.impl.client.AbstractHttpClient",
+        "method_name": "doExecute",
+        "method_descriptor": "(Lorg/apache/http/HttpHost;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/client/methods/CloseableHttpResponse;",
+        "line": 791,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "HttpRoutePlanner routePlanner = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 6,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c34597",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java-deprecated/org/apache/http/impl/client/AbstractHttpClient.java",
+        "binary_class_name": "org.apache.http.impl.client.AbstractHttpClient",
+        "method_name": "doExecute",
+        "method_descriptor": "(Lorg/apache/http/HttpHost;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/client/methods/CloseableHttpResponse;",
+        "line": 792,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "ConnectionBackoffStrategy connectionBackoffStrategy = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 7,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c34598",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java-deprecated/org/apache/http/impl/client/AbstractHttpClient.java",
+        "binary_class_name": "org.apache.http.impl.client.AbstractHttpClient",
+        "method_name": "doExecute",
+        "method_descriptor": "(Lorg/apache/http/HttpHost;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/client/methods/CloseableHttpResponse;",
+        "line": 793,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "BackoffManager backoffManager = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 8,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c36721",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/methods/HttpRequestWrapper.java",
+        "binary_class_name": "org.apache.http.client.methods.HttpRequestWrapper",
+        "method_name": "getRequestLine",
+        "method_descriptor": "()Lorg/apache/http/RequestLine;",
+        "line": 101,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String requestUri = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 1,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c40903",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/conn/DefaultHttpResponseParser.java",
+        "binary_class_name": "org.apache.http.impl.conn.DefaultHttpResponseParser",
+        "method_name": "parseHead",
+        "method_descriptor": "(Lorg/apache/http/io/SessionInputBuffer;)Lorg/apache/http/HttpResponse;",
+        "line": 136,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "ParserCursor cursor = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 3,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.0.1_to_4.3.6",
+      "change_id": "c41635",
+      "side": "new",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/BackoffStrategyExec.java",
+        "binary_class_name": "org.apache.http.impl.execchain.BackoffStrategyExec",
+        "method_name": "execute",
+        "method_descriptor": "(Lorg/apache/http/conn/routing/HttpRoute;Lorg/apache/http/client/methods/HttpRequestWrapper;Lorg/apache/http/client/protocol/HttpClientContext;Lorg/apache/http/client/methods/HttpExecutionAware;)Lorg/apache/http/client/methods/CloseableHttpResponse;",
+        "line": 80,
+        "column": 17
+      },
+      "ast_node_type": "ExpressionStatement",
+      "source_line": "out.close();",
+      "category": "rewritten_call",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNREACHABLE_NULL_RECEIVER",
+        "guard_line": 79,
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c5008",
+      "side": "old",
+      "commit": "768712f6b0aea7079feb5e786b77f2677060af4f",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/methods/HttpRequestWrapper.java",
+        "binary_class_name": "org.apache.http.client.methods.HttpRequestWrapper",
+        "method_name": "getRequestLine",
+        "method_descriptor": "()Lorg/apache/http/RequestLine;",
+        "line": 101,
+        "column": 16
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "String requestUri = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 1,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c5013",
+      "side": "old",
+      "commit": "768712f6b0aea7079feb5e786b77f2677060af4f",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/methods/HttpRequestWrapper.java",
+        "binary_class_name": "org.apache.http.client.methods.HttpRequestWrapper",
+        "method_name": "getRequestLine",
+        "method_descriptor": "()Lorg/apache/http/RequestLine;",
+        "line": 101,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String requestUri = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 1,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c5884",
+      "side": "old",
+      "commit": "768712f6b0aea7079feb5e786b77f2677060af4f",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/utils/URLEncodedUtils.java",
+        "binary_class_name": "org.apache.http.client.utils.URLEncodedUtils",
+        "method_name": "parse",
+        "method_descriptor": "(Ljava/util/List;Ljava/util/Scanner;Ljava/lang/String;Ljava/lang/String;)V",
+        "line": 185,
+        "column": 27
+      },
+      "ast_node_type": "NullLiteral",
+      "source_line": "String name = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 4,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "OPTIONAL_TRACE",
+        "candidate_definition_lines": [
+          190,
+          193
+        ]
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c9366",
+      "side": "old",
+      "commit": "768712f6b0aea7079feb5e786b77f2677060af4f",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/cookie/NetscapeDraftHeaderParser.java",
+        "binary_class_name": "org.apache.http.impl.cookie.NetscapeDraftHeaderParser",
+        "method_name": "parseNameValuePair",
+        "method_descriptor": "(Lorg/apache/http/util/CharArrayBuffer;Lorg/apache/http/message/ParserCursor;)Lorg/apache/http/NameValuePair;",
+        "line": 82,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String name = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 7,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "OPTIONAL_TRACE",
+        "candidate_definition_lines": [
+          97,
+          99
+        ]
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c9382",
+      "side": "old",
+      "commit": "768712f6b0aea7079feb5e786b77f2677060af4f",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/cookie/NetscapeDraftHeaderParser.java",
+        "binary_class_name": "org.apache.http.impl.cookie.NetscapeDraftHeaderParser",
+        "method_name": "parseNameValuePair",
+        "method_descriptor": "(Lorg/apache/http/util/CharArrayBuffer;Lorg/apache/http/message/ParserCursor;)Lorg/apache/http/NameValuePair;",
+        "line": 109,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String value = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 8,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "OPTIONAL_TRACE",
+        "candidate_definition_lines": [
+          130
+        ]
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c9748",
+      "side": "old",
+      "commit": "768712f6b0aea7079feb5e786b77f2677060af4f",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/HttpResponseProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.HttpResponseProxy",
+        "method_name": "getParams",
+        "method_descriptor": "()Lorg/apache/http/params/HttpParams;",
+        "line": 167,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Deprecated",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c9749",
+      "side": "old",
+      "commit": "768712f6b0aea7079feb5e786b77f2677060af4f",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/HttpResponseProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.HttpResponseProxy",
+        "method_name": "setParams",
+        "method_descriptor": "(Lorg/apache/http/params/HttpParams;)V",
+        "line": 172,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Deprecated",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c9882",
+      "side": "old",
+      "commit": "768712f6b0aea7079feb5e786b77f2677060af4f",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/RequestEntityProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.RequestEntityProxy",
+        "method_name": "consumeContent",
+        "method_descriptor": "()V",
+        "line": 123,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Deprecated",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c5008",
+      "side": "new",
+      "commit": "dd76cf91c8f9125c7e0e29770622271f9417b46d",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/methods/HttpRequestWrapper.java",
+        "binary_class_name": "org.apache.http.client.methods.HttpRequestWrapper",
+        "method_name": "getRequestLine",
+        "method_descriptor": "()Lorg/apache/http/RequestLine;",
+        "line": 113,
+        "column": 20
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "String requestUri;",
+      "category": "uninitialized_local",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNSUPPORTED_CONSTANT_DEFINITION",
+        "disposition": "IMPROVE_MAPPING"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c5885",
+      "side": "new",
+      "commit": "dd76cf91c8f9125c7e0e29770622271f9417b46d",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/utils/URLEncodedUtils.java",
+        "binary_class_name": "org.apache.http.client.utils.URLEncodedUtils",
+        "method_name": "parse",
+        "method_descriptor": "(Ljava/util/List;Ljava/util/Scanner;Ljava/lang/String;Ljava/lang/String;)V",
+        "line": 219,
+        "column": 26
+      },
+      "ast_node_type": "NullLiteral",
+      "source_line": "final String value;",
+      "category": "uninitialized_local",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNSUPPORTED_CONSTANT_DEFINITION",
+        "disposition": "IMPROVE_MAPPING"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c9748",
+      "side": "new",
+      "commit": "dd76cf91c8f9125c7e0e29770622271f9417b46d",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/HttpResponseProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.HttpResponseProxy",
+        "method_name": "getParams",
+        "method_descriptor": "()Lorg/apache/http/params/HttpParams;",
+        "line": 191,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Override",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c9749",
+      "side": "new",
+      "commit": "dd76cf91c8f9125c7e0e29770622271f9417b46d",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/HttpResponseProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.HttpResponseProxy",
+        "method_name": "setParams",
+        "method_descriptor": "(Lorg/apache/http/params/HttpParams;)V",
+        "line": 196,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Override",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.4_to_4.5.13",
+      "change_id": "c9882",
+      "side": "new",
+      "commit": "dd76cf91c8f9125c7e0e29770622271f9417b46d",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/RequestEntityProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.RequestEntityProxy",
+        "method_name": "consumeContent",
+        "method_descriptor": "()V",
+        "line": 129,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Override",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c4984",
+      "side": "old",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/methods/HttpRequestWrapper.java",
+        "binary_class_name": "org.apache.http.client.methods.HttpRequestWrapper",
+        "method_name": "getRequestLine",
+        "method_descriptor": "()Lorg/apache/http/RequestLine;",
+        "line": 101,
+        "column": 16
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "String requestUri = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 1,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c4989",
+      "side": "old",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/methods/HttpRequestWrapper.java",
+        "binary_class_name": "org.apache.http.client.methods.HttpRequestWrapper",
+        "method_name": "getRequestLine",
+        "method_descriptor": "()Lorg/apache/http/RequestLine;",
+        "line": 101,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String requestUri = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 1,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c5857",
+      "side": "old",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/utils/URLEncodedUtils.java",
+        "binary_class_name": "org.apache.http.client.utils.URLEncodedUtils",
+        "method_name": "parse",
+        "method_descriptor": "(Ljava/util/List;Ljava/util/Scanner;Ljava/lang/String;Ljava/lang/String;)V",
+        "line": 185,
+        "column": 27
+      },
+      "ast_node_type": "NullLiteral",
+      "source_line": "String name = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 4,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "OPTIONAL_TRACE",
+        "candidate_definition_lines": [
+          190,
+          193
+        ]
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c9341",
+      "side": "old",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/cookie/NetscapeDraftHeaderParser.java",
+        "binary_class_name": "org.apache.http.impl.cookie.NetscapeDraftHeaderParser",
+        "method_name": "parseNameValuePair",
+        "method_descriptor": "(Lorg/apache/http/util/CharArrayBuffer;Lorg/apache/http/message/ParserCursor;)Lorg/apache/http/NameValuePair;",
+        "line": 82,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String name = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 7,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "OPTIONAL_TRACE",
+        "candidate_definition_lines": [
+          97,
+          99
+        ]
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c9357",
+      "side": "old",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/cookie/NetscapeDraftHeaderParser.java",
+        "binary_class_name": "org.apache.http.impl.cookie.NetscapeDraftHeaderParser",
+        "method_name": "parseNameValuePair",
+        "method_descriptor": "(Lorg/apache/http/util/CharArrayBuffer;Lorg/apache/http/message/ParserCursor;)Lorg/apache/http/NameValuePair;",
+        "line": 109,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String value = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 8,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "OPTIONAL_TRACE",
+        "candidate_definition_lines": [
+          130
+        ]
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c9722",
+      "side": "old",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/HttpResponseProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.HttpResponseProxy",
+        "method_name": "getParams",
+        "method_descriptor": "()Lorg/apache/http/params/HttpParams;",
+        "line": 167,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Deprecated",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c9723",
+      "side": "old",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/HttpResponseProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.HttpResponseProxy",
+        "method_name": "setParams",
+        "method_descriptor": "(Lorg/apache/http/params/HttpParams;)V",
+        "line": 172,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Deprecated",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c9850",
+      "side": "old",
+      "commit": "68d09e9d2b689e45e55980203ade4e7990ac1427",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/RequestEntityProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.RequestEntityProxy",
+        "method_name": "consumeContent",
+        "method_descriptor": "()V",
+        "line": 123,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Deprecated",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c4984",
+      "side": "new",
+      "commit": "dd76cf91c8f9125c7e0e29770622271f9417b46d",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/methods/HttpRequestWrapper.java",
+        "binary_class_name": "org.apache.http.client.methods.HttpRequestWrapper",
+        "method_name": "getRequestLine",
+        "method_descriptor": "()Lorg/apache/http/RequestLine;",
+        "line": 113,
+        "column": 20
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "String requestUri;",
+      "category": "uninitialized_local",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNSUPPORTED_CONSTANT_DEFINITION",
+        "disposition": "IMPROVE_MAPPING"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c5858",
+      "side": "new",
+      "commit": "dd76cf91c8f9125c7e0e29770622271f9417b46d",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/client/utils/URLEncodedUtils.java",
+        "binary_class_name": "org.apache.http.client.utils.URLEncodedUtils",
+        "method_name": "parse",
+        "method_descriptor": "(Ljava/util/List;Ljava/util/Scanner;Ljava/lang/String;Ljava/lang/String;)V",
+        "line": 219,
+        "column": 26
+      },
+      "ast_node_type": "NullLiteral",
+      "source_line": "final String value;",
+      "category": "uninitialized_local",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNSUPPORTED_CONSTANT_DEFINITION",
+        "disposition": "IMPROVE_MAPPING"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c9722",
+      "side": "new",
+      "commit": "dd76cf91c8f9125c7e0e29770622271f9417b46d",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/HttpResponseProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.HttpResponseProxy",
+        "method_name": "getParams",
+        "method_descriptor": "()Lorg/apache/http/params/HttpParams;",
+        "line": 191,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Override",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c9723",
+      "side": "new",
+      "commit": "dd76cf91c8f9125c7e0e29770622271f9417b46d",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/HttpResponseProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.HttpResponseProxy",
+        "method_name": "setParams",
+        "method_descriptor": "(Lorg/apache/http/params/HttpParams;)V",
+        "line": 196,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Override",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.3.6_to_4.5.13",
+      "change_id": "c9850",
+      "side": "new",
+      "commit": "dd76cf91c8f9125c7e0e29770622271f9417b46d",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/execchain/RequestEntityProxy.java",
+        "binary_class_name": "org.apache.http.impl.execchain.RequestEntityProxy",
+        "method_name": "consumeContent",
+        "method_descriptor": "()V",
+        "line": 129,
+        "column": 6
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "@Override",
+      "category": "annotation",
+      "bytecode_line_present": false,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "DECLARATION_ONLY",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.5.4_to_4.5.13",
+      "change_id": "c2542",
+      "side": "old",
+      "commit": "cd166a737cd3f61ba0022012e2a02dd93e22110b",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/auth/CredSspScheme.java",
+        "binary_class_name": "org.apache.http.impl.auth.CredSspScheme",
+        "method_name": "authenticate",
+        "method_descriptor": "(Lorg/apache/http/auth/Credentials;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/Header;",
+        "line": 293,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "NTCredentials ntcredentials = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 4,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.5.4_to_4.5.13",
+      "change_id": "c2546",
+      "side": "old",
+      "commit": "cd166a737cd3f61ba0022012e2a02dd93e22110b",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/auth/CredSspScheme.java",
+        "binary_class_name": "org.apache.http.impl.auth.CredSspScheme",
+        "method_name": "authenticate",
+        "method_descriptor": "(Lorg/apache/http/auth/Credentials;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/Header;",
+        "line": 305,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String outputString = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 5,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.5.4_to_4.5.6",
+      "change_id": "c303",
+      "side": "old",
+      "commit": "cd166a737cd3f61ba0022012e2a02dd93e22110b",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/auth/CredSspScheme.java",
+        "binary_class_name": "org.apache.http.impl.auth.CredSspScheme",
+        "method_name": "authenticate",
+        "method_descriptor": "(Lorg/apache/http/auth/Credentials;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/Header;",
+        "line": 293,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "NTCredentials ntcredentials = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 4,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "httpclient_4.5.4_to_4.5.6",
+      "change_id": "c307",
+      "side": "old",
+      "commit": "cd166a737cd3f61ba0022012e2a02dd93e22110b",
+      "location": {
+        "path": "httpclient/src/main/java/org/apache/http/impl/auth/CredSspScheme.java",
+        "binary_class_name": "org.apache.http.impl.auth.CredSspScheme",
+        "method_name": "authenticate",
+        "method_descriptor": "(Lorg/apache/http/auth/Credentials;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/Header;",
+        "line": 305,
+        "column": 9
+      },
+      "ast_node_type": "VariableDeclarationStatement",
+      "source_line": "String outputString = null;",
+      "category": "null_initializer",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "bytecode_store": {
+          "slot": 5,
+          "opcode": 1,
+          "load_lines": []
+        },
+        "reason": "NO_REACHING_LOAD",
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "okhttp_3.9.1_to_3.14.0",
+      "change_id": "c18770",
+      "side": "new",
+      "commit": "44d51d0cebea7d2c69f293e2fb2a7e97e7984bcc",
+      "location": {
+        "path": "okhttp/src/main/java/okhttp3/internal/http2/Http2Connection.java",
+        "binary_class_name": "okhttp3.internal.http2.Http2Connection",
+        "method_name": "close",
+        "method_descriptor": "(Lokhttp3/internal/http2/ErrorCode;Lokhttp3/internal/http2/ErrorCode;Ljava/io/IOException;)V",
+        "line": 444,
+        "column": 26
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "} catch (IOException ignored) {",
+      "category": "catch_variable",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNUSED_CATCH_VARIABLE",
+        "handler": 27471,
+        "exception": "java.io.IOException",
+        "protected_units": [
+          27467,
+          27470
+        ],
+        "caught_sources": [
+          27532
+        ],
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    },
+    {
+      "pair": "okhttp_3.9.1_to_3.14.0",
+      "change_id": "c18826",
+      "side": "new",
+      "commit": "44d51d0cebea7d2c69f293e2fb2a7e97e7984bcc",
+      "location": {
+        "path": "okhttp/src/main/java/okhttp3/internal/http2/Http2Connection.java",
+        "binary_class_name": "okhttp3.internal.http2.Http2Connection",
+        "method_name": "close",
+        "method_descriptor": "(Lokhttp3/internal/http2/ErrorCode;Lokhttp3/internal/http2/ErrorCode;Ljava/io/IOException;)V",
+        "line": 459,
+        "column": 30
+      },
+      "ast_node_type": "SimpleName",
+      "source_line": "} catch (IOException ignored) {",
+      "category": "catch_variable",
+      "bytecode_line_present": true,
+      "jimple_same_line_units": 0,
+      "review": {
+        "basis": null,
+        "reason": "UNUSED_CATCH_VARIABLE",
+        "handler": 27507,
+        "exception": "java.io.IOException",
+        "protected_units": [
+          27505,
+          27506
+        ],
+        "caught_sources": [
+          27538
+        ],
+        "disposition": "KEEP_DIAGNOSTIC"
+      }
+    }
+  ]
+}

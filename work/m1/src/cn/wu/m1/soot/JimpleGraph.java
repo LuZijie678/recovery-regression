@@ -159,6 +159,11 @@ public final class JimpleGraph {
             }
             if (s.containsInvokeExpr()) {
                 n.put("invoke", call(s.getInvokeExpr(), s, m, defs, index));
+                List<Integer> nullArguments = new ArrayList<>();
+                for (int arg = 0; arg < s.getInvokeExpr().getArgCount(); arg++) {
+                    if (s.getInvokeExpr().getArg(arg) instanceof NullConstant) nullArguments.add(arg);
+                }
+                if (!nullArguments.isEmpty()) n.put("null_arguments", nullArguments);
                 String target = key(s.getInvokeExpr().getMethodRef());
                 var lines = bytecodeCalls.getOrDefault(methodKey, Map.of()).getOrDefault(target, List.of());
                 if (invocationCounts.get(target) == 1 && lines.size() == 1 && lines.get(0) > 0 && lines.get(0) != line) {
@@ -171,6 +176,9 @@ public final class JimpleGraph {
                 n.put("local_definition", local.getName());
             }
             if (s instanceof IfStmt branch) {
+                if (branch.getCondition() instanceof ConditionExpr condition
+                        && condition.getOp1() instanceof NullConstant && condition.getOp2() instanceof NullConstant)
+                    n.put("null_comparison", true);
                 branches.add(List.of(i, index.get(branch.getTarget()), "TRUE"));
                 Unit next = body.getUnits().getSuccOf(s);
                 if (next != null) branches.add(List.of(i, index.get(next), "FALSE"));
