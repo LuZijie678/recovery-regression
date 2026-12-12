@@ -26,7 +26,7 @@ python work/m1/test_change_set.py -v
 
 JDT 前端使用 Java 14 语法配置，检测到超出范围或语法解析失败时输出 `SOURCE_PARSE_FAILED`。局部类和匿名类的 JVM 二进制名留作未解析。产生字节码的静态初始化定位到 `<clinit>()V`，实例初始化在有唯一直接执行的构造器时定位到对应的 `<init>`。如果有多个这样的构造器，保留 `<init>`、空描述符和诊断。
 
-Git 模式用提交差异的增删行约束输出。`if` 同级语句可用唯一相同的条件建立对应。缺少语句或守卫上下文支持的 GumTree 候选会保留诊断，并从对应关系和双侧变更中排除。A 同时按侧输出 `IF_HEADER` / `STRUCTURAL_ONLY` 角色、`*_in_lambda`（Java 8 Lambda 体内标记）、多行声明/调用/返回语句的 `*_source_invocation` 提示以及声明目标 `declaration_targets`（`METHOD_ENTRY`、`FIELD_ACCESS`、`LOCAL_DEFINITION`），字段语义见 [接口契约](../../docs/M1-CONTRACT.md)。
+Git 模式用提交差异的增删行约束输出。`if` 同级语句可用唯一相同的条件建立对应。缺少语句或守卫上下文支持的 GumTree 候选会保留诊断，并从对应关系和双侧变更中排除。A 同时按侧输出 `IF_HEADER` / `STRUCTURAL_ONLY` 角色、`*_in_lambda`（Java 8 Lambda 体内标记）、多行声明/调用/返回语句的 `*_source_invocation`、语句范围 `*_enclosing_statement` 与间接种子提示 `*_seed_hint`，以及声明目标 `declaration_targets`（`METHOD_ENTRY`、`FIELD_ACCESS`、`LOCAL_DEFINITION`），字段语义见 [接口契约](../../docs/M1-CONTRACT.md)。
 
 ## 运行 B 与 A+B 联调
 
@@ -40,8 +40,4 @@ python -m unittest discover -s work/m1 -p 'test_*.py' -v
 python work/m1/verify_b_evidence.py --root work/m1/out/b-history
 ```
 
-**2026-12-12 复核**　45 项自动化测试通过（A 侧 17 项、B 侧 28 项）。[未定位变更分析](../../docs/evidence/m1/blind-cross-library-20261209.md#未定位原因与处理建议)列出剩余 36 侧及处理建议。
-
-**原验收记录**
-
-当前自动化测试共 36 项（A 侧 `test_change_set.py` 17 项 + B 侧 `test_program_analysis.py` 19 项）。[B 模块使用与代码导读](B-GUIDE.md)包含直接读取 A 输出的命令、源码到 Jimple 的映射规则、调用深度和逐锚点切片的读法。[历史验收记录](../../docs/evidence/m1/dependence-slicing.md)包含两份完整归档和可复查的重试守卫；跨库 42 个 Java 版本对的无特判盲测脚本与结果见 `build_library_snapshot.py`、`eval_blind_pairs.py` 与 [跨库盲测报告](../../docs/evidence/m1/blind-cross-library-20261209.md)。
+当前自动化测试共 **45 项**（A 侧 `test_change_set.py` 17 项 + B 侧 `test_program_analysis.py` 28 项），间接种子核验逻辑在 `seed_evidence.py`。B 侧使用说明见 [B 模块使用与代码导读](B-GUIDE.md)；两组 OkHttp 历史归档与复核见 [历史验收记录](../../docs/evidence/m1/dependence-slicing.md)；跨库 42 个 Java 版本对的无特判盲测与 2026-12-12 种子定位复核（含剩余 36 侧说明）见 `build_library_snapshot.py`、`eval_blind_pairs.py` 与 [跨库盲测报告](../../docs/evidence/m1/blind-cross-library-20261209.md#未定位原因与处理建议)。

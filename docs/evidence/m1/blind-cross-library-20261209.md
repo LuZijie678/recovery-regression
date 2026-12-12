@@ -139,6 +139,15 @@ python work/m1/eval_blind_pairs.py --all-java --workers 3
 | 空 `catch` 的异常变量 | 3 | 无需补种子 | 变量未使用，异常处理器、CFG 异常边和 PDG 的 `CAUGHT_VALUE` 均存在。 |
 | 不可达调用 | 1 | 无需补种子 | `BackoffStrategyExec.java:80` 的 `out.close()` 位于 `out != null` 分支。调用抛异常时赋值尚未完成，进入该处理器时 `out` 仍为 `null`。 |
 
-复核沿用原盲测分母和图，重新提取相关源码绑定与 Jimple，按变量绑定和同一局部变量的全部赋值核验间接种子。深度 1 回放未发现新增受影响调用点。未对全部版本对重新建图和切片，原始统计保持不变。
+复核沿用原盲测分母和图，重新提取相关源码绑定与 Jimple，按变量绑定和同一局部变量的全部赋值核验间接种子。未对全部 42 个版本对重新建图和切片，第二节汇总表与 [blind-cross-library-summary.json](blind-cross-library-summary.json) 仍保留 2026-12-09 基线统计。
 
-复跑当前实现时，先执行 `./tools/m1.ps1 -Action Build`，再给第四节的评估命令添加 `--output-root work/m1/out/blind-seed-recheck`，避免使用旧缓存。
+同日以当前实现无缓存完整重跑 4 个试点版本对（`python work/m1/eval_blind_pairs.py --pilot --output-root work/m1/out/blind-pilot-recheck-20261212`），实测结果如下：4/4 全部达到 **100.00%** 可执行 `CODE` 种子覆盖（`unlocated_executable_residual = 0`）、孤立 `CALL_OUTCOME = 0`，且新增种子在 `httpclient` 上实际找回了原先漏掉的受影响调用锚点：
+
+| 试点版本对 | 12-09 基线可执行 `CODE` 种子 | 12-12 完整重跑可执行 `CODE` 种子 | 12-09 锚点数 | 12-12 完整重跑锚点数 | 孤立 `CALL_OUTCOME` |
+|---|---|---|---:|---:|---:|
+| `httpclient 4.5.13 → 4.5.14` | 91/93 (97.85%) | **93/93 (100.00%)** | 376 | **386 (+10)** | **0** |
+| `httpclient 4.5.11 → 4.5.12` | 44/44 (100.00%) | **44/44 (100.00%)** | 298 | **298** | **0** |
+| `httpclient 4.5.3 → 4.5.11` | 1923/1946 (98.82%) | **1946/1946 (100.00%)** | 9,937 | **9,979 (+42)** | **0** |
+| `okhttp 3.14.1 → 3.14.2` | 28/29 (96.55%) | **29/29 (100.00%)** | 112 | **112** | **0** |
+
+如需对全部 42 对同步刷新汇总表，先执行 `./tools/m1.ps1 -Action Build`，再给第四节的全量命令添加新的 `--output-root`（例如 `--output-root work/m1/out/blind-seed-recheck`），避免复用旧缓存。
