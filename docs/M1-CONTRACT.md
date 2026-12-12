@@ -26,7 +26,7 @@
 | `changes[]`、`statement_mappings[]` | 保留原始关联，并附有证据的 Jimple 位置引用。 |
 | `graphs` | 按版本记录 CFG 节点、正常边、分支边与异常边，PDG 记录数据依赖与控制依赖，调用关系注明解析范围。 |
 | `affected_calls[]` | 每侧每个调用或异常出口的锚点、关联 `change_id`、前向可达证据、逐锚点后向切片及其守卫位置。 |
-| `stage_candidates[]` | 按版本族 hook 记录静态可识别的阶段和候选 boundary，附映射依据或 `NO_CORRESPONDENCE`。实际 `logical`、`attempt` 与因果一致性由运行记录提供。 |
+| `stage_candidates[]` | 按本侧 hook 或通用启发式记录静态阶段与候选 boundary，附映射依据或 `NO_CORRESPONDENCE`。实际 `logical`、`attempt` 与因果一致性由运行记录提供。 |
 | `status`、`diagnostics[]` | `OK`、`PARTIAL` 或 `FAILED`，附原因与受影响范围。图缺失、字节码不匹配、源码映射失败、未知调用和达到深度界限各自留痕。 |
 
 图节点按版本、类、方法描述符和方法内的 Jimple 单元标识定位。源码行号和字节码偏移可选，Jimple 序号只在当前分析产物内有效。多条单元对应同一源码行时保留候选，交由上下文缩小范围。每份结果记录实际使用的调用深度。当跨方法边因达到调用深度上限被截断时，已解析直接调用使用 `DEPTH_CUTOFF_SUMMARY` 维持调用点与 `CALL_OUTCOME` 的过程内连通，同时仍记录 `DEPTH_LIMIT` 诊断。
@@ -70,7 +70,37 @@ A 可以在 `changes` 和 `statement_mappings` 的相应侧提供 `old_source_ro
 | `old_raw_jimple`、`new_raw_jimple` | 仅在筛选实际发生的一侧出现。该侧有源码条件头标记、同一行存在判断，且候选包含异常表处理器入口的捕获赋值。原始列表保留全部候选；相应的 `*_jimple` 排除这些捕获赋值，`*_jimple_basis` 为 `IF_HEADER_EXCLUDES_HANDLER`。对代码变更，从筛选后的节点启动前向分析。异常图和其他位置的映射不受此筛选影响。 |
 | `guards_by_port.site` | 从调用点按原深度反向遍历得到的判断节点，包含接收者、实参等依赖上的判断。 |
 | `guards_by_port.outcome` | 从该调用的结果节点反向遍历得到的判断，包含正常返回或异常完成的依赖。与 site 中重叠的编号在两侧均保留。 |
+| `guard_details[]` | 按守卫节点编号排序的分支视图，包含 `node`、`ports`、`branches`、`direct_labels`。旧报告可以缺少此字段。 |
 | `direct_control_guards` | 以一条 `CONTROL` 边直接连到调用点的 `GUARD` 节点。 |
 | `guards`、`backward_slice` | 对调用分别为两次搜索的守卫并集、节点并集。逸出 throw 和方法异常出口仍从单个锚点搜索，仅保留原字段。 |
 
 以上集合表示给定分析范围内的静态依赖。具体执行了哪个分支仍需用路径条件或运行记录核实。
+
+### B 侧扩展与 M2 读取约定
+
+对每个锚点，`guard_details[].node` 引用本侧 GUARD，`ports` 标出从 `site` 或 `outcome` 能回溯到该判断。单端口锚点使用 `site`。`branches` 列出经过 CFG 核对的后继及标签，`TRUE` 和 `FALSE` 按 **Jimple 判断**解释，编译器可能反转源码条件。switch 的标签为十进制字符串或 `DEFAULT`。
+
+```json
+{"node":12,"ports":["site","outcome"],"branches":[{"target":13,"label":"3"},{"target":13,"label":"7"},{"target":20,"label":"DEFAULT"}],"direct_labels":["3","7"]}
+```
+
+`direct_labels` 沿用构造 CONTROL 边时的后支配关系，只列直接控制该锚点的后继标签。上例中 3 和 7 共用同一后继，条件为二者之一。空数组表示没有直接极性证据。只出现在参数、接收者或被调方法中的判断也可能进入切片，M2 应避免将全部分支强制合取。
+
+#### 调用绑定与图范围
+
+- ASM 读取 `LambdaMetafactory.metafactory / altMetafactory` 的实现句柄，与 Jimple 的调用者、工厂签名、目标签名和句柄类型核对。`resolution=LAMBDA_FACTORY` 的记录包含 `lambda_target`、`sam`（函数式接口方法）、`handle_kind`、`lambda_entry`（目标未入图时为 null）。创建点经 `LAMBDA_FACTORY_SUMMARY` 连接自身结果。
+- 同一方法内，函数式接口调用的接收者沿局部复制或类型转换只有一个到达定义，并能核对接口签名时，调用记录的 `lambda_factory` 指向创建点。以实际调用点为令牌连接入口、捕获量和实参、正常返回与异常返回。虚方法引用保持开放分派摘要。经字段、跨方法传递或多来源合并的回调仅保留可证明的绑定与常规保守调用分析。
+- 每侧的 `requested_owners` 含源码、hook 和显式 owner，`expanded_owners` 为同 JAR 额外类，`owners` 为二者并集。仅扫描初始类的一跳调用，优先方法引用目标、布尔 getter，再按类名选取其余直接调用及无参非 void 方法的声明类。每侧 `expansion_limits` 默认限制额外 8 类、4,000 个节点和 20,000 条涉及新增节点的 CFG 与 PDG 边。达到类数上限且仍有候选时记录 `OWNER_LIMIT`，节点或边超限时记录 `OWNER_GRAPH_LIMIT`，按初始范围重建整侧图。
+
+#### 无 hook 的候选阶段
+
+本侧有有效 hook 行时沿用精确匹配。空表或缺表时保留 `HOOK_TABLE_UNAVAILABLE`，按下表生成 `HEURISTIC_CANDIDATE`。每项用 `method` 和 `hook_nodes` 标出所在方法、候选节点，用 `match_basis` 和 `evidence` 记录依据。只有包含该节点的后向切片才关联到 `affected_anchors`。两侧按阶段和模式汇总到 `stage_comparison`。没有任何候选时保留 `NO_CORRESPONDENCE`。
+
+| 阶段 / 模式 | 证据 | 可提示的注入边界 |
+|---|---|---|
+| `CONNECT / invoke` | `JDK_IO_SIGNATURE`，匹配指定 JDK 连接或 TLS 握手签名 | `during_connect` |
+| `READ_RESP / invoke` | `JDK_IO_SIGNATURE`，匹配指定输入流或 SocketChannel 读取签名 | `after_request_body_read`、`during_response_body` |
+| `RECOVER_EXCEPTION / handler` | `IO_CATCH`，指定 I/O 异常的捕获入口 | 由下游核实 |
+| `RETRY / invoke` | `IO_HANDLER_REENTRY`，受保护调用的异常值能到达该处理器，处理器又能沿正常 CFG 回到同一调用 | 由下游核实 |
+
+签名和异常类型白名单见 [recovery_stages.py](../work/m1/recovery_stages.py)。普通流读取也可能来自文件，重入也可能属于正常业务循环。阶段与边界均需结合实际请求和执行轨迹确认。
