@@ -182,33 +182,33 @@ class AnalysisTests(unittest.TestCase):
         stats = historical_statistics(report)
         self.assertEqual(12, stats['change_location_sides']['new']['main']['eligible'])
         self.assertEqual(11, stats['change_location_sides']['new']['test']['eligible'])
-        self.assertEqual(1865, stats['diagnostics']['test_related'])
+        self.assertEqual(2009, stats['diagnostics']['test_related'])
         pair = next(row for row in report['statement_mappings'] if row['old_jimple'] and row['new_jimple'])
         baseline_pairs = stats['statement_pairs']['main']
         pair['old_jimple'] = []
         pairs = historical_statistics(report)['statement_pairs']['main']
-        self.assertEqual(785, pairs['total'])
+        self.assertEqual(808, pairs['total'])
         self.assertEqual(baseline_pairs['both_located'] - 1, pairs['both_located'])
         self.assertEqual(baseline_pairs['unlocated'] + 1, pairs['unlocated'])
         self.assertEqual(pairs['both_located'], pairs['both_single'] + pairs['multiple'])
         self.assertEqual(baseline_pairs['total'], baseline_pairs['structural'] + baseline_pairs['executable_total'])
         self.assertEqual(baseline_pairs['executable_total'],
                          baseline_pairs['executable_both_located'] + baseline_pairs['executable_unlocated'])
-        self.assertEqual(34, baseline_pairs['structural'])
-        self.assertEqual(748, baseline_pairs['executable_both_located'])
-        self.assertEqual(751, baseline_pairs['executable_total'])
+        self.assertEqual(36, baseline_pairs['structural'])
+        self.assertEqual(769, baseline_pairs['executable_both_located'])
+        self.assertEqual(772, baseline_pairs['executable_total'])
 
         evidence = json.loads((ROOT / 'docs/evidence/m1/statement-evidence.json').read_text(encoding='utf-8'))
         merge_statement_evidence(stats, 'fix', ARCHIVE / 'fix' / REPORT, evidence, mode='archive')
-        self.assertEqual(748, baseline_pairs['jimple_locatable_total'])
-        self.assertEqual(748, baseline_pairs['jimple_locatable_both_located'])
+        self.assertEqual(769, baseline_pairs['jimple_locatable_total'])
+        self.assertEqual(769, baseline_pairs['jimple_locatable_both_located'])
         self.assertEqual(0, baseline_pairs['unexplained_unlocated'])
         self.assertEqual({'folded_boolean': 1, 'finally_inlined_continue': 2},
                          baseline_pairs['compiler_or_ir_non_direct'])
         tampered = json.loads(json.dumps(evidence))
         tampered['samples']['fix']['coverage_tiers']['compiler_or_ir_non_direct']['folded_boolean'] = 0
         tampered['samples']['fix']['coverage_tiers']['unexplained_unlocated'] = 1
-        tampered['samples']['fix']['coverage_tiers']['jimple_locatable_total'] = 749
+        tampered['samples']['fix']['coverage_tiers']['jimple_locatable_total'] = 770
         with self.assertRaisesRegex(ValueError, 'unexplained unlocated'):
             merge_statement_evidence(historical_statistics(read_report(ARCHIVE / 'fix')),
                                      'fix', ARCHIVE / 'fix' / REPORT, tampered, mode='archive')
