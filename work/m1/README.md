@@ -40,7 +40,7 @@ python -m unittest discover -s work/m1 -p 'test_*.py' -v
 python work/m1/verify_b_evidence.py --root work/m1/out/b-history
 ```
 
-**2026-12-12 复核**　43 项自动化测试通过（A 侧 17 项、B 侧 26 项）。[未定位变更分析](../../docs/evidence/m1/blind-cross-library-20261209.md#未定位原因与处理建议)列出剩余 57 侧及处理建议。
+**2026-12-12 复核**　45 项自动化测试通过（A 侧 17 项、B 侧 28 项）。[未定位变更分析](../../docs/evidence/m1/blind-cross-library-20261209.md#未定位原因与处理建议)列出剩余 36 侧及处理建议。
 
 **原验收记录**
 

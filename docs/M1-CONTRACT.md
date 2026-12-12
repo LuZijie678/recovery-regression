@@ -44,7 +44,8 @@
 ### 补充定位规则（2026-12-12）
 
 - **同行 Lambda**。可按 `*_source_invocation.target` 与候选行的 `declared` 完整签名消歧。单行调用允许 `end_line` 等于变更行。仍有歧义时保留诊断，不扩大到外层语句。
-- **局部声明**。`LOCAL_DEFINITION` 也适用于未初始化单变量声明的片段和声明名，包括增删初始化器时映射到对侧的声明。普通变量使用点、多变量声明及含构造调用或常量的赋值不适用。
+- **局部声明**。`LOCAL_DEFINITION` 也适用于无初值或以 `null` 初始化的单变量声明、声明片段、声明名及直接的 `null` 初值节点。普通使用点和多变量声明不适用。`null_initializer: true` 标明声明含空初值。无直接指令时，`*_declaration_evidence.nodes` 指向后续赋值，不能据此推断初值被读取。
+- **赋值核验**。每条 `definitions` 记录包含 `line` 和一个右值字段。`invoke`、`field`、`constructor` 按完整签名匹配。构造赋值按分配行匹配，要求唯一到达的对象分配和紧邻复制前的同一对象构造调用。`string` 按字符串值匹配，`null: true` 表示空常量。常量须与至少一条非常量赋值写入同一局部变量，允许同一行经唯一前驱复制。每条赋值必须对应不同且唯一的写入单元，否则保留诊断。
 - **补充证据**。`changes` 可提供下表的 `old_seed_hint` / `new_seed_hint`。仅在方法位置完整、精确行和字节码调用均未命中时核验。带形参索引、声明目标或 Lambda 标记时跳过。唯一匹配时写入 `*_jimple_basis` 和 `*_jimple`。
 - **语句范围**。精确行、字节码调用和补充证据均未命中时，`changes` 可按 `*_enclosing_statement` 的 `start_line` 和 `end_line` 回退（从 1 开始，含两端）。保留同方法范围内的单元，标记 `ENCLOSING_STATEMENT`。控制结构只取条件，字段初始化只取变量片段，Lambda 只取唯一确定的合成方法。形参、声明目标和纯结构变更不回退。
 

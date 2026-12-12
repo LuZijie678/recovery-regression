@@ -278,12 +278,10 @@ class AnalysisTests(unittest.TestCase):
             edits = {row[side + '_location']['line']: row for row in report['changes']
                      if row.get(side + '_location')}
             self.assertEqual('GUMTREE_MAPPED_STATEMENT_EDIT', edits[5]['match_basis'])
-            self.assertNotIn('new', edits[5].get('declaration_targets', {}))
-            for line in (15, 16, 19, 20, 22):
+            self.assertTrue(edits[5]['declaration_targets']['new']['null_initializer'])
+            for line in (15, 16, 20, 22):
                 self.assertNotIn(side, edits[line].get('declaration_targets', {}))
-            expected = {14: [15]}
-            if side == 'old':
-                expected[5] = [7, 9]
+            expected = {5: [7, 9], 14: [15], 19: [20, 21]}
             for line, writes in expected.items():
                 edit = edits[line]
                 evidence = edit[side + '_declaration_evidence']
@@ -291,8 +289,68 @@ class AnalysisTests(unittest.TestCase):
                 self.assertEqual(writes, [nodes[u]['line'] for u in evidence['nodes']])
                 self.assertEqual(1, len({nodes[u]['local_definition'] for u in evidence['nodes']}))
                 for site in evidence['nodes']:
+                    if nodes[site].get('null_constant'):
+                        self.assertEqual(21, nodes[site]['line'])
+                        continue
                     self.assertTrue(any(h['anchor'] == site and h['side'] == side.upper()
                                         and edit['id'] in h['change_ids'] for h in report['affected_calls']))
+
+    def test_constructor_copies_and_literal_writes(self):
+        source = """class C {
+  String choose(boolean flag) {
+    String result;
+    if (flag) {
+      result = new String(
+          "abc");
+    } else {
+      result = new String();
+    }
+    if (result.isEmpty()) {
+      result = "/";
+    }
+    return result;
+  }
+}
+"""
+        paths, jars = [], []
+        for side, name in [('old', 'before'), ('new', 'after')]:
+            folder = self.tmp / side
+            folder.mkdir()
+            path = folder / 'C.java'
+            path.write_text(source.replace('result', name), encoding='utf-8')
+            paths.append(folder)
+            jars.append(self.compile(path, side))
+        report = self.analyze(*jars, '--old', paths[0], '--new', paths[1], '--depth', '0')
+        from verify_b_evidence import verify_locations
+        for side in ('old', 'new'):
+            nodes = report['graphs'][side]['nodes']
+            verify_locations(report, side, nodes)
+            row = next(r for r in report['changes'] if (r[side + '_location'] or {}).get('line') == 3)
+            writes = [nodes[u] for u in row[side + '_declaration_evidence']['nodes']]
+            self.assertEqual([5, 8, None], [n.get('allocation_line') for n in writes])
+            self.assertEqual(['java.lang.String#<init>(Ljava/lang/String;)V', 'java.lang.String#<init>()V'],
+                             [n['constructor'] for n in writes[:2]])
+            self.assertEqual('/', writes[-1]['string_constant'])
+            self.assertEqual(1, len({n['local_definition'] for n in writes}))
+
+    def test_local_evidence_requires_complete_unambiguous_writes(self):
+        from analyze_changes import local_definition_candidates
+        call = dict(line=1, invoke='C#get()Ljava/lang/String;')
+        literal = dict(line=2, string='')
+        nodes = [dict(id=1, line=1, local_definition='a'),
+                 dict(id=2, line=2, local_definition='b', string_constant='')]
+
+        def resolve(*definitions):
+            return local_definition_candidates(dict(definitions=definitions), nodes, {1: call['invoke']})
+
+        self.assertEqual([], resolve(literal))
+        self.assertEqual([], resolve(call, literal))
+        nodes.append(dict(nodes[1], id=3, local_definition='a'))
+        self.assertEqual([1, 3], resolve(call, literal))
+        self.assertEqual([], resolve(call, dict(line=2, null=True)))
+        self.assertEqual([], resolve(call, literal, literal))
+        nodes.append(dict(nodes[-1], id=4))
+        self.assertEqual([], resolve(call, literal))
 
     def test_declarations_use_exact_method_and_field_evidence(self):
         old, new = self.tmp / 'old', self.tmp / 'new'

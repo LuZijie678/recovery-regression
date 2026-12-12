@@ -122,7 +122,10 @@ def read_input(args, directory):
                 definitions = target.get('definitions')
                 if not isinstance(definitions, list) or not definitions or not all(
                     isinstance(item, dict) and type(item.get('line')) is int and item['line'] > 0
-                    and any(isinstance(item.get(key), str) and item[key] for key in ('invoke', 'field'))
+                    and len(item) == 2
+                    and (any(isinstance(item.get(key), str) and item[key] for key in ('invoke', 'field'))
+                         or isinstance(item.get('constructor'), str) and '#<init>(' in item['constructor']
+                         or isinstance(item.get('string'), str) or item.get('null') is True)
                     for item in definitions
                 ):
                     raise ValueError(f"Invalid local definition target for {change['id']}.")
@@ -151,20 +154,41 @@ def invocation_candidate(hint, line, nodes, calls):
 
 
 def local_definition_candidates(target, nodes, calls):
-    definitions = []
-    for source in target['definitions']:
-        matches = [
-            node for node in nodes
-            if node.get('line') == source['line'] and node.get('local_definition')
-            and (calls.get(node['id']) == source['invoke'] if 'invoke' in source
-                 else source['field'] in node.get('reads', []))
-        ]
-        if len(matches) != 1:
-            return []
-        definitions.extend(matches)
-    if len({node['local_definition'] for node in definitions}) != 1:
+    def matches(source, node):
+        if 'constructor' in source:
+            return (node.get('allocation_line') == source['line']
+                    and node.get('constructor') == source['constructor'])
+        if node.get('line') != source['line']:
+            return False
+        if 'invoke' in source:
+            return calls.get(node['id']) == source['invoke']
+        if 'field' in source:
+            return source['field'] in node.get('reads', [])
+        if 'string' in source:
+            return node.get('string_constant') == source['string']
+        return source.get('null') is True and node.get('null_constant') is True
+
+    definitions = target['definitions']
+    if not any('invoke' in d or 'field' in d or 'constructor' in d for d in definitions):
         return []
-    ids = sorted({node['id'] for node in definitions})
+    # A literal may define both a temporary and its copy. Only the shared
+    # destination corroborated by the other source assignments is eligible.
+    groups = []
+    for source in definitions:
+        by_local = defaultdict(list)
+        for node in nodes:
+            if node.get('local_definition') and matches(source, node):
+                by_local[node['local_definition']].append(node['id'])
+        if not by_local or (len(by_local) > 1 and not ('string' in source or 'null' in source)):
+            return []
+        groups.append(by_local)
+    common = set.intersection(*(set(group) for group in groups))
+    if len(common) != 1:
+        return []
+    local = common.pop()
+    if any(len(group[local]) != 1 for group in groups):
+        return []
+    ids = sorted({group[local][0] for group in groups})
     return ids if len(ids) == len(definitions) else []
 
 

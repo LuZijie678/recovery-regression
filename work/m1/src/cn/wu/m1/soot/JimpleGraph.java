@@ -122,6 +122,36 @@ public final class JimpleGraph {
         }, ClassReader.SKIP_FRAMES);
     }
 
+    private static void localWrite(Map<String,Object> node, Local local, AssignStmt write,
+                                   ExceptionalUnitGraph cfg, SimpleLocalDefs defs) {
+        Value value = write.getRightOp();
+        if (value instanceof Local temp) {
+            // A copy must follow its producer on every incoming path.
+            List<Unit> predecessors = cfg.getPredsOf(write);
+            if (predecessors.size() != 1) return;
+            Unit previous = predecessors.get(0);
+            List<Unit> reaching = defs.getDefsOfAt(temp, write);
+            if (reaching.size() != 1) return;
+            Unit origin = reaching.get(0);
+            if (previous instanceof InvokeStmt call && call.getInvokeExpr() instanceof SpecialInvokeExpr init
+                    && init.getBase() == temp && init.getMethodRef().getName().equals("<init>")
+                    && origin instanceof AssignStmt allocation && allocation.getRightOp() instanceof NewExpr created
+                    && created.getBaseType().equals(init.getMethodRef().getDeclaringClass().getType())) {
+                node.put("constructor", key(init.getMethodRef()));
+                node.put("allocation_line", origin.getJavaSourceStartLineNumber());
+                node.put("local_definition", local.getName());
+                return;
+            }
+            if (origin != previous || !(origin instanceof AssignStmt assignment)
+                    || origin.getJavaSourceStartLineNumber() != write.getJavaSourceStartLineNumber()) return;
+            value = assignment.getRightOp();
+        }
+        if (value instanceof StringConstant literal) node.put("string_constant", literal.value);
+        else if (value instanceof NullConstant) node.put("null_constant", true);
+        else return;
+        node.put("local_definition", local.getName());
+    }
+
     private Map<String,Object> method(SootMethod m) {
         String methodKey = key(m.makeRef());
         Body body = m.retrieveActiveBody();
@@ -171,9 +201,13 @@ public final class JimpleGraph {
                 }
             }
             if (localMethods.contains(methodKey) && s instanceof AssignStmt assignment
-                    && assignment.getLeftOp() instanceof Local local
-                    && (assignment.getRightOp() instanceof FieldRef || s.containsInvokeExpr())) {
-                n.put("local_definition", local.getName());
+                    && assignment.getLeftOp() instanceof Local local) {
+                Value rhs = assignment.getRightOp();
+                if (rhs instanceof FieldRef || s.containsInvokeExpr()) {
+                    n.put("local_definition", local.getName());
+                } else {
+                    localWrite(n, local, assignment, cfg, defs);
+                }
             }
             if (s instanceof IfStmt branch) {
                 if (branch.getCondition() instanceof ConditionExpr condition

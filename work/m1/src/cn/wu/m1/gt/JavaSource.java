@@ -180,9 +180,8 @@ final class JavaSource {
                 // javac adds captured parameters. Do not guess their types or order.
                 return orderedMap("basis", "ANONYMOUS_CREATION", "owner", type.getBinaryName());
             }
-            String desc = descriptor(ctor.getMethodDeclaration(), true);
-            if (desc == null || type.isLocal()) return null;
-            return orderedMap("basis", "CONSTRUCTOR_CALL", "target", type.getBinaryName() + "#<init>" + desc);
+            String target = constructorKey(ctor);
+            return target == null ? null : orderedMap("basis", "CONSTRUCTOR_CALL", "target", target);
         }
         Statement stmt = statements.get(tree);
         if (stmt instanceof BreakStatement jump && jump.getLabel() == null) return jumpHint(stmt, false);
@@ -398,6 +397,14 @@ final class JavaSource {
         return signature == null ? null : owner.getBinaryName() + "#" + binding.getName() + signature;
     }
 
+    private static String constructorKey(IMethodBinding ctor) {
+        if (ctor == null || ctor.isRecovered()) return null;
+        ITypeBinding type = ctor.getDeclaringClass();
+        if (type == null || type.isRecovered() || type.isLocal() || type.getBinaryName() == null) return null;
+        String desc = descriptor(ctor.getMethodDeclaration(), true);
+        return desc == null ? null : type.getBinaryName() + "#<init>" + desc;
+    }
+
     private static boolean sameRange(Tree tree, ASTNode node) {
         return tree.getPos() == node.getStartPosition() && tree.getLength() == node.getLength();
     }
@@ -412,9 +419,12 @@ final class JavaSource {
         // A use of the same name elsewhere must never inherit the declaration's definitions.
         if (node != statement && !(node.getParent() == statement && sameRange(node, declaration.getType()))
                 && !(node.getType().name.equals("VariableDeclarationFragment") && sameRange(node, variable))
-                && !(node.getType().name.equals("SimpleName") && sameRange(node, variable.getName()))) return null;
+                && !(node.getType().name.equals("SimpleName") && sameRange(node, variable.getName()))
+                && !(variable.getInitializer() instanceof NullLiteral literal && sameRange(node, literal))) return null;
         IVariableBinding binding = variable.resolveBinding();
-        if (binding == null || binding.isRecovered() || variable.getInitializer() != null) return null;
+        if (binding == null || binding.isRecovered()) return null;
+        boolean nullInitial = variable.getInitializer() instanceof NullLiteral;
+        if (variable.getInitializer() != null && !nullInitial) return null;
         MethodDeclaration method = methods.get(methodOf(node));
         if (method == null) return null;
         List<Map<String, Object>> definitions = new ArrayList<>();
@@ -427,21 +437,32 @@ final class JavaSource {
                 IBinding reference = rhs instanceof SimpleName simple ? simple.resolveBinding()
                         : rhs instanceof FieldAccess field ? field.resolveFieldBinding() : null;
                 String field = reference instanceof IVariableBinding fieldBinding ? fieldSignature(fieldBinding) : null;
-                if (assignment.getOperator() != Assignment.Operator.ASSIGN || invoke == null && field == null) {
-                    definitions.add(Map.of());
-                } else {
-                    int line = unit.getLineNumber(assignment.getStartPosition());
-                    definitions.add(invoke != null
-                            ? orderedMap("line", line, "invoke", invoke)
-                            : orderedMap("line", line, "field", field));
+                int line = unit.getLineNumber(assignment.getStartPosition());
+                Map<String, Object> evidence = Map.of();
+                if (assignment.getOperator() == Assignment.Operator.ASSIGN) {
+                    if (invoke != null) evidence = orderedMap("line", line, "invoke", invoke);
+                    else if (field != null) evidence = orderedMap("line", line, "field", field);
+                    else if (rhs instanceof ClassInstanceCreation creation && creation.getAnonymousClassDeclaration() == null) {
+                        String target = constructorKey(creation.resolveConstructorBinding());
+                        if (target != null) evidence = orderedMap("line", line, "constructor", target);
+                    } else if (rhs instanceof StringLiteral literal) {
+                        evidence = orderedMap("line", line, "string", literal.getLiteralValue());
+                    } else if (rhs instanceof NullLiteral) {
+                        evidence = orderedMap("line", line, "null", true);
+                    }
                 }
+                definitions.add(evidence);
                 return true;
             }
             @Override public boolean visit(AnonymousClassDeclaration nested) { return false; }
             @Override public boolean visit(LambdaExpression nested) { return false; }
         });
         if (definitions.isEmpty() || definitions.stream().anyMatch(Map::isEmpty)) return null;
-        return orderedMap("basis", "LOCAL_DEFINITION", "name", variable.getName().getIdentifier(), "definitions", definitions);
+        // A literal alone cannot establish which local the declaration describes.
+        if (definitions.stream().allMatch(d -> d.containsKey("string") || d.containsKey("null"))) return null;
+        var target = orderedMap("basis", "LOCAL_DEFINITION", "name", variable.getName().getIdentifier(), "definitions", definitions);
+        if (nullInitial) target.put("null_initializer", true);
+        return target;
     }
 
     Map<String, Object> declarationTarget(Tree node) {
