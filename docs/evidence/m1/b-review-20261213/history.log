@@ -1,0 +1,6 @@
+introduce archive SHA256 cd60b1ff8c804d449fc4427770c17ee847e0fd23eb7cf3b3c900f545e61c5be5
+introduce/old: 524 anchors, 2998 change-anchor pairs, 452 direct summary sites, 11 static hooks. PASS
+introduce/new: 501 anchors, 2784 change-anchor pairs, 438 direct summary sites, 11 static hooks. PASS
+fix archive SHA256 eb77c446cced27b5405cb757e00707e64d47fcbec5bc7b9381c7c7e78d610d03
+fix/old: 264 anchors, 610 change-anchor pairs, 330 direct summary sites, 11 static hooks. PASS
+fix/new: 264 anchors, 697 change-anchor pairs, 330 direct summary sites, 11 static hooks. PASS

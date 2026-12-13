@@ -1,0 +1,40 @@
+introduce all-source diagnostics
+  category                         OLD    NEW SHARED
+  ARTIFACT_PROVENANCE_DECLARED        1      1      0
+  FIELD_ACCESS_UNMAPPED               1      1      0
+  JVM_LOCATION_UNRESOLVED             0     10      0
+  METHOD_MAPPING_UNRESOLVED           0      0      1
+  METHOD_SIGNATURE_CHANGED            0      0      1
+  MOVE_MAPPING_UNRESOLVED             1      0      0
+  OWNER_LIMIT                         1      1      0
+  STATEMENT_MAPPING_UNRESOLVED        0      0      4
+  depth cutoff                      612    565      0
+  heap scope                        178    179      0
+  missing class                      36     37      0
+  missing stage                     257    233      0
+  source location                  2778   2804      0
+  unresolved call                  1484   1484      0
+introduce  old   524 anchors   768 exception edges  close L379 <- retry guard L375 (228 nodes, 8 caught edges)
+introduce  new   501 anchors   775 exception edges  close L357 <- retry guard L353 (226 nodes, 8 caught edges)
+  main statement pairs located on both sides=1165/1216 (executable=1165/1170, structural=46); both single=290; multiple=875; bytecode recovered=3; test pairs=2719
+  old main changes located=80/88; single=30; multiple=50; method entry=7; field access=1; local definitions=0; no evidence=0; test change sides=9
+  new main changes located=58/64; single=23; multiple=35; method entry=2; field access=2; local definitions=2; no evidence=0; test change sides=35
+fix all-source diagnostics
+  category                         OLD    NEW SHARED
+  ARTIFACT_PROVENANCE_DECLARED        1      1      0
+  JVM_LOCATION_UNRESOLVED             0      1      0
+  METHOD_SIGNATURE_CHANGED            0      0      4
+  MOVE_MAPPING_UNRESOLVED             1      0      0
+  OWNER_LIMIT                         1      1      0
+  depth cutoff                      272    276      0
+  heap scope                        131    131      0
+  missing class                      19     19      0
+  missing stage                      11     11      0
+  source location                  1018   1029      0
+  unresolved call                  1025   1025      0
+fix        old   264 anchors   566 exception edges  close L361 <- retry guard L357 (226 nodes, 8 caught edges)
+fix        new   264 anchors   566 exception edges  close L361 <- retry guard L357 (230 nodes, 8 caught edges)
+  main statement pairs located on both sides=769/808 (executable=769/772, structural=36); both single=223; multiple=546; bytecode recovered=2; test pairs=979
+  old main changes located=8/8; single=0; multiple=8; method entry=0; field access=0; local definitions=0; no evidence=0; test change sides=0
+  new main changes located=12/12; single=4; multiple=8; method entry=0; field access=0; local definitions=0; no evidence=0; test change sides=11
+Verified both historical pairs.
