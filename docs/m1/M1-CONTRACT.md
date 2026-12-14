@@ -2,7 +2,7 @@
 
 本草案供 A、B 联调评审。结果采用 UTF-8 JSON，初始 `schema_version` 为 `1`。内部 Java 表示由实现决定。
 
-[最小联调样例](../work/m1/fixtures/change-set-minimal/README.md)给出了本草案的一份具体 JSON 表示。
+[最小联调样例](../../work/m1/fixtures/change-set-minimal/README.md)给出了本草案的一份具体 JSON 表示。
 
 ## A 交给 B 的 change_set
 
@@ -103,4 +103,4 @@ A 可以在 `changes` 和 `statement_mappings` 的相应侧提供 `old_source_ro
 | `RECOVER_EXCEPTION / handler` | `IO_CATCH`，指定 I/O 异常的捕获入口 | 由下游核实 |
 | `RETRY / invoke` | `IO_HANDLER_REENTRY`，受保护调用的异常值能到达该处理器，处理器又能沿正常 CFG 回到同一调用 | 由下游核实 |
 
-签名和异常类型白名单见 [recovery_stages.py](../work/m1/recovery_stages.py)。普通流读取也可能来自文件，重入也可能属于正常业务循环。阶段与边界均需结合实际请求和执行轨迹确认。
+签名和异常类型白名单见 [recovery_stages.py](../../work/m1/recovery_stages.py)。普通流读取也可能来自文件，重入也可能属于正常业务循环。阶段与边界均需结合实际请求和执行轨迹确认。

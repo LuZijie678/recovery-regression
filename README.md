@@ -2,10 +2,10 @@
 
 本仓是课题的本地 Git 主仓。研究目标是用代码变更定位受影响的故障恢复行为，再通过差分测试判断是否引入业务回归。截至 2026-12-12，三案例回放与阶段对齐已有首轮验收证据；M1 纯静态变更影响分析已完成 A+B 联合验收、双签复核（53/53 自动化测试通过：A 19 项 + B 29 项 + B 扩展 5 项）、第 1–6 项增强（`guard_details` 导出、`CODE` 种子定位补齐、`LambdaMetafactory` 跨 Lambda 建边、同 JAR 按需扩展 `owners`、匿名类/局部类 JVM 二进制名解析与无 hook 通用阶段识别），以及 OkHttp 历史归档与 42 个跨库 Java 版本对全量重跑刷新（建图 42/42、可执行语句 99.52%、具体方法可执行 `CODE` 种子 99.90%、235,886 锚点孤立 `CALL_OUTCOME = 0`）。当前里程碑转向 M2（有界 Java 路径条件求解及与 M1、运行回放的衔接）。
 
+- [文档总索引](docs/README.md)
 - [进度与证据](docs/STATUS.md)
-- [M1 两人分工、交付和验收](docs/M1-PLAN.md)
-- [M1 接口契约草案](docs/M1-CONTRACT.md)
-- [M1 后续可完善项与难度排序](docs/M1-IMPROVEMENTS.md)
+- [M1 两人分工、交付和验收](docs/m1/M1-PLAN.md) / [M1 接口契约](docs/m1/M1-CONTRACT.md) / [M1 后续可完善项](docs/m1/M1-IMPROVEMENTS.md)
+- [M2 两人分工、交付和验收](docs/m2/M2-PLAN.md) / [M2 接口契约草案](docs/m2/M2-CONTRACT.md)
 - [算法设计 v4](docs/ALGORITHM-IMPLEMENTATION-v4.md)
 - [课题定义与研究记录](docs/RESEARCH.md)
 

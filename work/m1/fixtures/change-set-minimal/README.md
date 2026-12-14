@@ -1,6 +1,6 @@
 # M1 最小 change_set 联调样例
 
-[change_set.json](change_set.json) 是依据[接口契约草案](../../../../docs/M1-CONTRACT.md)手写的 UTF-8 样例。源码位置分别相对于 [old/](old/) 和 [new/](new/)。两份 Java 源码用来人工复核方法描述符和行号。
+[change_set.json](change_set.json) 是依据[接口契约草案](../../../../docs/m1/M1-CONTRACT.md)手写的 UTF-8 样例。源码位置分别相对于 [old/](old/) 和 [new/](new/)。两份 Java 源码用来人工复核方法描述符和行号。
 
 | 记录 | B 侧应读到的含义 |
 |---|---|

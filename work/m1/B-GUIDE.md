@@ -76,7 +76,7 @@ python work/m1/verify_b_evidence.py --root work/m1/out/b-history `
 
 **如何理解跨方法。** 假设两处代码都调用 `policy(n)`。搜索由第一处进入时会记住其调用点，返回时检查调用点是否相同，防止拼出“从第一处进入、从第二处返回”的伪路径。若起点本来就在 `policy` 内，则每个已解析的调用者都可能受影响。实参定义可以连接到相应形参；方法返回连到原调用点的 `CALL_OUTCOME`，再连向调用方使用返回值的语句。调用点本身与其结果各有编号。字段依赖还保留同一直接调用两端可达到的写入和读取。
 
-第 5 步还会通过 [seed_evidence.py](seed_evidence.py) 核验构造调用、跳转守卫和空值使用点。多行语句可按 `ENCLOSING_STATEMENT` 回退，无初值或以 `null` 初始化的局部声明可按变量绑定追溯后续赋值。构造调用和常量经临时变量复制时，检查复制链及最终写入的局部变量，详见[接口契约](../../docs/M1-CONTRACT.md)。
+第 5 步还会通过 [seed_evidence.py](seed_evidence.py) 核验构造调用、跳转守卫和空值使用点。多行语句可按 `ENCLOSING_STATEMENT` 回退，无初值或以 `null` 初始化的局部声明可按变量绑定追溯后续赋值。构造调用和常量经临时变量复制时，检查复制链及最终写入的局部变量，详见[接口契约](../../docs/m1/M1-CONTRACT.md)。
 
 ## 按字段读 program_analysis
 
@@ -99,7 +99,7 @@ python work/m1/verify_b_evidence.py --root work/m1/out/b-history `
 - **保守近似。** 入口会影响整个被调用方法。一个参数变化也可能使分析保留多个语句。字段处理采用弱更新，可能混合同名字段的不同实例；数组采用统一的可能别名集合。跨多个间接调用、兄弟调用、并发、反射或第三方方法的堆副作用覆盖有限。Lambda 创建点记录实现句柄。能从实际接口调用唯一回溯到本方法内的创建点时，沿 `lambda_factory` 核对捕获量和实现方法。其他动态调用仍可能未解析。未展开调用的输入与结果之间有 `UNKNOWN_CALL_SUMMARY`，涉及的结果保留 `CALL_TARGET_INCOMPLETE`；已解析直接调用在跨方法边触达 `DEPTH_LIMIT` 时由 `DEPTH_CUTOFF_SUMMARY` 维持调用点与 `CALL_OUTCOME` 的过程内连通，避免后向切片只留结果节点而丢失调用点及局部守卫。正常结果与异常完成在调用的结果节点合流，可能扩大切片。JVM 通用后台错误集合不单独作为每一条指令的异常出口。
 - **没有源码行。** `SOURCE_LINE_UNMAPPED` 表示该方法没有这一行的 Jimple 标签。常见原因有调试信息缺失、编译器或前端合并语句（如未读初值、不可达分支、纯注解/声明节点）以及无匹配回退的语法结构；多行实参/链式调用与前导注解行号偏移现已支持通过 `BYTECODE_INVOCATION`、`seed_evidence.py` 与 `ENCLOSING_STATEMENT` 补齐。先核对同次 JAR，随后可用 `javap -p -s -l -classpath <jar> <类名>` 检查方法描述符及行号表。一般保留同一行候选。A 对独占一行的 if 条件头提供源码角色后，B 可从含判断的候选中排除经异常表确认的捕获入口。原始候选仍可复核。
 - **工件混用。** `ARTIFACT_HASH_MISMATCH` 会让该侧停止。应取与 A 的报告配套的 JAR，或用同一组新构建的清单和 JAR 重跑 A+B。缺少 Git 溯源时可以调试，报告会携带 `VERSION_PROVENANCE_UNAVAILABLE`。
-- **阶段映射。** `CONNECT` 的候选边界为 `during_connect`；`READ_RESP` 可提示 `after_request_body_read`、`during_response_body` 两个服务端候选。其他匹配的 hook 可有阶段但无具体边界。候选来自匹配 hook 在该锚点切片中出现，或锚点有该已解析调用目标。运行时序号 `logical / attempt`、故障动作和因果顺序由 harness 核对。缺少 hook 时，`HEURISTIC_CANDIDATE` 标识基于 JDK 调用、捕获入口或处理器回到原调用的静态推断。无关联时可见 `NO_CORRESPONDENCE`。字段及限制见 [M1 契约](../../docs/M1-CONTRACT.md)。
+- **阶段映射。** `CONNECT` 的候选边界为 `during_connect`；`READ_RESP` 可提示 `after_request_body_read`、`during_response_body` 两个服务端候选。其他匹配的 hook 可有阶段但无具体边界。候选来自匹配 hook 在该锚点切片中出现，或锚点有该已解析调用目标。运行时序号 `logical / attempt`、故障动作和因果顺序由 harness 核对。缺少 hook 时，`HEURISTIC_CANDIDATE` 标识基于 JDK 调用、捕获入口或处理器回到原调用的静态推断。无关联时可见 `NO_CORRESPONDENCE`。字段及限制见 [M1 契约](../../docs/m1/M1-CONTRACT.md)。
 - **验收职责。** B 的受控与历史检查可自动重跑。A、B 应对同一份归档交叉审核提交/JAR、源码变更和守卫，再按 M1 计划合并。后续路径条件求解和业务回归判定使用下游里程碑的证据。
 
 ## 查看单个调用的守卫

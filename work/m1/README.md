@@ -2,7 +2,7 @@
 
 [仓库说明](../../README.md) 给出两个工具原型的运行入口。A 部分另提供 `change_set.py`，生成供 B 部分读取的 UTF-8 `change_set.json`。
 
-联合分析的目标、两人交付与验收口径见 [M1 计划](../../docs/M1-PLAN.md) 和 [接口契约](../../docs/M1-CONTRACT.md)。既有的比较结果与工具限制见 [历史验收记录](../../docs/evidence/m1/tool-validation.md)。
+联合分析的目标、两人交付与验收口径见 [M1 计划](../../docs/m1/M1-PLAN.md) 和 [接口契约](../../docs/m1/M1-CONTRACT.md)。既有的比较结果与工具限制见 [历史验收记录](../../docs/evidence/m1/tool-validation.md)。
 
 ## 生成 `change_set.json`
 
@@ -26,7 +26,7 @@ python work/m1/test_change_set.py -v
 
 JDT 前端使用 Java 14 语法配置，检测到超出范围或语法解析失败时输出 `SOURCE_PARSE_FAILED`。局部类和匿名类按 JDT 源码先序推算 `$1/$2` 与 `$1LocalClass`（含嵌套类型与枚举常量匿名体）JVM 二进制名；提供同侧 JAR 时，结合类表与字节码元数据（行号范围、超类/接口、非构造器方法签名，过滤 `ACC_SYNTHETIC`）交叉校验并回填，JAR 中缺失对应类时保持未解析。匿名类与局部类的构造器及实例初始化不猜测捕获参数描述符。其余类型中，产生字节码的静态初始化定位到 `<clinit>()V`，实例初始化在有唯一直接执行的构造器时定位到对应的 `<init>`；如果有多个这样的构造器，保留 `<init>`、空描述符和诊断。
 
-Git 模式用提交差异的增删行约束输出。`if` 同级语句可用唯一相同的条件建立对应。缺少语句或守卫上下文支持的 GumTree 候选会保留诊断，并从对应关系和双侧变更中排除。A 同时按侧输出 `IF_HEADER` / `STRUCTURAL_ONLY` 角色、`*_in_lambda`（Java 8 Lambda 体内标记）、多行声明/调用/返回语句的 `*_source_invocation`、语句范围 `*_enclosing_statement` 与间接种子提示 `*_seed_hint`，以及声明目标 `declaration_targets`（`METHOD_ENTRY`、`FIELD_ACCESS`、`LOCAL_DEFINITION`），字段语义见 [接口契约](../../docs/M1-CONTRACT.md)。
+Git 模式用提交差异的增删行约束输出。`if` 同级语句可用唯一相同的条件建立对应。缺少语句或守卫上下文支持的 GumTree 候选会保留诊断，并从对应关系和双侧变更中排除。A 同时按侧输出 `IF_HEADER` / `STRUCTURAL_ONLY` 角色、`*_in_lambda`（Java 8 Lambda 体内标记）、多行声明/调用/返回语句的 `*_source_invocation`、语句范围 `*_enclosing_statement` 与间接种子提示 `*_seed_hint`，以及声明目标 `declaration_targets`（`METHOD_ENTRY`、`FIELD_ACCESS`、`LOCAL_DEFINITION`），字段语义见 [接口契约](../../docs/m1/M1-CONTRACT.md)。
 
 ## 运行 B 与 A+B 联调
 

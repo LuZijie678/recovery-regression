@@ -133,7 +133,7 @@ python work/m1/audit_statement_evidence.py --history .assets/work/upstream/okhtt
 
 ## 交叉审核记录
 
-依据 [M1 计划](../../M1-PLAN.md#合并到-main-的条件)，A 与 B 需对同一份版本化归档独立核验并签字。本轮审核针对 2026-12-08 归档（复现日志见 [repro-20261208.log](repro-20261208.log)）：
+依据 [M1 计划](../../m1/M1-PLAN.md#合并到-main-的条件)，A 与 B 需对同一份版本化归档独立核验并签字。本轮审核针对 2026-12-08 归档（复现日志见 [repro-20261208.log](repro-20261208.log)）：
 
 | 角色 | 审核日期 | 核验范围与结论 | 签字状态 |
 |---|---|---|---|
