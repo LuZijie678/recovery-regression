@@ -1,0 +1,44 @@
+{
+  "context": {
+    "logical": "L1",
+    "attempt": 1,
+    "stage": "SEND_REQ"
+  },
+  "parameters": {
+    "Demo#request(I)I": {
+      "0": {
+        "name": "u_read_timeout_ms",
+        "role": "INPUT",
+        "origin": "client.readTimeout"
+      }
+    }
+  },
+  "calls": {
+    "Demo#send(I)V": {
+      "event_only": true,
+      "effect": {
+        "kind": "SEND_REQUEST",
+        "method": "POST"
+      }
+    },
+    "Demo#read()V": {
+      "fault": {
+        "kind": "exception",
+        "name": "z_io",
+        "origin": "read.exception",
+        "exceptions": [
+          "java.net.SocketTimeoutException",
+          "java.io.EOFException"
+        ],
+        "hook": {
+          "logical": "L1",
+          "attempt": 1,
+          "stage": "READ_RESP",
+          "boundary_candidates": [
+            "after_request_body_read"
+          ]
+        }
+      }
+    }
+  }
+}

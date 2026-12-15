@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "source": "MOCK_FIXTURE",
+  "seed_test_id": "demo",
+  "states": [
+    {
+      "side": "OLD",
+      "logical": "L0",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "Demo",
+        "method_name": "request",
+        "descriptor": "(I)I"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "Demo",
+          "field_name": "enabled",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        }
+      ]
+    },
+    {
+      "side": "OLD",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "Demo",
+        "method_name": "request",
+        "descriptor": "(I)I"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "Demo",
+          "field_name": "enabled",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        }
+      ]
+    },
+    {
+      "side": "NEW",
+      "logical": "L0",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "Demo",
+        "method_name": "request",
+        "descriptor": "(I)I"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "Demo",
+          "field_name": "enabled",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        }
+      ]
+    },
+    {
+      "side": "NEW",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "Demo",
+        "method_name": "request",
+        "descriptor": "(I)I"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "Demo",
+          "field_name": "enabled",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "diagnostics": [],
+  "old_version": {
+    "commit_sha": "9efff25276eaf6a351b33e193aaa6f0d2d5ba477c9a2c6fe12a24244e391474b",
+    "jar_sha256": "91db150efa34df4268a52d3509ad83e8eac79014c1276284f91de814c1ef5859",
+    "jdk": "javac --release 8",
+    "build_source": "Synthetic fixture; commit_sha is source SHA256",
+    "adaptation": []
+  },
+  "new_version": {
+    "commit_sha": "e27207c6c30dd82b3f6eecffad3c1af1b0ca3216d7579abc8776e55793d3478f",
+    "jar_sha256": "d12976959ad7d774e4d3caeb29fc78d3af5af3ac0c961438ef81cb865c0f48c9",
+    "jdk": "javac --release 8",
+    "build_source": "Synthetic fixture; commit_sha is source SHA256",
+    "adaptation": []
+  }
+}
