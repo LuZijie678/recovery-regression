@@ -1,0 +1,1582 @@
+{
+  "bounds": {
+    "max_sends": 3,
+    "max_call_depth": 4,
+    "max_paths_per_anchor": 8,
+    "smt_timeout_ms": 2000,
+    "max_visits": 4,
+    "max_path_steps": 160,
+    "max_steps_per_method": 800,
+    "max_terminal_paths": 16
+  },
+  "histories": {
+    "introduce": {
+      "m1_analysis_sha256": "a4e5a13a58d2184143c10113ab0e75c075320020c0b805fc7a7c3f6ef62d441a",
+      "sides": {
+        "old": {
+          "version": {
+            "commit_sha": "00c9db7859ed4edac380b25c3be61afd9ece0e5d",
+            "jar_sha256": "3030b41161fa1d6e0dce4c716d48c9522da5903d0929eef0bf857b6c62dd2a19",
+            "source_tree_sha256": "9272aea5f9089f20f109a50134790bf49b8a12d42b8e2ac51cb619e9c9da09f3",
+            "build_source": "build_okhttp_snapshot.py with javac --release 8 -g -proc:none; okhttp, okhttp-urlconnection, okhttp-ws main Java sources",
+            "jdk": "javac 17.0.21.1",
+            "adaptation": [
+              "Expand okhttp3/internal/Version.java from the template using the root POM version.",
+              "Compile against a temporary android.util.Log stub and exclude the stub from the JAR.",
+              "Package class files from the selected main source roots for bytecode analysis."
+            ]
+          },
+          "anchors": 524,
+          "anchors_with_paths": 143,
+          "statuses": {
+            "PARTIAL_BOUNDED": 524
+          },
+          "paths": {
+            "UNKNOWN": 367
+          },
+          "cutoffs": {
+            "UNBOUND_PARAMETER": 235,
+            "STATE_MISSING": 325,
+            "UNSUPPORTED_RECEIVER": 3,
+            "UNKNOWN_CALL": 339,
+            "STATE_AFTER_UNKNOWN_CALL": 237,
+            "UNINTERPRETED_CALL": 311,
+            "SYMBOLIC_RETURN": 11,
+            "CALL_TARGET_INCOMPLETE": 344,
+            "DEPTH_CUTOFF_SUMMARY": 298,
+            "HEAP_SCOPE_LIMIT": 356,
+            "M1_DEPTH_CUTOFF": 309,
+            "UNSUPPORTED_EXPR": 162,
+            "UNSUPPORTED_INSTRUCTION": 158,
+            "UNSUPPORTED_CONDITION": 1,
+            "UNKNOWN_EXCEPTION_TYPE": 18,
+            "STRING_DOMAIN_MISSING": 7
+          },
+          "guard_witness": {
+            "change_id": "c44",
+            "method": "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;",
+            "node": 5647,
+            "direct_guards": [
+              {
+                "node": 5645,
+                "labels": [
+                  "TRUE"
+                ]
+              }
+            ],
+            "sample": {
+              "feasibility": "UNKNOWN",
+              "symbols": [
+                {
+                  "name": "this_ref",
+                  "role": "INTERNAL",
+                  "sort": "REF_NULLABLE",
+                  "origin": "this"
+                },
+                {
+                  "name": "p0",
+                  "role": "FAULT_OUTCOME",
+                  "sort": "REF_NULLABLE",
+                  "origin": "recover.arg0"
+                },
+                {
+                  "name": "p1",
+                  "role": "INTERNAL",
+                  "sort": "REF_NULLABLE",
+                  "origin": "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;@parameter1"
+                },
+                {
+                  "name": "s_c5666f511c81dcc3",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation",
+                  "field_path": "streamAllocation"
+                },
+                {
+                  "name": "s_8b67a8b4b61804cf",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation.connection",
+                  "field_path": "streamAllocation.connection"
+                },
+                {
+                  "name": "s_330bb40182407fe3",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation.routeSelector",
+                  "field_path": "streamAllocation.routeSelector"
+                },
+                {
+                  "name": "s_948fe603f61dc036",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "client",
+                  "field_path": "client"
+                },
+                {
+                  "name": "tmp_7",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "okhttp3.OkHttpClient#getRetryOnConnectionFailure()Z"
+                },
+                {
+                  "name": "s_889068ee7e838809",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "bufferedRequestBody",
+                  "field_path": "bufferedRequestBody"
+                },
+                {
+                  "name": "s_9ce9ef650a965b76",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "requestBodyOut",
+                  "field_path": "requestBodyOut"
+                },
+                {
+                  "name": "s_0a961adec865a6c6",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "userResponse",
+                  "field_path": "userResponse"
+                }
+              ],
+              "path_condition": [
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "this_ref"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "instanceof",
+                  "arg": {
+                    "op": "var",
+                    "name": "p0"
+                  },
+                  "type_name": "java.io.IOException"
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "s_c5666f511c81dcc3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_8b67a8b4b61804cf"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "p1"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_330bb40182407fe3"
+                  }
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "instanceof",
+                      "arg": {
+                        "op": "var",
+                        "name": "p0"
+                      },
+                      "type_name": "java.net.ProtocolException"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "instanceof",
+                      "arg": {
+                        "op": "var",
+                        "name": "p0"
+                      },
+                      "type_name": "java.io.InterruptedIOException"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "s_948fe603f61dc036"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "var",
+                  "name": "tmp_7"
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_889068ee7e838809"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_9ce9ef650a965b76"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_0a961adec865a6c6"
+                  }
+                },
+                {
+                  "op": "unknown",
+                  "reason": "UNBOUND_PARAMETER",
+                  "site": "4763"
+                }
+              ],
+              "observed_effects": [],
+              "injection_hooks": [],
+              "cutoffs": [
+                "UNBOUND_PARAMETER",
+                "STATE_MISSING",
+                "UNKNOWN_CALL",
+                "UNINTERPRETED_CALL",
+                "STATE_AFTER_UNKNOWN_CALL",
+                "UNSUPPORTED_EXPR",
+                "UNSUPPORTED_INSTRUCTION",
+                "CALL_TARGET_INCOMPLETE",
+                "DEPTH_CUTOFF_SUMMARY",
+                "HEAP_SCOPE_LIMIT",
+                "M1_DEPTH_CUTOFF"
+              ],
+              "jimple_nodes": [
+                5636,
+                5637,
+                5638,
+                5639,
+                5640,
+                7272,
+                7273,
+                7274,
+                7275,
+                7276,
+                7282,
+                7283,
+                7286,
+                7287,
+                7289,
+                7290,
+                7291,
+                7292,
+                7296,
+                7297,
+                7298,
+                7157,
+                7158,
+                7159,
+                7160,
+                7162,
+                7163,
+                7165,
+                7299,
+                7300,
+                7304,
+                5641,
+                5643,
+                5644,
+                5645,
+                5647,
+                4744,
+                4745,
+                4746,
+                4750,
+                4751,
+                4754,
+                4755,
+                4756,
+                4757,
+                4758,
+                4763
+              ],
+              "path_id": "old-5647-1"
+            }
+          },
+          "predicate": {
+            "method": "okhttp3.internal.http.StreamAllocation#isRecoverable(Ljava/io/IOException;)Z",
+            "scope": "isolated predicate only",
+            "checks": [
+              {
+                "exception": "java.net.SocketTimeoutException",
+                "route_exception": null,
+                "returned": false,
+                "trace": [
+                  7157,
+                  7158,
+                  7159,
+                  7160,
+                  7162,
+                  7163,
+                  7164
+                ]
+              },
+              {
+                "exception": "java.net.ProtocolException",
+                "route_exception": null,
+                "returned": false,
+                "trace": [
+                  7157,
+                  7158,
+                  7159,
+                  7160,
+                  7161
+                ]
+              }
+            ]
+          }
+        },
+        "new": {
+          "version": {
+            "commit_sha": "3b44fa37675c1d68298283ae4b8b45cd5771888d",
+            "jar_sha256": "ededde630619cca7f00225f0efcd7130e8a3935c7aaed6ca2fed32d7aae3a174",
+            "source_tree_sha256": "f0060d0e35604a716dac03a8245186f5a3a9d54544d0a93ff6e9c4d2d30be6e9",
+            "build_source": "build_okhttp_snapshot.py with javac --release 8 -g -proc:none; okhttp, okhttp-urlconnection, okhttp-ws main Java sources",
+            "jdk": "javac 17.0.21.1",
+            "adaptation": [
+              "Expand okhttp3/internal/Version.java from the template using the root POM version.",
+              "Compile against a temporary android.util.Log stub and exclude the stub from the JAR.",
+              "Package class files from the selected main source roots for bytecode analysis."
+            ]
+          },
+          "anchors": 501,
+          "anchors_with_paths": 132,
+          "statuses": {
+            "PARTIAL_BOUNDED": 501
+          },
+          "paths": {
+            "UNKNOWN": 317
+          },
+          "cutoffs": {
+            "UNBOUND_PARAMETER": 210,
+            "UNKNOWN_CALL": 296,
+            "UNINTERPRETED_CALL": 268,
+            "STATE_AFTER_UNKNOWN_CALL": 208,
+            "CALL_TARGET_INCOMPLETE": 301,
+            "DEPTH_CUTOFF_SUMMARY": 256,
+            "M1_DEPTH_CUTOFF": 267,
+            "STATE_MISSING": 276,
+            "UNSUPPORTED_RECEIVER": 9,
+            "SYMBOLIC_RETURN": 11,
+            "HEAP_SCOPE_LIMIT": 313,
+            "UNSUPPORTED_EXPR": 150,
+            "UNSUPPORTED_INSTRUCTION": 142,
+            "UNSUPPORTED_CONDITION": 1,
+            "UNKNOWN_EXCEPTION_TYPE": 18,
+            "STRING_DOMAIN_MISSING": 7
+          },
+          "guard_witness": {
+            "change_id": "c44",
+            "method": "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;",
+            "node": 5632,
+            "direct_guards": [
+              {
+                "node": 5630,
+                "labels": [
+                  "TRUE"
+                ]
+              }
+            ],
+            "sample": {
+              "feasibility": "UNKNOWN",
+              "symbols": [
+                {
+                  "name": "this_ref",
+                  "role": "INTERNAL",
+                  "sort": "REF_NULLABLE",
+                  "origin": "this"
+                },
+                {
+                  "name": "p0",
+                  "role": "FAULT_OUTCOME",
+                  "sort": "REF_NULLABLE",
+                  "origin": "recover.arg0"
+                },
+                {
+                  "name": "p1",
+                  "role": "INTERNAL",
+                  "sort": "REF_NULLABLE",
+                  "origin": "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;@parameter1"
+                },
+                {
+                  "name": "s_c5666f511c81dcc3",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation",
+                  "field_path": "streamAllocation"
+                },
+                {
+                  "name": "s_8b67a8b4b61804cf",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation.connection",
+                  "field_path": "streamAllocation.connection"
+                },
+                {
+                  "name": "s_330bb40182407fe3",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation.routeSelector",
+                  "field_path": "streamAllocation.routeSelector"
+                },
+                {
+                  "name": "tmp_6",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "instanceof:boolean"
+                },
+                {
+                  "name": "tmp_7",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "instanceof:boolean"
+                },
+                {
+                  "name": "s_948fe603f61dc036",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "client",
+                  "field_path": "client"
+                },
+                {
+                  "name": "tmp_9",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "okhttp3.OkHttpClient#getRetryOnConnectionFailure()Z"
+                },
+                {
+                  "name": "s_889068ee7e838809",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "bufferedRequestBody",
+                  "field_path": "bufferedRequestBody"
+                },
+                {
+                  "name": "s_9ce9ef650a965b76",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "requestBodyOut",
+                  "field_path": "requestBodyOut"
+                },
+                {
+                  "name": "s_0a961adec865a6c6",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "userResponse",
+                  "field_path": "userResponse"
+                }
+              ],
+              "path_condition": [
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "this_ref"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "instanceof",
+                  "arg": {
+                    "op": "var",
+                    "name": "p0"
+                  },
+                  "type_name": "java.io.IOException"
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "s_c5666f511c81dcc3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_8b67a8b4b61804cf"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "p1"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_330bb40182407fe3"
+                  }
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "instanceof",
+                      "arg": {
+                        "op": "var",
+                        "name": "p0"
+                      },
+                      "type_name": "java.net.ProtocolException"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "instanceof",
+                      "arg": {
+                        "op": "var",
+                        "name": "p0"
+                      },
+                      "type_name": "java.io.InterruptedIOException"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "tmp_6"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "tmp_7"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "s_948fe603f61dc036"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "var",
+                  "name": "tmp_9"
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_889068ee7e838809"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_9ce9ef650a965b76"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_0a961adec865a6c6"
+                  }
+                },
+                {
+                  "op": "unknown",
+                  "reason": "UNBOUND_PARAMETER",
+                  "site": "4748"
+                }
+              ],
+              "observed_effects": [],
+              "injection_hooks": [],
+              "cutoffs": [
+                "UNBOUND_PARAMETER",
+                "STATE_MISSING",
+                "UNSUPPORTED_EXPR",
+                "UNKNOWN_CALL",
+                "UNINTERPRETED_CALL",
+                "STATE_AFTER_UNKNOWN_CALL",
+                "UNSUPPORTED_INSTRUCTION",
+                "CALL_TARGET_INCOMPLETE",
+                "DEPTH_CUTOFF_SUMMARY",
+                "HEAP_SCOPE_LIMIT",
+                "M1_DEPTH_CUTOFF"
+              ],
+              "jimple_nodes": [
+                5621,
+                5622,
+                5623,
+                5624,
+                5625,
+                7222,
+                7223,
+                7224,
+                7225,
+                7226,
+                7228,
+                7229,
+                7232,
+                7233,
+                7235,
+                7236,
+                7237,
+                7238,
+                7242,
+                7243,
+                7244,
+                7126,
+                7127,
+                7128,
+                7129,
+                7131,
+                7132,
+                7135,
+                7136,
+                7141,
+                7142,
+                7143,
+                7145,
+                7245,
+                7246,
+                7250,
+                5626,
+                5628,
+                5629,
+                5630,
+                5632,
+                4729,
+                4730,
+                4731,
+                4735,
+                4736,
+                4739,
+                4740,
+                4741,
+                4742,
+                4743,
+                4748
+              ],
+              "path_id": "new-5632-1"
+            }
+          },
+          "predicate": {
+            "method": "okhttp3.internal.http.StreamAllocation#isRecoverable(Ljava/io/IOException;)Z",
+            "scope": "isolated predicate only",
+            "checks": [
+              {
+                "exception": "java.net.SocketTimeoutException",
+                "route_exception": null,
+                "returned": true,
+                "trace": [
+                  7126,
+                  7127,
+                  7128,
+                  7129,
+                  7131,
+                  7132,
+                  7133,
+                  7134
+                ]
+              },
+              {
+                "exception": "java.net.ProtocolException",
+                "route_exception": null,
+                "returned": false,
+                "trace": [
+                  7126,
+                  7127,
+                  7128,
+                  7129,
+                  7130
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "fix": {
+      "m1_analysis_sha256": "205fef4bd2ac7a484e92fded458f79ab8750af10258439ec301242791b0cd65f",
+      "sides": {
+        "old": {
+          "version": {
+            "commit_sha": "c9ad163e92fe252f23b743d694f68967a29eae7c",
+            "jar_sha256": "37740e711d6b6a13300f9168619c2c5c39a774eb5c8ac57d3c5c6dde43565ed5",
+            "source_tree_sha256": "5a127152763007fe00d678b1ef712db611f13bc4260413c75b7a10f1ac880387",
+            "build_source": "build_okhttp_snapshot.py with javac --release 8 -g -proc:none; okhttp, okhttp-urlconnection, okhttp-ws main Java sources",
+            "jdk": "javac 17.0.21.1",
+            "adaptation": [
+              "Expand okhttp3/internal/Version.java from the template using the root POM version.",
+              "Compile against a temporary android.util.Log stub and exclude the stub from the JAR.",
+              "Package class files from the selected main source roots for bytecode analysis."
+            ]
+          },
+          "anchors": 264,
+          "anchors_with_paths": 52,
+          "statuses": {
+            "PARTIAL_BOUNDED": 264
+          },
+          "paths": {
+            "UNKNOWN": 181
+          },
+          "cutoffs": {
+            "UNBOUND_PARAMETER": 86,
+            "UNKNOWN_CALL": 165,
+            "UNINTERPRETED_CALL": 151,
+            "STATE_AFTER_UNKNOWN_CALL": 116,
+            "UNSUPPORTED_EXPR": 100,
+            "UNSUPPORTED_INSTRUCTION": 85,
+            "CALL_TARGET_INCOMPLETE": 171,
+            "DEPTH_CUTOFF_SUMMARY": 149,
+            "HEAP_SCOPE_LIMIT": 178,
+            "M1_DEPTH_CUTOFF": 149,
+            "STATE_MISSING": 171,
+            "SYMBOLIC_RETURN": 8,
+            "UNSUPPORTED_RECEIVER": 2,
+            "LOOP_UNROLL_LIMIT": 1,
+            "UNSUPPORTED_CONDITION": 3
+          },
+          "guard_witness": {
+            "change_id": "c28",
+            "method": "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;",
+            "node": 4432,
+            "direct_guards": [
+              {
+                "node": 4430,
+                "labels": [
+                  "TRUE"
+                ]
+              }
+            ],
+            "sample": {
+              "feasibility": "UNKNOWN",
+              "symbols": [
+                {
+                  "name": "this_ref",
+                  "role": "INTERNAL",
+                  "sort": "REF_NULLABLE",
+                  "origin": "this"
+                },
+                {
+                  "name": "p0",
+                  "role": "FAULT_OUTCOME",
+                  "sort": "REF_NULLABLE",
+                  "origin": "recover.arg0"
+                },
+                {
+                  "name": "p1",
+                  "role": "INTERNAL",
+                  "sort": "REF_NULLABLE",
+                  "origin": "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;@parameter1"
+                },
+                {
+                  "name": "s_c5666f511c81dcc3",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation",
+                  "field_path": "streamAllocation"
+                },
+                {
+                  "name": "s_8b67a8b4b61804cf",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation.connection",
+                  "field_path": "streamAllocation.connection"
+                },
+                {
+                  "name": "s_330bb40182407fe3",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation.routeSelector",
+                  "field_path": "streamAllocation.routeSelector"
+                },
+                {
+                  "name": "tmp_6",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "instanceof:boolean"
+                },
+                {
+                  "name": "tmp_7",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "instanceof:boolean"
+                },
+                {
+                  "name": "s_948fe603f61dc036",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "client",
+                  "field_path": "client"
+                },
+                {
+                  "name": "tmp_9",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "okhttp3.OkHttpClient#retryOnConnectionFailure()Z"
+                },
+                {
+                  "name": "s_889068ee7e838809",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "bufferedRequestBody",
+                  "field_path": "bufferedRequestBody"
+                },
+                {
+                  "name": "s_9ce9ef650a965b76",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "requestBodyOut",
+                  "field_path": "requestBodyOut"
+                },
+                {
+                  "name": "s_0a961adec865a6c6",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "userResponse",
+                  "field_path": "userResponse"
+                }
+              ],
+              "path_condition": [
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "this_ref"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "instanceof",
+                  "arg": {
+                    "op": "var",
+                    "name": "p0"
+                  },
+                  "type_name": "java.io.IOException"
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "s_c5666f511c81dcc3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_8b67a8b4b61804cf"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "p1"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_330bb40182407fe3"
+                  }
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "instanceof",
+                      "arg": {
+                        "op": "var",
+                        "name": "p0"
+                      },
+                      "type_name": "java.net.ProtocolException"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "instanceof",
+                      "arg": {
+                        "op": "var",
+                        "name": "p0"
+                      },
+                      "type_name": "java.io.InterruptedIOException"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "tmp_6"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "tmp_7"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "s_948fe603f61dc036"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "var",
+                  "name": "tmp_9"
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_889068ee7e838809"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_9ce9ef650a965b76"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_0a961adec865a6c6"
+                  }
+                },
+                {
+                  "op": "unknown",
+                  "reason": "UNBOUND_PARAMETER",
+                  "site": "3474"
+                }
+              ],
+              "observed_effects": [],
+              "injection_hooks": [],
+              "cutoffs": [
+                "UNBOUND_PARAMETER",
+                "STATE_MISSING",
+                "UNSUPPORTED_EXPR",
+                "UNKNOWN_CALL",
+                "UNINTERPRETED_CALL",
+                "STATE_AFTER_UNKNOWN_CALL",
+                "UNSUPPORTED_INSTRUCTION",
+                "CALL_TARGET_INCOMPLETE",
+                "DEPTH_CUTOFF_SUMMARY",
+                "HEAP_SCOPE_LIMIT",
+                "M1_DEPTH_CUTOFF"
+              ],
+              "jimple_nodes": [
+                4421,
+                4422,
+                4423,
+                4424,
+                4425,
+                6070,
+                6071,
+                6072,
+                6073,
+                6074,
+                6076,
+                6077,
+                6080,
+                6081,
+                6083,
+                6084,
+                6085,
+                6086,
+                6090,
+                6091,
+                6092,
+                5974,
+                5975,
+                5976,
+                5977,
+                5979,
+                5980,
+                5983,
+                5984,
+                5989,
+                5990,
+                5991,
+                5993,
+                6093,
+                6094,
+                6098,
+                4426,
+                4428,
+                4429,
+                4430,
+                4432,
+                3455,
+                3456,
+                3457,
+                3461,
+                3462,
+                3465,
+                3466,
+                3467,
+                3468,
+                3469,
+                3474
+              ],
+              "path_id": "old-4432-1"
+            }
+          },
+          "predicate": {
+            "method": "okhttp3.internal.http.StreamAllocation#isRecoverable(Ljava/io/IOException;)Z",
+            "scope": "isolated predicate only",
+            "checks": [
+              {
+                "exception": "java.net.SocketTimeoutException",
+                "route_exception": null,
+                "returned": true,
+                "trace": [
+                  5974,
+                  5975,
+                  5976,
+                  5977,
+                  5979,
+                  5980,
+                  5981,
+                  5982
+                ]
+              },
+              {
+                "exception": "java.net.ProtocolException",
+                "route_exception": null,
+                "returned": false,
+                "trace": [
+                  5974,
+                  5975,
+                  5976,
+                  5977,
+                  5978
+                ]
+              }
+            ]
+          }
+        },
+        "new": {
+          "version": {
+            "commit_sha": "51e4e39842596ece3d0d2c327911a7702607cb3e",
+            "jar_sha256": "5a56eaee9ddbaebfdbd057c1d12616522212992bce5d8bb9571ba496c32b76ea",
+            "source_tree_sha256": "66865de06742ca0268e22955c8cc99cb3d2e93c2d8d8726191fd359c33693b2e",
+            "build_source": "build_okhttp_snapshot.py with javac --release 8 -g -proc:none; okhttp, okhttp-urlconnection, okhttp-ws main Java sources",
+            "jdk": "javac 17.0.21.1",
+            "adaptation": [
+              "Expand okhttp3/internal/Version.java from the template using the root POM version.",
+              "Compile against a temporary android.util.Log stub and exclude the stub from the JAR.",
+              "Package class files from the selected main source roots for bytecode analysis."
+            ]
+          },
+          "anchors": 264,
+          "anchors_with_paths": 52,
+          "statuses": {
+            "PARTIAL_BOUNDED": 264
+          },
+          "paths": {
+            "UNKNOWN": 180
+          },
+          "cutoffs": {
+            "UNBOUND_PARAMETER": 85,
+            "UNKNOWN_CALL": 164,
+            "UNINTERPRETED_CALL": 150,
+            "STATE_AFTER_UNKNOWN_CALL": 115,
+            "UNSUPPORTED_EXPR": 100,
+            "UNSUPPORTED_INSTRUCTION": 85,
+            "CALL_TARGET_INCOMPLETE": 170,
+            "DEPTH_CUTOFF_SUMMARY": 148,
+            "HEAP_SCOPE_LIMIT": 177,
+            "M1_DEPTH_CUTOFF": 148,
+            "STATE_MISSING": 170,
+            "SYMBOLIC_RETURN": 8,
+            "UNSUPPORTED_RECEIVER": 2,
+            "LOOP_UNROLL_LIMIT": 1,
+            "UNSUPPORTED_CONDITION": 3
+          },
+          "guard_witness": {
+            "change_id": "c28",
+            "method": "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;",
+            "node": 4434,
+            "direct_guards": [
+              {
+                "node": 4432,
+                "labels": [
+                  "TRUE"
+                ]
+              }
+            ],
+            "sample": {
+              "feasibility": "UNKNOWN",
+              "symbols": [
+                {
+                  "name": "this_ref",
+                  "role": "INTERNAL",
+                  "sort": "REF_NULLABLE",
+                  "origin": "this"
+                },
+                {
+                  "name": "p0",
+                  "role": "FAULT_OUTCOME",
+                  "sort": "REF_NULLABLE",
+                  "origin": "recover.arg0"
+                },
+                {
+                  "name": "p1",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;@parameter1"
+                },
+                {
+                  "name": "p2",
+                  "role": "INTERNAL",
+                  "sort": "REF_NULLABLE",
+                  "origin": "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;@parameter2"
+                },
+                {
+                  "name": "s_c5666f511c81dcc3",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation",
+                  "field_path": "streamAllocation"
+                },
+                {
+                  "name": "s_8b67a8b4b61804cf",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation.connection",
+                  "field_path": "streamAllocation.connection"
+                },
+                {
+                  "name": "s_330bb40182407fe3",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "streamAllocation.routeSelector",
+                  "field_path": "streamAllocation.routeSelector"
+                },
+                {
+                  "name": "tmp_7",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "instanceof:boolean"
+                },
+                {
+                  "name": "tmp_8",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "instanceof:boolean"
+                },
+                {
+                  "name": "s_948fe603f61dc036",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "client",
+                  "field_path": "client"
+                },
+                {
+                  "name": "tmp_10",
+                  "role": "INTERNAL",
+                  "sort": "BOOL",
+                  "origin": "okhttp3.OkHttpClient#retryOnConnectionFailure()Z"
+                },
+                {
+                  "name": "s_889068ee7e838809",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "bufferedRequestBody",
+                  "field_path": "bufferedRequestBody"
+                },
+                {
+                  "name": "s_9ce9ef650a965b76",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "requestBodyOut",
+                  "field_path": "requestBodyOut"
+                },
+                {
+                  "name": "s_0a961adec865a6c6",
+                  "role": "STATE",
+                  "sort": "REF_NULLABLE",
+                  "origin": "userResponse",
+                  "field_path": "userResponse"
+                }
+              ],
+              "path_condition": [
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "this_ref"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "instanceof",
+                  "arg": {
+                    "op": "var",
+                    "name": "p0"
+                  },
+                  "type_name": "java.io.IOException"
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "s_c5666f511c81dcc3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_8b67a8b4b61804cf"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "p2"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_330bb40182407fe3"
+                  }
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "instanceof",
+                      "arg": {
+                        "op": "var",
+                        "name": "p0"
+                      },
+                      "type_name": "java.net.ProtocolException"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "instanceof",
+                      "arg": {
+                        "op": "var",
+                        "name": "p0"
+                      },
+                      "type_name": "java.io.InterruptedIOException"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "tmp_7"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "tmp_8"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "op": "var",
+                        "name": "s_948fe603f61dc036"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "var",
+                  "name": "tmp_10"
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_889068ee7e838809"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_9ce9ef650a965b76"
+                  }
+                },
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "op": "var",
+                    "name": "s_0a961adec865a6c6"
+                  }
+                },
+                {
+                  "op": "unknown",
+                  "reason": "UNBOUND_PARAMETER",
+                  "site": "3474"
+                }
+              ],
+              "observed_effects": [],
+              "injection_hooks": [],
+              "cutoffs": [
+                "UNBOUND_PARAMETER",
+                "STATE_MISSING",
+                "UNSUPPORTED_EXPR",
+                "UNKNOWN_CALL",
+                "UNINTERPRETED_CALL",
+                "STATE_AFTER_UNKNOWN_CALL",
+                "UNSUPPORTED_INSTRUCTION",
+                "CALL_TARGET_INCOMPLETE",
+                "DEPTH_CUTOFF_SUMMARY",
+                "HEAP_SCOPE_LIMIT",
+                "M1_DEPTH_CUTOFF"
+              ],
+              "jimple_nodes": [
+                4422,
+                4423,
+                4424,
+                4425,
+                4426,
+                4427,
+                6078,
+                6079,
+                6080,
+                6081,
+                6082,
+                6083,
+                6085,
+                6086,
+                6089,
+                6090,
+                6092,
+                6093,
+                6094,
+                6095,
+                6099,
+                6100,
+                6101,
+                6102,
+                5976,
+                5977,
+                5978,
+                5979,
+                5980,
+                5982,
+                5983,
+                5991,
+                5992,
+                5997,
+                5998,
+                5999,
+                6001,
+                6103,
+                6104,
+                6108,
+                4428,
+                4430,
+                4431,
+                4432,
+                4434,
+                3455,
+                3456,
+                3457,
+                3461,
+                3462,
+                3465,
+                3466,
+                3467,
+                3468,
+                3469,
+                3474
+              ],
+              "path_id": "new-4434-1"
+            }
+          },
+          "predicate": {
+            "method": "okhttp3.internal.http.StreamAllocation#isRecoverable(Ljava/io/IOException;Z)Z",
+            "scope": "isolated predicate only",
+            "checks": [
+              {
+                "exception": "java.net.SocketTimeoutException",
+                "route_exception": false,
+                "returned": false,
+                "trace": [
+                  5976,
+                  5977,
+                  5978,
+                  5979,
+                  5980,
+                  5982,
+                  5983,
+                  5984,
+                  5985,
+                  5986,
+                  5989,
+                  5990
+                ]
+              },
+              {
+                "exception": "java.net.ProtocolException",
+                "route_exception": false,
+                "returned": false,
+                "trace": [
+                  5976,
+                  5977,
+                  5978,
+                  5979,
+                  5980,
+                  5981
+                ]
+              },
+              {
+                "exception": "java.net.SocketTimeoutException",
+                "route_exception": true,
+                "returned": true,
+                "trace": [
+                  5976,
+                  5977,
+                  5978,
+                  5979,
+                  5980,
+                  5982,
+                  5983,
+                  5984,
+                  5985,
+                  5986,
+                  5987,
+                  5988,
+                  5990
+                ]
+              },
+              {
+                "exception": "java.net.ProtocolException",
+                "route_exception": true,
+                "returned": false,
+                "trace": [
+                  5976,
+                  5977,
+                  5978,
+                  5979,
+                  5980,
+                  5981
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

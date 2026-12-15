@@ -1,0 +1,94 @@
+{
+  "scope": "Synthetic Demo JARs for solving. Only the physical plan was transferred to C1, using different JARs.",
+  "path_summaries_sha256": "06b822a4f034b7366eeaf811d2f0b4ae25ddafb186745b03fb1652a9ec552e06",
+  "runtime_states_sha256": "a01b493a3598c28b76f0c2d63979478ba3d43d4e4ffff6ac020eb929cf3600e4",
+  "solver_summary_before_transfer": {
+    "total_goal_pairs": 48,
+    "sat_count": 12,
+    "unsat_count": 36,
+    "unknown_count": 0,
+    "timeout_count": 0,
+    "not_solved_count": 0,
+    "joint_smt_count": 48,
+    "fallback_enum_count": 0,
+    "by_fault_category": {
+      "PROTOCOL_CHALLENGE": {
+        "total": 0,
+        "sat": 0,
+        "fallback_enum": 0
+      },
+      "NETWORK_FAULT": {
+        "total": 26,
+        "sat": 12,
+        "fallback_enum": 0
+      }
+    },
+    "sat_executed_count": 0,
+    "sat_execution_failed_count": 0,
+    "sat_execution_failed_rate": null,
+    "failure_attribution_counts": {}
+  },
+  "no_correspondence_count": 22,
+  "example_goal": {
+    "goal_id": "G0004",
+    "old_path_id": "old-29-2",
+    "new_path_id": "new-29-2",
+    "observed_difference": {
+      "category": "RETRY_COUNT",
+      "description": "SEND_REQUEST differs: old=1 vs new=2"
+    },
+    "solver_status": "SAT",
+    "generation_source": "JOINT_SMT",
+    "fault_category": "NETWORK_FAULT",
+    "shared_inputs": {
+      "u_read_timeout_ms": 250
+    },
+    "setup_hints": [
+      "seed_keepalive_connection_pool",
+      "u_read_timeout_ms=250"
+    ],
+    "injection_point": {
+      "logical": "L1",
+      "attempt": 1,
+      "boundary": "after_request_body_read"
+    },
+    "fault_plan": {
+      "fault_type": "withhold_response",
+      "max_activations": 1,
+      "subsequent_response": 200,
+      "delay_ms": 8225
+    },
+    "cutoffs": []
+  },
+  "c1_verification": {
+    "executed": true,
+    "injection_activated": true,
+    "observed_diff_matched": true,
+    "failure_reason": null,
+    "replay_case": "C1",
+    "versions": {
+      "old": "2.7.5",
+      "new": "3.2.0"
+    },
+    "old_observable": {
+      "server_request_count": 1,
+      "client_outcome": "PASS",
+      "client_reason": "read_timeout_surfaced_no_resend",
+      "recover_decisions": [
+        "null"
+      ],
+      "followup_decisions": []
+    },
+    "new_observable": {
+      "server_request_count": 2,
+      "client_outcome": "FAIL",
+      "client_reason": "request_resent_after_read_timeout",
+      "recover_decisions": [
+        "non-null"
+      ],
+      "followup_decisions": [
+        "null"
+      ]
+    }
+  }
+}
