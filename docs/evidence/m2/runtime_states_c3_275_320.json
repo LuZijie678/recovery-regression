@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "source": "AGENT_CAPTURE",
+  "old_version": {
+    "commit_sha": "okhttp-2.7.5",
+    "jar_sha256": "88ac9fd1bb51f82bcc664cc1eb9c225c90dc4389d660231b4cc737bebfe7d0aa"
+  },
+  "new_version": {
+    "commit_sha": "okhttp-3.2.0",
+    "jar_sha256": "a41cdb7b024c56436a21e38f00b4d12e3b7e01451ffe6c4f545acba805bba03b"
+  },
+  "seed_test_id": "harness:C3:normal",
+  "states": [
+    {
+      "side": "OLD",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "com.squareup.okhttp.internal.http.HttpEngine",
+        "method_name": "sendRequest",
+        "descriptor": "()V"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.OkHttpClient",
+          "field_name": "client.retryOnConnectionFailure",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.OkHttpClient",
+          "field_name": "client.readTimeout",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 3000
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.OkHttpClient",
+          "field_name": "client.connectTimeout",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 2000
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.OkHttpClient",
+          "field_name": "client.proxy",
+          "jvm_type": "Ljava/net/Proxy;",
+          "value_kind": "NULL",
+          "value": null
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.OkHttpClient",
+          "field_name": "client.authenticator",
+          "jvm_type": "Lcom/squareup/okhttp/Authenticator;",
+          "value_kind": "NON_NULL_REF",
+          "value": "com.squareup.okhttp.internal.http.AuthenticatorAdapter",
+          "object_id": "obj-1"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.Request",
+          "field_name": "userRequest.method",
+          "jvm_type": "Ljava/lang/String;",
+          "value_kind": "STRING_CONST",
+          "value": "POST"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.internal.http.HttpEngine",
+          "field_name": "forWebSocket",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.internal.http.HttpEngine",
+          "field_name": "bufferRequestBody",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.internal.http.HttpEngine",
+          "field_name": "streamAllocation",
+          "jvm_type": "Lcom/squareup/okhttp/internal/http/StreamAllocation;",
+          "value_kind": "NON_NULL_REF",
+          "value": "com.squareup.okhttp.internal.http.StreamAllocation",
+          "object_id": "obj-2"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.canceled",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        }
+      ]
+    },
+    {
+      "side": "OLD",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "FOLLOWUP",
+      "capture_location": {
+        "class_name": "com.squareup.okhttp.internal.http.HttpEngine",
+        "method_name": "followUpRequest",
+        "descriptor": "()Lcom/squareup/okhttp/Request;"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.Response",
+          "field_name": "userResponse.code",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 200
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.Request",
+          "field_name": "userRequest.method",
+          "jvm_type": "Ljava/lang/String;",
+          "value_kind": "STRING_CONST",
+          "value": "POST"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.OkHttpClient",
+          "field_name": "client.followRedirects",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        }
+      ]
+    },
+    {
+      "side": "NEW",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.HttpEngine",
+        "method_name": "sendRequest",
+        "descriptor": "()V"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.retryOnConnectionFailure",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.readTimeout",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 3000
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.connectTimeout",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 2000
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.proxy",
+          "jvm_type": "Ljava/net/Proxy;",
+          "value_kind": "NULL",
+          "value": null
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.authenticator",
+          "jvm_type": "Lokhttp3/Authenticator;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.Authenticator$1",
+          "object_id": "obj-1"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.proxyAuthenticator",
+          "jvm_type": "Lokhttp3/Authenticator;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.Authenticator$1",
+          "object_id": "obj-1"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.Request",
+          "field_name": "userRequest.method",
+          "jvm_type": "Ljava/lang/String;",
+          "value_kind": "STRING_CONST",
+          "value": "POST"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "forWebSocket",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "bufferRequestBody",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "streamAllocation",
+          "jvm_type": "Lokhttp3/internal/http/StreamAllocation;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.internal.http.StreamAllocation",
+          "object_id": "obj-2"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.canceled",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        }
+      ]
+    },
+    {
+      "side": "NEW",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "FOLLOWUP",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.HttpEngine",
+        "method_name": "followUpRequest",
+        "descriptor": "()Lokhttp3/Request;"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.Response",
+          "field_name": "userResponse.code",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 200
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.Request",
+          "field_name": "userRequest.method",
+          "jvm_type": "Ljava/lang/String;",
+          "value_kind": "STRING_CONST",
+          "value": "POST"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.followRedirects",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "diagnostics": []
+}

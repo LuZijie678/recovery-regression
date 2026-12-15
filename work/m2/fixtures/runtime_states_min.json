@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "source": "MOCK_FIXTURE",
+  "old_version": {
+    "commit_sha": "okhttp-2.7.5",
+    "jar_sha256": "fixture-old-275"
+  },
+  "new_version": {
+    "commit_sha": "okhttp-3.2.0",
+    "jar_sha256": "fixture-new-320"
+  },
+  "seed_test_id": "fixture:checkpoint1:okhttp_recovery_preconditions",
+  "states": [
+    {
+      "side": "OLD",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "com.squareup.okhttp.internal.http.HttpEngine",
+        "method_name": "sendRequest",
+        "descriptor": "()V"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.OkHttpClient",
+          "field_name": "client.retryOnConnectionFailure",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.OkHttpClient",
+          "field_name": "client.readTimeout",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 250
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.OkHttpClient",
+          "field_name": "client.proxy",
+          "jvm_type": "Ljava/net/Proxy;",
+          "value_kind": "NON_NULL_REF",
+          "value": "java.net.Proxy",
+          "object_id": "obj-1"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.OkHttpClient",
+          "field_name": "client.authenticator",
+          "jvm_type": "Lcom/squareup/okhttp/Authenticator;",
+          "value_kind": "NON_NULL_REF",
+          "value": "com.squareup.okhttp.internal.http.AuthenticatorAdapter",
+          "object_id": "obj-2"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.Request",
+          "field_name": "userRequest.method",
+          "jvm_type": "Ljava/lang/String;",
+          "value_kind": "STRING_CONST",
+          "value": "POST"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "com.squareup.okhttp.internal.http.HttpEngine",
+          "field_name": "forWebSocket",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        }
+      ]
+    },
+    {
+      "side": "NEW",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.HttpEngine",
+        "method_name": "sendRequest",
+        "descriptor": "()V"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.retryOnConnectionFailure",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.readTimeout",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 250
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.proxy",
+          "jvm_type": "Ljava/net/Proxy;",
+          "value_kind": "NON_NULL_REF",
+          "value": "java.net.Proxy",
+          "object_id": "obj-1"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.proxyAuthenticator",
+          "jvm_type": "Lokhttp3/Authenticator;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.Authenticator$1",
+          "object_id": "obj-2"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.Request",
+          "field_name": "userRequest.method",
+          "jvm_type": "Ljava/lang/String;",
+          "value_kind": "STRING_CONST",
+          "value": "POST"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "forWebSocket",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,884 @@
+{
+  "schema_version": 1,
+  "old_version": {
+    "commit_sha": "okhttp-2.7.5",
+    "jar_sha256": "fixture-old-275"
+  },
+  "new_version": {
+    "commit_sha": "okhttp-3.2.0",
+    "jar_sha256": "fixture-new-320"
+  },
+  "path_summaries_sha256": "ea69412f6c0df07a5673c02269532d1fbeec4d41b88cfe975e25a04233dc0c59",
+  "runtime_states_sha256": "155a361c8c3900895ba3ed14f949e1990ae9bc3990f421cd27560e71bcd32595",
+  "bounds": {
+    "max_sends": 3,
+    "max_call_depth": 4,
+    "max_paths_per_anchor": 200,
+    "smt_timeout_ms": 2000
+  },
+  "goals": [
+    {
+      "goal_id": "G0001",
+      "old_path_id": "old_c1_no_retry",
+      "new_path_id": "new_c1_retries_post",
+      "observed_difference": {
+        "category": "RETRY_COUNT",
+        "description": "SEND_REQUEST differs: old=1 vs new=2"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {
+        "u_read_timeout_ms": 4875
+      },
+      "setup_hints": [
+        "seed_keepalive_connection_pool",
+        "u_read_timeout_ms=4875",
+        "retry_on_connection_failure=True"
+      ],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "withhold_response",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "delay_ms": 8210
+      },
+      "cutoffs": [],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": true,
+        "failure_reason": null,
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ]
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "PASS",
+          "client_reason": "read_timeout_surfaced_no_resend",
+          "recover_decisions": [
+            "null"
+          ],
+          "followup_decisions": []
+        }
+      }
+    },
+    {
+      "goal_id": "G0002",
+      "old_path_id": "old_407_proxy_auth",
+      "new_path_id": "new_407_origin_auth",
+      "observed_difference": {
+        "category": "AUTHENTICATOR_CHOICE",
+        "description": "CALL_AUTHENTICATOR differs: old=[{'target': 'proxy'}] vs new=[{'target': 'origin'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "PROTOCOL_CHALLENGE",
+      "shared_inputs": {
+        "u_use_proxy": true
+      },
+      "setup_hints": [
+        "configure_http_proxy",
+        "configure_proxy_authenticator"
+      ],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "request_received"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 407,
+        "headers": {
+          "Proxy-Authenticate": "Basic realm=\"harness\""
+        }
+      },
+      "cutoffs": [],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 1,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": []
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": []
+        }
+      }
+    },
+    {
+      "goal_id": "G0003",
+      "old_path_id": "old_408_no_retry",
+      "new_path_id": "new_408_retries_post",
+      "observed_difference": {
+        "category": "RETRY_COUNT",
+        "description": "SEND_REQUEST differs: old=1 vs new=2"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {},
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 408,
+        "headers": {}
+      },
+      "cutoffs": [],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": [
+            "non-null",
+            "null"
+          ]
+        },
+        "new_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": [
+            "non-null",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "goal_id": "G0004",
+      "old_path_id": "old_with_unknown",
+      "new_path_id": "new_pool_return",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'close_socket'}] vs new=[{'action': 'return_to_pool'}]"
+      },
+      "solver_status": "UNKNOWN",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {},
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": null,
+      "cutoffs": [
+        "UNINTERPRETED_CALL"
+      ]
+    },
+    {
+      "goal_id": "G0005",
+      "old_path_id": "old_with_unknown",
+      "new_path_id": "new_pool_return",
+      "observed_difference": {
+        "category": "FALLBACK_SLICE_PROBE",
+        "description": "Slice-level fallback enumeration (ANCHOR_STATUS:COMPLETE,PARTIAL_BOUNDED) at stage=READ_RESP"
+      },
+      "solver_status": "NOT_SOLVED",
+      "generation_source": "FALLBACK_ENUM",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {},
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "close_connection",
+        "max_activations": 1,
+        "subsequent_response": 200
+      },
+      "cutoffs": [
+        "ANCHOR_STATUS:COMPLETE,PARTIAL_BOUNDED"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ]
+        },
+        "new_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "goal_id": "G0006",
+      "old_path_id": "old_with_unknown",
+      "new_path_id": "new_pool_return",
+      "observed_difference": {
+        "category": "FALLBACK_SLICE_PROBE",
+        "description": "Slice-level fallback enumeration (ANCHOR_STATUS:COMPLETE,PARTIAL_BOUNDED) at stage=READ_RESP"
+      },
+      "solver_status": "NOT_SOLVED",
+      "generation_source": "FALLBACK_ENUM",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {},
+      "setup_hints": [
+        "seed_keepalive_connection_pool"
+      ],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "withhold_response",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "delay_ms": 3000
+      },
+      "cutoffs": [
+        "ANCHOR_STATUS:COMPLETE,PARTIAL_BOUNDED"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": true,
+        "failure_reason": null,
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ]
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "PASS",
+          "client_reason": "read_timeout_surfaced_no_resend",
+          "recover_decisions": [
+            "null"
+          ],
+          "followup_decisions": []
+        }
+      }
+    },
+    {
+      "goal_id": "G0007",
+      "old_path_id": "old_with_unknown",
+      "new_path_id": "new_pool_return",
+      "observed_difference": {
+        "category": "FALLBACK_SLICE_PROBE",
+        "description": "Slice-level fallback enumeration (ANCHOR_STATUS:COMPLETE,PARTIAL_BOUNDED) at stage=READ_RESP"
+      },
+      "solver_status": "NOT_SOLVED",
+      "generation_source": "FALLBACK_ENUM",
+      "fault_category": "PROTOCOL_CHALLENGE",
+      "shared_inputs": {},
+      "setup_hints": [
+        "configure_http_proxy",
+        "configure_proxy_authenticator"
+      ],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 407,
+        "headers": {
+          "Proxy-Authenticate": "Basic realm=\"harness\""
+        }
+      },
+      "cutoffs": [
+        "ANCHOR_STATUS:COMPLETE,PARTIAL_BOUNDED"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 1,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": []
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": []
+        }
+      }
+    },
+    {
+      "goal_id": "G0008",
+      "old_path_id": "old_with_unknown",
+      "new_path_id": "new_pool_return",
+      "observed_difference": {
+        "category": "FALLBACK_SLICE_PROBE",
+        "description": "Slice-level fallback enumeration (ANCHOR_STATUS:COMPLETE,PARTIAL_BOUNDED) at stage=READ_RESP"
+      },
+      "solver_status": "NOT_SOLVED",
+      "generation_source": "FALLBACK_ENUM",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {},
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 408,
+        "headers": {}
+      },
+      "cutoffs": [
+        "ANCHOR_STATUS:COMPLETE,PARTIAL_BOUNDED"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": [
+            "non-null",
+            "null"
+          ]
+        },
+        "new_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": [
+            "non-null",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "goal_id": "G0009",
+      "old_path_id": "old_with_unknown",
+      "new_path_id": "new_pool_return",
+      "observed_difference": {
+        "category": "FALLBACK_SLICE_PROBE",
+        "description": "Slice-level fallback enumeration (ANCHOR_STATUS:COMPLETE,PARTIAL_BOUNDED) at stage=READ_RESP"
+      },
+      "solver_status": "NOT_SOLVED",
+      "generation_source": "FALLBACK_ENUM",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {},
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 503,
+        "headers": {}
+      },
+      "cutoffs": [
+        "ANCHOR_STATUS:COMPLETE,PARTIAL_BOUNDED"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 1,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": [
+            "null"
+          ]
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": [
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "goal_id": "G0010",
+      "old_path_id": "old_connect_only",
+      "new_path_id": "new_body_only",
+      "observed_difference": {
+        "category": "EXCEPTION_PROPAGATION",
+        "description": "THROW_ESCAPE differs: old=[{'exception': 'java.io.IOException'}] vs new=[]"
+      },
+      "solver_status": "UNSAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": null,
+      "shared_inputs": {},
+      "setup_hints": [],
+      "injection_point": null,
+      "fault_plan": null,
+      "cutoffs": []
+    },
+    {
+      "goal_id": "G0011",
+      "old_path_id": null,
+      "new_path_id": null,
+      "observed_difference": {
+        "category": "FALLBACK_SLICE_PROBE",
+        "description": "Slice-level fallback enumeration (ANCHOR_STATUS:UNSUPPORTED) at stage=READ_RESP"
+      },
+      "solver_status": "NOT_SOLVED",
+      "generation_source": "FALLBACK_ENUM",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {},
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "close_connection",
+        "max_activations": 1,
+        "subsequent_response": 200
+      },
+      "cutoffs": [
+        "ANCHOR_STATUS:UNSUPPORTED"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ]
+        },
+        "new_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "goal_id": "G0012",
+      "old_path_id": null,
+      "new_path_id": null,
+      "observed_difference": {
+        "category": "FALLBACK_SLICE_PROBE",
+        "description": "Slice-level fallback enumeration (ANCHOR_STATUS:UNSUPPORTED) at stage=READ_RESP"
+      },
+      "solver_status": "NOT_SOLVED",
+      "generation_source": "FALLBACK_ENUM",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {},
+      "setup_hints": [
+        "seed_keepalive_connection_pool"
+      ],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "withhold_response",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "delay_ms": 3000
+      },
+      "cutoffs": [
+        "ANCHOR_STATUS:UNSUPPORTED"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": true,
+        "failure_reason": null,
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ]
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "PASS",
+          "client_reason": "read_timeout_surfaced_no_resend",
+          "recover_decisions": [
+            "null"
+          ],
+          "followup_decisions": []
+        }
+      }
+    },
+    {
+      "goal_id": "G0013",
+      "old_path_id": null,
+      "new_path_id": null,
+      "observed_difference": {
+        "category": "FALLBACK_SLICE_PROBE",
+        "description": "Slice-level fallback enumeration (ANCHOR_STATUS:UNSUPPORTED) at stage=READ_RESP"
+      },
+      "solver_status": "NOT_SOLVED",
+      "generation_source": "FALLBACK_ENUM",
+      "fault_category": "PROTOCOL_CHALLENGE",
+      "shared_inputs": {},
+      "setup_hints": [
+        "configure_http_proxy",
+        "configure_proxy_authenticator"
+      ],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 407,
+        "headers": {
+          "Proxy-Authenticate": "Basic realm=\"harness\""
+        }
+      },
+      "cutoffs": [
+        "ANCHOR_STATUS:UNSUPPORTED"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 1,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": []
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": []
+        }
+      }
+    },
+    {
+      "goal_id": "G0014",
+      "old_path_id": null,
+      "new_path_id": null,
+      "observed_difference": {
+        "category": "FALLBACK_SLICE_PROBE",
+        "description": "Slice-level fallback enumeration (ANCHOR_STATUS:UNSUPPORTED) at stage=READ_RESP"
+      },
+      "solver_status": "NOT_SOLVED",
+      "generation_source": "FALLBACK_ENUM",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {},
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 408,
+        "headers": {}
+      },
+      "cutoffs": [
+        "ANCHOR_STATUS:UNSUPPORTED"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": [
+            "non-null",
+            "null"
+          ]
+        },
+        "new_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": [
+            "non-null",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "goal_id": "G0015",
+      "old_path_id": null,
+      "new_path_id": null,
+      "observed_difference": {
+        "category": "FALLBACK_SLICE_PROBE",
+        "description": "Slice-level fallback enumeration (ANCHOR_STATUS:UNSUPPORTED) at stage=READ_RESP"
+      },
+      "solver_status": "NOT_SOLVED",
+      "generation_source": "FALLBACK_ENUM",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {},
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 503,
+        "headers": {}
+      },
+      "cutoffs": [
+        "ANCHOR_STATUS:UNSUPPORTED"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "observed_diff_matched": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 1,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": [
+            "null"
+          ]
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "recover_decisions": [],
+          "followup_decisions": [
+            "null"
+          ]
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total_goal_pairs": 15,
+    "sat_count": 3,
+    "unsat_count": 1,
+    "unknown_count": 1,
+    "timeout_count": 0,
+    "not_solved_count": 10,
+    "joint_smt_count": 5,
+    "fallback_enum_count": 10,
+    "by_fault_category": {
+      "PROTOCOL_CHALLENGE": {
+        "total": 3,
+        "sat": 1,
+        "fallback_enum": 2
+      },
+      "NETWORK_FAULT": {
+        "total": 11,
+        "sat": 2,
+        "fallback_enum": 8
+      }
+    },
+    "sat_executed_count": 3,
+    "sat_execution_failed_count": 2,
+    "sat_execution_failed_rate": 0.6667,
+    "failure_attribution_counts": {
+      "MODEL_MISMATCH": 10
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "CONSERVATIVE_UNKNOWN_EXPR",
+      "message": "Path pair (old_with_unknown, new_pool_return) contains unknown/unsupported AST nodes; SAT will be downgraded conservatively to UNKNOWN.",
+      "unknown_nodes": [
+        {
+          "reason": "UNINTERPRETED_CALL",
+          "site": "StreamAllocation#findHealthyConnection"
+        }
+      ],
+      "unsupported_ops": []
+    },
+    {
+      "code": "NO_CORRESPONDENCE",
+      "message": "No common (logical, attempt, boundary) injection point between old_connect_only and new_body_only",
+      "old_path_id": "old_connect_only",
+      "new_path_id": "new_body_only"
+    }
+  ]
+}

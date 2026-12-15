@@ -47,8 +47,10 @@ public final class StageAgent {
     String run = a.getOrDefault("run", "unknown");
     String ver = a.getOrDefault("ver", "unknown");
     String hooksFile = a.get("hooks");
+    String statesFile = a.get("states");
     Recorder.init(out, run, ver);
-    Recorder.internal("AGENT_START", "ver=" + ver + " hooks=" + hooksFile);
+    Recorder.internal("AGENT_START", "ver=" + ver + " hooks=" + hooksFile
+        + (statesFile != null ? " states=" + statesFile : ""));
 
     List<Hook> hooks = new ArrayList<>();
     try {
@@ -65,7 +67,25 @@ public final class StageAgent {
       Recorder.internal("AGENT_ERROR", "hooks read failed: " + e);
     }
     Recorder.internal("HOOK_TABLE_LOADED", "entries=" + hooks.size());
-    inst.addTransformer(new Transformer(hooks), false);
+
+    List<StateSpec> stateSpecs = new ArrayList<>();
+    try {
+      if (statesFile != null) {
+        for (String line : Files.readAllLines(Paths.get(statesFile), StandardCharsets.UTF_8)) {
+          String s = line.trim();
+          if (s.isEmpty() || s.startsWith("#")) continue;
+          String[] p = s.split("\\|");
+          if (p.length < 6) continue;
+          stateSpecs.add(new StateSpec(
+              p[0].trim(), p[1].trim(), p[2].trim(), p[3].trim(), p[4].trim(), p[5].trim()));
+        }
+        Recorder.internal("STATE_SPEC_LOADED", "entries=" + stateSpecs.size());
+      }
+    } catch (IOException e) {
+      Recorder.internal("AGENT_ERROR", "states read failed: " + e);
+    }
+
+    inst.addTransformer(new Transformer(hooks, stateSpecs), false);
   }
 
   private static Map<String, String> parse(String args) {
@@ -99,6 +119,87 @@ public final class StageAgent {
 
     String key() {
       return stage + "/" + mode;
+    }
+  }
+
+  /** M2 白名单字段采集规则：STAGE|owner/Class|method|desc|origin|fieldPath */
+  static final class StateSpec {
+    final String stage;
+    final String owner;
+    final String method;
+    final String desc;
+    final String origin;
+    final String fieldPath;
+
+    StateSpec(String stage, String owner, String method, String desc,
+              String origin, String fieldPath) {
+      this.stage = stage;
+      this.owner = owner;
+      this.method = method;
+      this.desc = desc;
+      this.origin = origin;
+      this.fieldPath = fieldPath;
+    }
+
+    boolean matches(String name, String d) {
+      return method.equals(name) && ("*".equals(desc) || desc.equals(d));
+    }
+
+    String key() {
+      return stage + "|" + method + desc + "|" + origin + ":" + fieldPath;
+    }
+  }
+
+  /** 在方法入口采集白名单字段快照；置于 EnterAdapter 外层以确保 SEND_REQ attempt 已递增。 */
+  static final class StateSnapshotAdapter extends MethodVisitor {
+    private final String stage;
+    private final String ownerClass;
+    private final String methodName;
+    private final String desc;
+    private final String specs;
+    private final boolean isStatic;
+    private final boolean hasRefArg0;
+
+    StateSnapshotAdapter(MethodVisitor mv, String stage, String ownerInternal,
+                         String methodName, String desc, String specs, boolean isStatic) {
+      super(Opcodes.ASM9, mv);
+      this.stage = stage;
+      this.ownerClass = ownerInternal.replace('/', '.');
+      this.methodName = methodName;
+      this.desc = desc;
+      this.specs = specs;
+      this.isStatic = isStatic;
+      this.hasRefArg0 = firstArgIsRef(desc);
+    }
+
+    private static boolean firstArgIsRef(String d) {
+      if (d == null || d.length() < 3 || d.charAt(0) != '(') return false;
+      char c = d.charAt(1);
+      return c == 'L' || c == '[';
+    }
+
+    @Override
+    public void visitCode() {
+      super.visitCode();
+      super.visitLdcInsn(stage);
+      super.visitLdcInsn(ownerClass);
+      super.visitLdcInsn(methodName);
+      super.visitLdcInsn(desc);
+      super.visitLdcInsn(specs);
+      if (isStatic) {
+        super.visitInsn(Opcodes.ACONST_NULL);
+      } else {
+        super.visitVarInsn(Opcodes.ALOAD, 0);
+      }
+      if (hasRefArg0) {
+        super.visitVarInsn(Opcodes.ALOAD, isStatic ? 0 : 1);
+      } else {
+        super.visitInsn(Opcodes.ACONST_NULL);
+      }
+      super.visitMethodInsn(Opcodes.INVOKESTATIC, RECORDER, "snapshot",
+          "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
+              + "Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V",
+          false);
     }
   }
 
@@ -177,11 +278,15 @@ public final class StageAgent {
 
   static final class Transformer implements ClassFileTransformer {
     private final Map<String, List<Hook>> byClass = new HashMap<>();
+    private final Map<String, List<StateSpec>> statesByClass = new HashMap<>();
     private final Set<String> seen = new HashSet<>();
 
-    Transformer(List<Hook> hooks) {
+    Transformer(List<Hook> hooks, List<StateSpec> stateSpecs) {
       for (Hook h : hooks) {
         byClass.computeIfAbsent(h.owner, k -> new ArrayList<>()).add(h);
+      }
+      for (StateSpec sp : stateSpecs) {
+        statesByClass.computeIfAbsent(sp.owner, k -> new ArrayList<>()).add(sp);
       }
     }
 
@@ -191,7 +296,8 @@ public final class StageAgent {
       if (className == null) return null;
       if (className.startsWith("cn/wu/agent/")) return null;
       List<Hook> hooks = byClass.get(className);
-      if (hooks == null) return null;
+      List<StateSpec> specs = statesByClass.get(className);
+      if (hooks == null && specs == null) return null;
 
       synchronized (seen) {
         if (seen.contains(className)) return null;
@@ -202,19 +308,29 @@ public final class StageAgent {
         ClassReader cr = new ClassReader(buf);
         ClassWriter cw = new ClassWriter(cr, ClassWriter.COMPUTE_MAXS);
         Map<String, Boolean> applied = new HashMap<>();
+        Map<String, Boolean> appliedStates = new HashMap<>();
         ClassVisitor cv = new ClassVisitor(Opcodes.ASM9, cw) {
           @Override
           public MethodVisitor visitMethod(int access, String name, String desc,
                                           String sig, String[] ex) {
             MethodVisitor mv = super.visitMethod(access, name, desc, sig, ex);
             List<Hook> hit = new ArrayList<>();
-            for (Hook h : hooks) {
-              if (h.matches(name, desc)) hit.add(h);
+            if (hooks != null) {
+              for (Hook h : hooks) {
+                if (h.matches(name, desc)) hit.add(h);
+              }
             }
-            if (hit.isEmpty()) return mv;
-            // 一个方法可能同时挂 enter/exit/arg0，按顺序套成一条链
+            List<StateSpec> stateHit = new ArrayList<>();
+            if (specs != null) {
+              for (StateSpec sp : specs) {
+                if (sp.matches(name, desc)) stateHit.add(sp);
+              }
+            }
+            if (hit.isEmpty() && stateHit.isEmpty()) return mv;
+            // 一个方法可能同时挂 enter/exit/arg0 与 state snapshot
             MethodVisitor chain = mv;
-            int argLocal = (access & Opcodes.ACC_STATIC) != 0 ? 0 : 1;
+            boolean isStatic = (access & Opcodes.ACC_STATIC) != 0;
+            int argLocal = isStatic ? 0 : 1;
             for (int i = 0; i < hit.size(); i++) {
               Hook h = hit.get(i);
               applied.put(h.key(), true);
@@ -224,13 +340,36 @@ public final class StageAgent {
                 default: chain = new EnterAdapter(chain, h.stage); break;
               }
             }
+            if (!stateHit.isEmpty()) {
+              Map<String, StringBuilder> grouped = new HashMap<>();
+              for (StateSpec sp : stateHit) {
+                appliedStates.put(sp.key(), true);
+                StringBuilder sb = grouped.computeIfAbsent(sp.stage, k -> new StringBuilder());
+                if (sb.length() > 0) sb.append(';');
+                sb.append(sp.origin).append(':').append(sp.fieldPath);
+              }
+              for (Map.Entry<String, StringBuilder> entry : grouped.entrySet()) {
+                chain = new StateSnapshotAdapter(
+                    chain, entry.getKey(), className, name, desc,
+                    entry.getValue().toString(), isStatic);
+              }
+            }
             return chain;
           }
         };
         cr.accept(cv, 0);
-        for (Hook h : hooks) {
-          Recorder.internal(applied.containsKey(h.key()) ? "HOOK_APPLIED" : "HOOK_MISSING",
-              h.stage + "/" + h.mode + " <- " + className + "#" + h.method + h.desc);
+        if (hooks != null) {
+          for (Hook h : hooks) {
+            Recorder.internal(applied.containsKey(h.key()) ? "HOOK_APPLIED" : "HOOK_MISSING",
+                h.stage + "/" + h.mode + " <- " + className + "#" + h.method + h.desc);
+          }
+        }
+        if (specs != null) {
+          for (StateSpec sp : specs) {
+            Recorder.internal(
+                appliedStates.containsKey(sp.key()) ? "STATE_HOOK_APPLIED" : "STATE_HOOK_MISSING",
+                sp.stage + "/" + sp.origin + ":" + sp.fieldPath + " <- " + className + "#" + sp.method + sp.desc);
+          }
         }
         return cw.toByteArray();
       } catch (Throwable t) {

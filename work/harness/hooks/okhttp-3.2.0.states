@@ -1,0 +1,18 @@
+# M2 whitelisted state capture spec for OkHttp 3.2.0
+# Format: STAGE|internal/Class|method|descriptor|origin|fieldPath
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.retryOnConnectionFailure
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.readTimeout
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.connectTimeout
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.proxy
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.authenticator
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.proxyAuthenticator
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|userRequest.method
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|forWebSocket
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|bufferRequestBody
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|streamAllocation
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|streamAllocation.canceled
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|userResponse.code
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|userRequest.method
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|client.followRedirects
+RECOVER|okhttp3/internal/http/HttpEngine|recover|(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;|THIS_FIELD|client.retryOnConnectionFailure
+RECOVER|okhttp3/internal/http/HttpEngine|recover|(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;|ARG0_FIELD|@class

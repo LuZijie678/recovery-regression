@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "old_version": {
+    "commit_sha": "okhttp-2.7.5",
+    "jar_sha256": "fixture-old-275"
+  },
+  "new_version": {
+    "commit_sha": "okhttp-3.2.0",
+    "jar_sha256": "fixture-new-320"
+  },
+  "m1_analysis_sha256": "fixture-m1-sha256",
+  "bounds": {
+    "max_sends": 3,
+    "max_call_depth": 4,
+    "max_paths_per_anchor": 200,
+    "smt_timeout_ms": 2000
+  },
+  "sides": {
+    "old": {
+      "anchors": [
+        {
+          "anchor_id": "A1_C1_READ_TIMEOUT",
+          "related_change_ids": ["chg_c1_recover"],
+          "stage_candidates": [
+            {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"]}
+          ],
+          "exploration_status": "COMPLETE",
+          "paths": [
+            {
+              "path_id": "old_c1_no_retry",
+              "feasibility": "FEASIBLE",
+              "symbols": [
+                {"name": "u_read_timeout_ms", "role": "INPUT", "sort": "BV32", "origin": "client.readTimeout"},
+                {"name": "s_retry_enabled", "role": "STATE", "sort": "BOOL", "origin": "client.retryOnConnectionFailure"},
+                {"name": "s_method", "role": "STATE", "sort": "FINITE_STRING", "origin": "userRequest.method"},
+                {"name": "z_ex", "role": "FAULT_OUTCOME", "sort": "REF_NULLABLE", "origin": "recover.arg0"}
+              ],
+              "path_condition": [
+                {"op": "eq", "left": {"op": "var", "name": "s_retry_enabled"}, "right": {"op": "const", "sort": "BOOL", "value": true}},
+                {"op": "eq", "left": {"op": "var", "name": "s_method"}, "right": {"op": "const", "sort": "FINITE_STRING", "value": "POST"}},
+                {"op": "sgt", "left": {"op": "var", "name": "u_read_timeout_ms"}, "right": {"op": "const", "sort": "BV32", "value": 0}},
+                {"op": "instanceof", "arg": {"op": "var", "name": "z_ex"}, "type_name": "java.io.InterruptedIOException"}
+              ],
+              "observed_effects": [
+                {"kind": "SEND_REQUEST", "attempt": 1, "method": "POST"},
+                {"kind": "THROW_ESCAPE", "exception": "java.net.SocketTimeoutException"}
+              ],
+              "injection_hooks": [
+                {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"], "fault_outcome_symbol": "z_ex"}
+              ],
+              "cutoffs": []
+            }
+          ]
+        },
+        {
+          "anchor_id": "A2_407_PROXY_AUTH",
+          "related_change_ids": ["chg_407_auth"],
+          "stage_candidates": [
+            {"stage": "FOLLOWUP", "logical": "L1", "attempt": 1, "boundary_candidates": ["request_received", "after_request_body_read"]}
+          ],
+          "exploration_status": "COMPLETE",
+          "paths": [
+            {
+              "path_id": "old_407_proxy_auth",
+              "feasibility": "FEASIBLE",
+              "symbols": [
+                {"name": "u_use_proxy", "role": "INPUT", "sort": "BOOL", "origin": "client.useProxy"},
+                {"name": "z_status", "role": "FAULT_OUTCOME", "sort": "BV32", "origin": "userResponse.code"}
+              ],
+              "path_condition": [
+                {"op": "eq", "left": {"op": "var", "name": "u_use_proxy"}, "right": {"op": "const", "sort": "BOOL", "value": true}},
+                {"op": "eq", "left": {"op": "var", "name": "z_status"}, "right": {"op": "const", "sort": "BV32", "value": 407}}
+              ],
+              "observed_effects": [
+                {"kind": "CALL_AUTHENTICATOR", "target": "proxy"}
+              ],
+              "injection_hooks": [
+                {"stage": "FOLLOWUP", "logical": "L1", "attempt": 1, "boundary_candidates": ["request_received"], "fault_outcome_symbol": "z_status"}
+              ],
+              "cutoffs": []
+            }
+          ]
+        },
+        {
+          "anchor_id": "A3_C3_408_RETRY",
+          "related_change_ids": ["chg_c3_408"],
+          "stage_candidates": [
+            {"stage": "FOLLOWUP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"]}
+          ],
+          "exploration_status": "COMPLETE",
+          "paths": [
+            {
+              "path_id": "old_408_no_retry",
+              "feasibility": "FEASIBLE",
+              "symbols": [
+                {"name": "s_method", "role": "STATE", "sort": "FINITE_STRING", "origin": "userRequest.method"},
+                {"name": "z_status", "role": "FAULT_OUTCOME", "sort": "BV32", "origin": "userResponse.code"}
+              ],
+              "path_condition": [
+                {"op": "eq", "left": {"op": "var", "name": "s_method"}, "right": {"op": "const", "sort": "FINITE_STRING", "value": "POST"}},
+                {"op": "eq", "left": {"op": "var", "name": "z_status"}, "right": {"op": "const", "sort": "BV32", "value": 408}}
+              ],
+              "observed_effects": [
+                {"kind": "SEND_REQUEST", "attempt": 1, "method": "POST"},
+                {"kind": "RETURN_VALUE", "status": 408}
+              ],
+              "injection_hooks": [
+                {"stage": "FOLLOWUP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"], "fault_outcome_symbol": "z_status"}
+              ],
+              "cutoffs": []
+            }
+          ]
+        },
+        {
+          "anchor_id": "A4_UNKNOWN_EXPR",
+          "related_change_ids": ["chg_unknown"],
+          "stage_candidates": [
+            {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"]}
+          ],
+          "exploration_status": "PARTIAL_BOUNDED",
+          "paths": [
+            {
+              "path_id": "old_with_unknown",
+              "feasibility": "FEASIBLE",
+              "symbols": [
+                {"name": "z_ex", "role": "FAULT_OUTCOME", "sort": "REF_NULLABLE", "origin": "recover.arg0"}
+              ],
+              "path_condition": [
+                {"op": "instanceof", "arg": {"op": "var", "name": "z_ex"}, "type_name": "java.io.IOException"},
+                {"op": "unknown", "reason": "UNINTERPRETED_CALL", "site": "StreamAllocation#findHealthyConnection"}
+              ],
+              "observed_effects": [
+                {"kind": "RESOURCE_OP", "action": "close_socket"}
+              ],
+              "injection_hooks": [
+                {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"], "fault_outcome_symbol": "z_ex"}
+              ],
+              "cutoffs": ["UNINTERPRETED_CALL"]
+            }
+          ]
+        },
+        {
+          "anchor_id": "A5_NO_CORRESP",
+          "related_change_ids": ["chg_nocorresp"],
+          "stage_candidates": [],
+          "exploration_status": "COMPLETE",
+          "paths": [
+            {
+              "path_id": "old_connect_only",
+              "feasibility": "FEASIBLE",
+              "symbols": [
+                {"name": "z_ex", "role": "FAULT_OUTCOME", "sort": "REF_NULLABLE", "origin": "connect.ex"}
+              ],
+              "path_condition": [
+                {"op": "instanceof", "arg": {"op": "var", "name": "z_ex"}, "type_name": "java.io.IOException"}
+              ],
+              "observed_effects": [
+                {"kind": "THROW_ESCAPE", "exception": "java.io.IOException"}
+              ],
+              "injection_hooks": [
+                {"stage": "CONNECT", "logical": "L1", "attempt": 1, "boundary_candidates": ["during_connect"], "fault_outcome_symbol": "z_ex"}
+              ],
+              "cutoffs": []
+            }
+          ]
+        },
+        {
+          "anchor_id": "A6_UNSUPPORTED_FALLBACK",
+          "related_change_ids": ["chg_unsupported"],
+          "stage_candidates": [
+            {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"]}
+          ],
+          "exploration_status": "UNSUPPORTED",
+          "paths": []
+        }
+      ]
+    },
+    "new": {
+      "anchors": [
+        {
+          "anchor_id": "A1_C1_READ_TIMEOUT",
+          "related_change_ids": ["chg_c1_recover"],
+          "stage_candidates": [
+            {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"]}
+          ],
+          "exploration_status": "COMPLETE",
+          "paths": [
+            {
+              "path_id": "new_c1_retries_post",
+              "feasibility": "FEASIBLE",
+              "symbols": [
+                {"name": "u_read_timeout_ms", "role": "INPUT", "sort": "BV32", "origin": "client.readTimeout"},
+                {"name": "s_retry_enabled", "role": "STATE", "sort": "BOOL", "origin": "client.retryOnConnectionFailure"},
+                {"name": "s_method", "role": "STATE", "sort": "FINITE_STRING", "origin": "userRequest.method"},
+                {"name": "z_ex", "role": "FAULT_OUTCOME", "sort": "REF_NULLABLE", "origin": "recover.arg0"}
+              ],
+              "path_condition": [
+                {"op": "eq", "left": {"op": "var", "name": "s_retry_enabled"}, "right": {"op": "const", "sort": "BOOL", "value": true}},
+                {"op": "eq", "left": {"op": "var", "name": "s_method"}, "right": {"op": "const", "sort": "FINITE_STRING", "value": "POST"}},
+                {"op": "sgt", "left": {"op": "var", "name": "u_read_timeout_ms"}, "right": {"op": "const", "sort": "BV32", "value": 0}},
+                {"op": "instanceof", "arg": {"op": "var", "name": "z_ex"}, "type_name": "java.net.SocketTimeoutException"}
+              ],
+              "observed_effects": [
+                {"kind": "SEND_REQUEST", "attempt": 1, "method": "POST"},
+                {"kind": "SEND_REQUEST", "attempt": 2, "method": "POST"},
+                {"kind": "RETURN_VALUE", "status": 200}
+              ],
+              "injection_hooks": [
+                {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"], "fault_outcome_symbol": "z_ex"}
+              ],
+              "cutoffs": []
+            }
+          ]
+        },
+        {
+          "anchor_id": "A2_407_PROXY_AUTH",
+          "related_change_ids": ["chg_407_auth"],
+          "stage_candidates": [
+            {"stage": "FOLLOWUP", "logical": "L1", "attempt": 1, "boundary_candidates": ["request_received", "after_request_body_read"]}
+          ],
+          "exploration_status": "COMPLETE",
+          "paths": [
+            {
+              "path_id": "new_407_origin_auth",
+              "feasibility": "FEASIBLE",
+              "symbols": [
+                {"name": "u_use_proxy", "role": "INPUT", "sort": "BOOL", "origin": "client.useProxy"},
+                {"name": "z_status", "role": "FAULT_OUTCOME", "sort": "BV32", "origin": "userResponse.code"}
+              ],
+              "path_condition": [
+                {"op": "eq", "left": {"op": "var", "name": "u_use_proxy"}, "right": {"op": "const", "sort": "BOOL", "value": true}},
+                {"op": "eq", "left": {"op": "var", "name": "z_status"}, "right": {"op": "const", "sort": "BV32", "value": 407}}
+              ],
+              "observed_effects": [
+                {"kind": "CALL_AUTHENTICATOR", "target": "origin"}
+              ],
+              "injection_hooks": [
+                {"stage": "FOLLOWUP", "logical": "L1", "attempt": 1, "boundary_candidates": ["request_received"], "fault_outcome_symbol": "z_status"}
+              ],
+              "cutoffs": []
+            }
+          ]
+        },
+        {
+          "anchor_id": "A3_C3_408_RETRY",
+          "related_change_ids": ["chg_c3_408"],
+          "stage_candidates": [
+            {"stage": "FOLLOWUP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"]}
+          ],
+          "exploration_status": "COMPLETE",
+          "paths": [
+            {
+              "path_id": "new_408_retries_post",
+              "feasibility": "FEASIBLE",
+              "symbols": [
+                {"name": "s_method", "role": "STATE", "sort": "FINITE_STRING", "origin": "userRequest.method"},
+                {"name": "z_status", "role": "FAULT_OUTCOME", "sort": "BV32", "origin": "userResponse.code"}
+              ],
+              "path_condition": [
+                {"op": "eq", "left": {"op": "var", "name": "s_method"}, "right": {"op": "const", "sort": "FINITE_STRING", "value": "POST"}},
+                {"op": "eq", "left": {"op": "var", "name": "z_status"}, "right": {"op": "const", "sort": "BV32", "value": 408}}
+              ],
+              "observed_effects": [
+                {"kind": "SEND_REQUEST", "attempt": 1, "method": "POST"},
+                {"kind": "SEND_REQUEST", "attempt": 2, "method": "POST"},
+                {"kind": "RETURN_VALUE", "status": 200}
+              ],
+              "injection_hooks": [
+                {"stage": "FOLLOWUP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"], "fault_outcome_symbol": "z_status"}
+              ],
+              "cutoffs": []
+            }
+          ]
+        },
+        {
+          "anchor_id": "A4_UNKNOWN_EXPR",
+          "related_change_ids": ["chg_unknown"],
+          "stage_candidates": [
+            {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"]}
+          ],
+          "exploration_status": "COMPLETE",
+          "paths": [
+            {
+              "path_id": "new_pool_return",
+              "feasibility": "FEASIBLE",
+              "symbols": [
+                {"name": "z_ex", "role": "FAULT_OUTCOME", "sort": "REF_NULLABLE", "origin": "recover.arg0"}
+              ],
+              "path_condition": [
+                {"op": "instanceof", "arg": {"op": "var", "name": "z_ex"}, "type_name": "java.io.IOException"}
+              ],
+              "observed_effects": [
+                {"kind": "RESOURCE_OP", "action": "return_to_pool"}
+              ],
+              "injection_hooks": [
+                {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"], "fault_outcome_symbol": "z_ex"}
+              ],
+              "cutoffs": []
+            }
+          ]
+        },
+        {
+          "anchor_id": "A5_NO_CORRESP",
+          "related_change_ids": ["chg_nocorresp"],
+          "stage_candidates": [],
+          "exploration_status": "COMPLETE",
+          "paths": [
+            {
+              "path_id": "new_body_only",
+              "feasibility": "FEASIBLE",
+              "symbols": [
+                {"name": "z_ex", "role": "FAULT_OUTCOME", "sort": "REF_NULLABLE", "origin": "body.ex"}
+              ],
+              "path_condition": [
+                {"op": "instanceof", "arg": {"op": "var", "name": "z_ex"}, "type_name": "java.io.IOException"}
+              ],
+              "observed_effects": [
+                {"kind": "RETURN_VALUE", "status": 200}
+              ],
+              "injection_hooks": [
+                {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["during_response_body"], "fault_outcome_symbol": "z_ex"}
+              ],
+              "cutoffs": []
+            }
+          ]
+        },
+        {
+          "anchor_id": "A6_UNSUPPORTED_FALLBACK",
+          "related_change_ids": ["chg_unsupported"],
+          "stage_candidates": [
+            {"stage": "READ_RESP", "logical": "L1", "attempt": 1, "boundary_candidates": ["after_request_body_read"]}
+          ],
+          "exploration_status": "UNSUPPORTED",
+          "paths": []
+        }
+      ]
+    }
+  },
+  "diagnostics": []
+}

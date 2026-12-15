@@ -1,0 +1,951 @@
+"""Z3 cross-version joint constraint solver and controlled fallback enumerator for M2 Part A.
+
+Solves:
+  PC_0(u, s_0, z_0) ∧ PC_1(u, s_1, z_1) ∧ DifferentObservedBehavior(π_0, π_1)
+  ∧ R_0(s_0, F, z_0) ∧ R_1(s_1, F, z_1) ∧ SameInjectionPoint
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import z3
+
+from .contracts import (
+    SCHEMA_VERSION,
+    normalize_bounds,
+    sha256_json,
+)
+from .expr_z3 import SymbolEntry, Z3ContextEnv
+from .fault_model import (
+    AlignedInjectionPoint,
+    FaultCandidateVars,
+    STAGE_DEFAULT_BOUNDARIES,
+    align_injection_points,
+    build_fault_relation_z3,
+    candidate_faults_for_boundary,
+    fault_category_for,
+    materialize_fault_plan,
+)
+
+# Effect normalization & observable difference classification
+EFFECT_KIND_PRIORITY = (
+    ("CALL_AUTHENTICATOR", "AUTHENTICATOR_CHOICE"),
+    ("SEND_REQUEST", "RETRY_COUNT"),
+    ("THROW_ESCAPE", "EXCEPTION_PROPAGATION"),
+    ("RESOURCE_OP", "RESOURCE_RELEASE"),
+    ("RETURN_VALUE", "RETURN_VALUE_DIFF"),
+)
+
+
+def _normalize_effect(eff: dict[str, Any]) -> tuple[str, tuple[tuple[str, Any], ...]]:
+    kind = str(eff.get("kind") or eff.get("type") or "UNKNOWN")
+    items: list[tuple[str, Any]] = []
+    for k in sorted(eff.keys()):
+        if k in ("kind", "type", "site", "line", "jimple_node"):
+            continue
+        v = eff[k]
+        if isinstance(v, (dict, list)):
+            v = sha256_json(v)
+        items.append((k, v))
+    return (kind, tuple(items))
+
+
+def compare_observed_effects(
+    old_effects: list[dict[str, Any]],
+    new_effects: list[dict[str, Any]],
+) -> dict[str, str] | None:
+    """Determine whether two paths exhibit DifferentObservedBehavior(π_0, π_1).
+
+    Returns a dict {"category": ..., "description": ...} if an observable difference exists,
+    or None if the two paths have identical observable behavior.
+    """
+    old_by_kind: dict[str, list[tuple[str, tuple[tuple[str, Any], ...]]]] = {}
+    new_by_kind: dict[str, list[tuple[str, tuple[tuple[str, Any], ...]]]] = {}
+    for e in old_effects:
+        norm = _normalize_effect(e)
+        old_by_kind.setdefault(norm[0], []).append(norm)
+    for e in new_effects:
+        norm = _normalize_effect(e)
+        new_by_kind.setdefault(norm[0], []).append(norm)
+
+    for kind, category in EFFECT_KIND_PRIORITY:
+        o_list = old_by_kind.get(kind, [])
+        n_list = new_by_kind.get(kind, [])
+        if o_list != n_list:
+            if kind == "SEND_REQUEST":
+                desc = f"SEND_REQUEST differs: old={len(o_list)} vs new={len(n_list)}"
+            elif kind == "CALL_AUTHENTICATOR":
+                o_auth = [dict(x[1]) for x in o_list]
+                n_auth = [dict(x[1]) for x in n_list]
+                desc = f"CALL_AUTHENTICATOR differs: old={o_auth} vs new={n_auth}"
+            elif kind == "THROW_ESCAPE":
+                o_ex = [dict(x[1]) for x in o_list]
+                n_ex = [dict(x[1]) for x in n_list]
+                desc = f"THROW_ESCAPE differs: old={o_ex} vs new={n_ex}"
+            elif kind == "RESOURCE_OP":
+                o_res = [dict(x[1]) for x in o_list]
+                n_res = [dict(x[1]) for x in n_list]
+                desc = f"RESOURCE_OP differs: old={o_res} vs new={n_res}"
+            else:
+                o_ret = [dict(x[1]) for x in o_list]
+                n_ret = [dict(x[1]) for x in n_list]
+                desc = f"RETURN_VALUE differs: old={o_ret} vs new={n_ret}"
+            return {"category": category, "description": desc}
+
+    # Catch any other custom effect kinds
+    all_old = sorted(_normalize_effect(e) for e in old_effects)
+    all_new = sorted(_normalize_effect(e) for e in new_effects)
+    if all_old != all_new:
+        return {
+            "category": "OBSERVED_EFFECT_DIFF",
+            "description": f"Observed effects differ: old_count={len(all_old)}, new_count={len(all_new)}",
+        }
+    return None
+
+
+def _index_runtime_states(
+    runtime_states: dict[str, Any] | None,
+) -> dict[tuple[str, str], list[dict[str, Any]]]:
+    """Index runtime_states bindings by (side, stage) and (side, '*')."""
+    index: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    if not runtime_states:
+        return index
+    for rec in runtime_states.get("states", []):
+        side = str(rec.get("side", "")).upper()
+        stage = str(rec.get("stage", ""))
+        bindings = rec.get("bindings", [])
+        if not side or not isinstance(bindings, list):
+            continue
+        index.setdefault((side, stage), []).extend(bindings)
+        index.setdefault((side, "*"), []).extend(bindings)
+    return index
+
+
+def _find_matching_binding(
+    sym_entry: SymbolEntry,
+    side: str,
+    stage: str | None,
+    state_index: dict[tuple[str, str], list[dict[str, Any]]],
+) -> dict[str, Any] | None:
+    """Match a STATE symbol to a captured runtime binding on the same version side."""
+    candidates: list[dict[str, Any]] = []
+    if stage:
+        candidates.extend(state_index.get((side, stage), []))
+    candidates.extend(state_index.get((side, "*"), []))
+    if not candidates:
+        return None
+
+    origin_text = sym_entry.origin or ""
+    raw_name = sym_entry.name.split("__", 1)[-1]
+    for b in candidates:
+        fname = str(b.get("field_name", ""))
+        if not fname:
+            continue
+        if (
+            fname == origin_text
+            or origin_text.endswith("." + fname)
+            or fname.endswith("." + raw_name)
+            or fname == raw_name
+            or (
+                raw_name.lower().replace("_", "")
+                == fname.rsplit(".", 1)[-1].lower().replace("_", "")
+            )
+        ):
+            return b
+    return None
+
+
+def _ground_state_symbol_z3(
+    env: Z3ContextEnv,
+    entry: SymbolEntry,
+    binding: dict[str, Any],
+) -> tuple[list[z3.BoolRef], str | None]:
+    """Convert a runtime binding into Z3 equality constraints for a STATE symbol."""
+    kind = binding.get("value_kind")
+    val = binding.get("value")
+    constraints: list[z3.BoolRef] = []
+
+    if kind == "UNKNOWN":
+        return constraints, f"RUNTIME_STATE_UNKNOWN:{binding.get('field_name')}"
+
+    if entry.sort == "BOOL" and kind == "BOOL":
+        constraints.append(entry.z3_var == z3.BoolVal(bool(val)))
+    elif entry.sort == "BV32" and kind in ("INT", "LONG"):
+        constraints.append(entry.z3_var == z3.BitVecVal(int(val), 32))
+    elif entry.sort == "BV64" and kind in ("INT", "LONG"):
+        constraints.append(entry.z3_var == z3.BitVecVal(int(val), 64))
+    elif entry.sort == "FINITE_STRING":
+        if kind == "NULL" or val is None:
+            constraints.append(entry.z3_var == z3.IntVal(0))
+        elif kind == "STRING_CONST":
+            constraints.append(entry.z3_var == z3.IntVal(env.strings.intern(str(val))))
+    elif entry.sort == "TYPE":
+        if kind == "NULL" or val is None:
+            constraints.append(entry.z3_var == z3.IntVal(0))
+        elif kind in ("RUNTIME_TYPE", "NON_NULL_REF"):
+            constraints.append(entry.z3_var == z3.IntVal(env.types.register(str(val))))
+    elif entry.sort == "REF_NULLABLE":
+        if kind == "NULL":
+            constraints.append(entry.z3_var == z3.BitVecVal(0, 32))
+        elif kind in ("NON_NULL_REF", "RUNTIME_TYPE"):
+            # Concrete non-null object; preserve per-side isolation (never compare addresses).
+            constraints.append(entry.z3_var != z3.BitVecVal(0, 32))
+            if entry.type_var is not None and isinstance(val, str) and val:
+                constraints.append(entry.type_var == z3.IntVal(env.types.register(val)))
+    return constraints, None
+
+
+def _extract_setup_hints(
+    shared_inputs: dict[str, Any],
+    old_bindings: list[dict[str, Any]],
+    new_bindings: list[dict[str, Any]],
+    fault_plan: dict[str, Any] | None,
+) -> list[str]:
+    hints: list[str] = []
+    seen: set[str] = set()
+
+    def add(h: str) -> None:
+        if h not in seen:
+            seen.add(h)
+            hints.append(h)
+
+    if fault_plan and fault_plan.get("fault_type") == "reply_status" and fault_plan.get("status") == 407:
+        add("configure_http_proxy")
+        add("configure_proxy_authenticator")
+    if fault_plan and fault_plan.get("fault_type") == "withhold_response":
+        add("seed_keepalive_connection_pool")
+        if "read_timeout_ms" in shared_inputs:
+            add(f"set_read_timeout_ms={shared_inputs['read_timeout_ms']}")
+    for k, v in sorted(shared_inputs.items()):
+        low = k.lower()
+        if "proxy" in low and v:
+            add("configure_http_proxy")
+        elif "retry" in low:
+            add(f"retry_on_connection_failure={v}")
+        elif "method" in low and isinstance(v, str):
+            add(f"http_method={v}")
+        elif "timeout" in low and isinstance(v, int):
+            add(f"{k}={v}")
+
+    for b in old_bindings + new_bindings:
+        fname = str(b.get("field_name", ""))
+        val = b.get("value")
+        kind = b.get("value_kind")
+        if fname.endswith("retryOnConnectionFailure") and kind == "BOOL":
+            add(f"retry_on_connection_failure={val}")
+        elif fname.endswith("proxy") and kind == "NON_NULL_REF":
+            add("configure_http_proxy")
+        elif fname.endswith("proxyAuthenticator") and kind == "NON_NULL_REF":
+            add("configure_proxy_authenticator")
+    return hints
+
+
+def _pair_anchors(
+    old_anchors: list[dict[str, Any]],
+    new_anchors: list[dict[str, Any]],
+) -> tuple[
+    list[tuple[dict[str, Any], dict[str, Any]]],
+    list[tuple[str, dict[str, Any]]],
+]:
+    """Pair OLD and NEW anchors by shared related_change_ids or anchor_id."""
+    pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    matched_old: set[int] = set()
+    matched_new: set[int] = set()
+
+    for oi, oa in enumerate(old_anchors):
+        o_cids = set(oa.get("related_change_ids") or [])
+        o_aid = oa.get("anchor_id")
+        for ni, na in enumerate(new_anchors):
+            n_cids = set(na.get("related_change_ids") or [])
+            n_aid = na.get("anchor_id")
+            if (o_cids and n_cids and (o_cids & n_cids)) or (o_aid and o_aid == n_aid):
+                pairs.append((oa, na))
+                matched_old.add(oi)
+                matched_new.add(ni)
+
+    unmatched: list[tuple[str, dict[str, Any]]] = []
+    for oi, oa in enumerate(old_anchors):
+        if oi not in matched_old:
+            unmatched.append(("OLD", oa))
+    for ni, na in enumerate(new_anchors):
+        if ni not in matched_new:
+            unmatched.append(("NEW", na))
+    return pairs, unmatched
+
+
+def _is_timeout_symbol(entry: SymbolEntry) -> bool:
+    low = (entry.name + " " + entry.origin).lower()
+    return entry.sort in ("BV32", "BV64") and ("read_timeout" in low or "readtimeout" in low)
+
+
+def _solve_path_pair(
+    old_path: dict[str, Any],
+    new_path: dict[str, Any],
+    diff: dict[str, str],
+    state_index: dict[tuple[str, str], list[dict[str, Any]]],
+    bounds: dict[str, int],
+    goal_counter: list[int],
+    diagnostics: list[dict[str, Any]],
+    *,
+    include_reserved_faults: bool = False,
+) -> list[dict[str, Any]]:
+    """Run Z3 joint solving for one (old_path, new_path) pair across aligned injection points."""
+    results: list[dict[str, Any]] = []
+    old_pid = str(old_path.get("path_id", "old_unknown"))
+    new_pid = str(new_path.get("path_id", "new_unknown"))
+
+    old_cutoffs = list(old_path.get("cutoffs") or [])
+    new_cutoffs = list(new_path.get("cutoffs") or [])
+
+    # Check single-side feasibility pre-checks first
+    if old_path.get("feasibility") == "INFEASIBLE" or new_path.get("feasibility") == "INFEASIBLE":
+        goal_counter[0] += 1
+        results.append(
+            {
+                "goal_id": f"G{goal_counter[0]:04d}",
+                "old_path_id": old_pid,
+                "new_path_id": new_pid,
+                "observed_difference": diff,
+                "solver_status": "UNSAT",
+                "generation_source": "JOINT_SMT",
+                "fault_category": None,
+                "shared_inputs": {},
+                "setup_hints": [],
+                "injection_point": None,
+                "fault_plan": None,
+                "cutoffs": old_cutoffs + new_cutoffs,
+            }
+        )
+        return results
+
+    # Align injection points (SameInjectionPoint)
+    aligned_points = align_injection_points(
+        list(old_path.get("injection_hooks") or []),
+        list(new_path.get("injection_hooks") or []),
+        max_sends=bounds["max_sends"],
+    )
+    if not aligned_points:
+        goal_counter[0] += 1
+        diagnostics.append(
+            {
+                "code": "NO_CORRESPONDENCE",
+                "message": (
+                    f"No common (logical, attempt, boundary) injection point between "
+                    f"{old_pid} and {new_pid}"
+                ),
+                "old_path_id": old_pid,
+                "new_path_id": new_pid,
+            }
+        )
+        results.append(
+            {
+                "goal_id": f"G{goal_counter[0]:04d}",
+                "old_path_id": old_pid,
+                "new_path_id": new_pid,
+                "observed_difference": diff,
+                "solver_status": "UNSAT",
+                "generation_source": "JOINT_SMT",
+                "fault_category": None,
+                "shared_inputs": {},
+                "setup_hints": [],
+                "injection_point": None,
+                "fault_plan": None,
+                "cutoffs": old_cutoffs + new_cutoffs,
+            }
+        )
+        return results
+
+    # Build Z3 environment and translate PC_0 and PC_1 once for this path pair
+    env = Z3ContextEnv()
+    old_name_map: dict[str, str] = {}
+    new_name_map: dict[str, str] = {}
+    shared_input_entries: dict[str, SymbolEntry] = {}
+    old_fault_entries: list[SymbolEntry] = []
+    new_fault_entries: list[SymbolEntry] = []
+    old_timeout_entries: list[SymbolEntry] = []
+    new_timeout_entries: list[SymbolEntry] = []
+    old_state_entries: list[SymbolEntry] = []
+    new_state_entries: list[SymbolEntry] = []
+
+    for side_label, path_obj, name_map, f_list, t_list, s_list in (
+        ("OLD", old_path, old_name_map, old_fault_entries, old_timeout_entries, old_state_entries),
+        ("NEW", new_path, new_name_map, new_fault_entries, new_timeout_entries, new_state_entries),
+    ):
+        prefix = "old__" if side_label == "OLD" else "new__"
+        for sym in path_obj.get("symbols") or []:
+            raw_name = str(sym["name"])
+            role = str(sym.get("role", "INTERNAL"))
+            sort = str(sym.get("sort", "BV32"))
+            origin = str(sym.get("origin", ""))
+            z3_name = raw_name if role == "INPUT" else f"{prefix}{raw_name}"
+            name_map[raw_name] = z3_name
+            entry = env.declare_symbol(
+                z3_name,
+                sort,
+                role=role,
+                origin=origin,
+                side=None if role == "INPUT" else side_label,
+            )
+            if role == "INPUT":
+                shared_input_entries[raw_name] = entry
+                if _is_timeout_symbol(entry):
+                    t_list.append(entry)
+            elif role == "FAULT_OUTCOME":
+                f_list.append(entry)
+            elif role == "STATE":
+                s_list.append(entry)
+                if _is_timeout_symbol(entry):
+                    t_list.append(entry)
+
+    # Translate PC_0 and PC_1
+    base_constraints: list[z3.BoolRef] = []
+    unknown_nodes: list[dict[str, Any]] = []
+    unsupported_ops: list[dict[str, Any]] = []
+
+    for path_obj, name_map in ((old_path, old_name_map), (new_path, new_name_map)):
+        for cond in path_obj.get("path_condition") or []:
+            tr = env.translate_expr(cond, name_map)
+            if tr.expr is not None:
+                base_constraints.append(tr.expr)
+            unknown_nodes.extend(tr.unknown_nodes)
+            unsupported_ops.extend(tr.unsupported_ops)
+
+    # Ground STATE symbols from runtime_states.json (strictly per-side)
+    stage_hint = aligned_points[0].stage.split("/")[0] if aligned_points else None
+    used_old_bindings: list[dict[str, Any]] = []
+    used_new_bindings: list[dict[str, Any]] = []
+
+    for side_label, s_entries, used_bindings in (
+        ("OLD", old_state_entries, used_old_bindings),
+        ("NEW", new_state_entries, used_new_bindings),
+    ):
+        for s_entry in s_entries:
+            binding = _find_matching_binding(s_entry, side_label, stage_hint, state_index)
+            if binding is not None:
+                used_bindings.append(binding)
+                g_cons, warn = _ground_state_symbol_z3(env, s_entry, binding)
+                base_constraints.extend(g_cons)
+                if warn:
+                    diagnostics.append(
+                        {
+                            "code": "RUNTIME_STATE_UNKNOWN",
+                            "message": warn,
+                            "side": side_label,
+                            "old_path_id": old_pid,
+                            "new_path_id": new_pid,
+                        }
+                    )
+
+    has_conservative_unknown = bool(
+        unknown_nodes
+        or unsupported_ops
+        or old_path.get("feasibility") == "UNKNOWN"
+        or new_path.get("feasibility") == "UNKNOWN"
+    )
+
+    if unknown_nodes or unsupported_ops:
+        diagnostics.append(
+            {
+                "code": "CONSERVATIVE_UNKNOWN_EXPR",
+                "message": (
+                    f"Path pair ({old_pid}, {new_pid}) contains unknown/unsupported AST nodes; "
+                    "SAT will be downgraded conservatively to UNKNOWN."
+                ),
+                "unknown_nodes": unknown_nodes,
+                "unsupported_ops": unsupported_ops,
+            }
+        )
+
+    # Solve across each aligned injection point and compatible physical fault F
+    solver = z3.Solver()
+    solver.set("timeout", int(bounds["smt_timeout_ms"]))
+    for c in base_constraints:
+        solver.add(c)
+
+    found_sat = False
+    best_non_sat_status: str | None = None
+    best_non_sat_point: AlignedInjectionPoint | None = None
+    best_non_sat_fault: FaultCandidateVars | None = None
+
+    for point in aligned_points:
+        fault_cands = candidate_faults_for_boundary(
+            point.boundary,
+            include_reserved=include_reserved_faults,
+        )
+        if not fault_cands:
+            diagnostics.append(
+                {
+                    "code": "FAULT_MODEL_MISSING",
+                    "message": f"No fault model available for boundary '{point.boundary}'",
+                    "old_path_id": old_pid,
+                    "new_path_id": new_pid,
+                }
+            )
+            continue
+
+        # Scope fault entries to the hook's declared symbol if specified, else all side FAULT_OUTCOME symbols
+        o_f_entries = _filter_fault_entries(old_fault_entries, point.old_fault_symbol, "old__")
+        n_f_entries = _filter_fault_entries(new_fault_entries, point.new_fault_symbol, "new__")
+
+        for fault in fault_cands:
+            solver.push()
+            r0 = build_fault_relation_z3(env, fault, o_f_entries, old_timeout_entries)
+            r1 = build_fault_relation_z3(env, fault, n_f_entries, new_timeout_entries)
+            for c in r0 + r1:
+                solver.add(c)
+
+            check_res = solver.check()
+            if check_res == z3.sat:
+                model = solver.model()
+                solver.pop()
+                if has_conservative_unknown:
+                    if best_non_sat_status != "TIMEOUT":
+                        best_non_sat_status = "UNKNOWN"
+                        best_non_sat_point = point
+                        best_non_sat_fault = fault
+                    continue
+
+                shared_inputs = {
+                    raw_name: env.decode_model_value(model, entry)
+                    for raw_name, entry in sorted(shared_input_entries.items())
+                }
+                fault_plan = materialize_fault_plan(fault, model)
+                setup_hints = _extract_setup_hints(
+                    shared_inputs, used_old_bindings, used_new_bindings, fault_plan
+                )
+                goal_counter[0] += 1
+                results.append(
+                    {
+                        "goal_id": f"G{goal_counter[0]:04d}",
+                        "old_path_id": old_pid,
+                        "new_path_id": new_pid,
+                        "observed_difference": diff,
+                        "solver_status": "SAT",
+                        "generation_source": "JOINT_SMT",
+                        "fault_category": fault_category_for(
+                            fault.fault_type, fault.status_code
+                        ),
+                        "shared_inputs": shared_inputs,
+                        "setup_hints": setup_hints,
+                        "injection_point": point.to_contract_dict(),
+                        "fault_plan": fault_plan,
+                        "cutoffs": old_cutoffs + new_cutoffs,
+                    }
+                )
+                found_sat = True
+            elif check_res == z3.unknown:
+                reason = solver.reason_unknown()
+                solver.pop()
+                status = "TIMEOUT" if "timeout" in str(reason).lower() else "UNKNOWN"
+                if status == "TIMEOUT":
+                    diagnostics.append(
+                        {
+                            "code": "SMT_TIMEOUT",
+                            "message": f"Z3 timed out ({bounds['smt_timeout_ms']}ms) on ({old_pid}, {new_pid})",
+                            "old_path_id": old_pid,
+                            "new_path_id": new_pid,
+                        }
+                    )
+                if best_non_sat_status != "TIMEOUT":
+                    best_non_sat_status = status
+                    best_non_sat_point = point
+                    best_non_sat_fault = fault
+            else:
+                solver.pop()
+                if best_non_sat_status is None:
+                    best_non_sat_status = "UNSAT"
+                    best_non_sat_point = point
+                    best_non_sat_fault = fault
+
+    if not found_sat:
+        goal_counter[0] += 1
+        final_status = best_non_sat_status or "UNSAT"
+        f_cat = (
+            fault_category_for(best_non_sat_fault.fault_type, best_non_sat_fault.status_code)
+            if best_non_sat_fault is not None
+            else None
+        )
+        results.append(
+            {
+                "goal_id": f"G{goal_counter[0]:04d}",
+                "old_path_id": old_pid,
+                "new_path_id": new_pid,
+                "observed_difference": diff,
+                "solver_status": final_status,
+                "generation_source": "JOINT_SMT",
+                "fault_category": f_cat,
+                "shared_inputs": {},
+                "setup_hints": [],
+                "injection_point": best_non_sat_point.to_contract_dict()
+                if best_non_sat_point
+                else None,
+                "fault_plan": None,
+                "cutoffs": old_cutoffs + new_cutoffs,
+            }
+        )
+
+    return results
+
+
+def _filter_fault_entries(
+    entries: list[SymbolEntry],
+    hook_symbol: str | None,
+    prefix: str,
+) -> list[SymbolEntry]:
+    if not hook_symbol:
+        return entries
+    target = f"{prefix}{hook_symbol}"
+    exact = [e for e in entries if e.name == target or e.name == hook_symbol]
+    # Keep all side fault entries if the hook symbol is one of multiple correlated outcomes
+    return exact if exact and len(entries) == 1 else entries
+
+
+def generate_fallback_enum_goals(
+    stage_candidates: list[dict[str, Any]],
+    *,
+    old_path_id: str | None,
+    new_path_id: str | None,
+    reason: str,
+    goal_counter: list[int],
+    max_goals: int = 6,
+) -> list[dict[str, Any]]:
+    """Controlled slice-level fallback fault enumeration (explicitly marked FALLBACK_ENUM)."""
+    goals: list[dict[str, Any]] = []
+    seen: set[tuple[str, int, str, str, int | None]] = set()
+
+    for sc in stage_candidates:
+        if sc.get("rejected") or sc.get("status") == "REJECTED":
+            continue
+        stage = str(sc.get("stage") or "READ_RESP")
+        logical = str(sc.get("logical") or "L1")
+        attempt = int(sc.get("attempt") or 1)
+        boundaries = sc.get("boundary_candidates") or list(
+            STAGE_DEFAULT_BOUNDARIES.get(stage, ("after_request_body_read",))
+        )
+        for boundary in boundaries:
+            for fault in candidate_faults_for_boundary(str(boundary), include_reserved=False):
+                key = (logical, attempt, str(boundary), fault.fault_type, fault.status_code)
+                if key in seen:
+                    continue
+                seen.add(key)
+                goal_counter[0] += 1
+                plan = materialize_fault_plan(fault, model=None)
+                goals.append(
+                    {
+                        "goal_id": f"G{goal_counter[0]:04d}",
+                        "old_path_id": old_path_id,
+                        "new_path_id": new_path_id,
+                        "observed_difference": {
+                            "category": "FALLBACK_SLICE_PROBE",
+                            "description": f"Slice-level fallback enumeration ({reason}) at stage={stage}",
+                        },
+                        "solver_status": "NOT_SOLVED",
+                        "generation_source": "FALLBACK_ENUM",
+                        "fault_category": fault_category_for(
+                            fault.fault_type, fault.status_code
+                        ),
+                        "shared_inputs": {},
+                        "setup_hints": _extract_setup_hints({}, [], [], plan),
+                        "injection_point": {
+                            "logical": logical,
+                            "attempt": attempt,
+                            "boundary": str(boundary),
+                        },
+                        "fault_plan": plan,
+                        "cutoffs": [reason],
+                    }
+                )
+                if len(goals) >= max_goals:
+                    return goals
+    return goals
+
+
+def compute_summary(goals: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute M2-CONTRACT.md §3 summary statistics with 407 vs NETWORK_FAULT separation."""
+    by_status = {"SAT": 0, "UNSAT": 0, "UNKNOWN": 0, "TIMEOUT": 0, "NOT_SOLVED": 0}
+    by_source = {"JOINT_SMT": 0, "FALLBACK_ENUM": 0}
+    by_category: dict[str, dict[str, int]] = {
+        "PROTOCOL_CHALLENGE": {"total": 0, "sat": 0, "fallback_enum": 0},
+        "NETWORK_FAULT": {"total": 0, "sat": 0, "fallback_enum": 0},
+    }
+
+    sat_executed = 0
+    sat_exec_failed = 0
+    failure_attributions: dict[str, int] = {}
+
+    for g in goals:
+        st = g.get("solver_status", "UNKNOWN")
+        if st in by_status:
+            by_status[st] += 1
+        src = g.get("generation_source", "JOINT_SMT")
+        if src in by_source:
+            by_source[src] += 1
+        cat = g.get("fault_category")
+        if cat in by_category:
+            by_category[cat]["total"] += 1
+            if st == "SAT":
+                by_category[cat]["sat"] += 1
+            if src == "FALLBACK_ENUM":
+                by_category[cat]["fallback_enum"] += 1
+
+        verif = g.get("verification")
+        if isinstance(verif, dict) and verif.get("executed"):
+            if st == "SAT":
+                sat_executed += 1
+                if not (verif.get("injection_activated") and verif.get("observed_diff_matched")):
+                    sat_exec_failed += 1
+            reason = verif.get("failure_reason")
+            if reason:
+                failure_attributions[reason] = failure_attributions.get(reason, 0) + 1
+
+    sat_failed_rate = (
+        round(sat_exec_failed / sat_executed, 4) if sat_executed > 0 else None
+    )
+
+    return {
+        "total_goal_pairs": len(goals),
+        "sat_count": by_status["SAT"],
+        "unsat_count": by_status["UNSAT"],
+        "unknown_count": by_status["UNKNOWN"],
+        "timeout_count": by_status["TIMEOUT"],
+        "not_solved_count": by_status["NOT_SOLVED"],
+        "joint_smt_count": by_source["JOINT_SMT"],
+        "fallback_enum_count": by_source["FALLBACK_ENUM"],
+        "by_fault_category": by_category,
+        "sat_executed_count": sat_executed,
+        "sat_execution_failed_count": sat_exec_failed,
+        "sat_execution_failed_rate": sat_failed_rate,
+        "failure_attribution_counts": failure_attributions,
+    }
+
+
+def solve_path_summaries(
+    path_summaries: dict[str, Any],
+    runtime_states: dict[str, Any] | None = None,
+    *,
+    bounds_override: dict[str, Any] | None = None,
+    enable_fallback_enum: bool = True,
+    include_reserved_faults: bool = False,
+) -> dict[str, Any]:
+    """Main joint-solving pipeline: path_summaries + runtime_states -> test_goals.json."""
+    bounds = normalize_bounds(path_summaries.get("bounds"))
+    if bounds_override:
+        bounds = normalize_bounds({**bounds, **bounds_override})
+
+    state_index = _index_runtime_states(runtime_states)
+    diagnostics: list[dict[str, Any]] = []
+    goals: list[dict[str, Any]] = []
+    goal_counter = [0]
+
+    # Propagate upstream diagnostics from path_summaries and runtime_states
+    for d in path_summaries.get("diagnostics") or []:
+        diagnostics.append({"upstream": "path_summaries", **d})
+    if runtime_states:
+        for d in runtime_states.get("diagnostics") or []:
+            diagnostics.append({"upstream": "runtime_states", **d})
+
+    sides = path_summaries.get("sides") or {}
+    old_anchors = list((sides.get("old") or {}).get("anchors") or [])
+    new_anchors = list((sides.get("new") or {}).get("anchors") or [])
+
+    anchor_pairs, unmatched_anchors = _pair_anchors(old_anchors, new_anchors)
+
+    for old_anchor, new_anchor in anchor_pairs:
+        old_paths = list(old_anchor.get("paths") or [])[: bounds["max_paths_per_anchor"]]
+        new_paths = list(new_anchor.get("paths") or [])[: bounds["max_paths_per_anchor"]]
+        pair_goals_before = len(goals)
+
+        for op in old_paths:
+            for np in new_paths:
+                diff = compare_observed_effects(
+                    list(op.get("observed_effects") or []),
+                    list(np.get("observed_effects") or []),
+                )
+                if diff is None:
+                    continue
+                pair_goals = _solve_path_pair(
+                    op,
+                    np,
+                    diff,
+                    state_index,
+                    bounds,
+                    goal_counter,
+                    diagnostics,
+                    include_reserved_faults=include_reserved_faults,
+                )
+                goals.extend(pair_goals)
+
+        # Check if we need controlled slice-level fallback enumeration
+        pair_goals_slice = goals[pair_goals_before:]
+        has_sat = any(g.get("solver_status") == "SAT" for g in pair_goals_slice)
+        statuses = {
+            str(old_anchor.get("exploration_status", "")),
+            str(new_anchor.get("exploration_status", "")),
+        }
+        if enable_fallback_enum and not has_sat and (statuses & {"UNSUPPORTED", "FAILED", "PARTIAL_BOUNDED"}):
+            stage_cands = list(old_anchor.get("stage_candidates") or []) + list(
+                new_anchor.get("stage_candidates") or []
+            )
+            fb_goals = generate_fallback_enum_goals(
+                stage_cands,
+                old_path_id=old_paths[0].get("path_id") if old_paths else None,
+                new_path_id=new_paths[0].get("path_id") if new_paths else None,
+                reason=f"ANCHOR_STATUS:{','.join(sorted(statuses))}",
+                goal_counter=goal_counter,
+            )
+            goals.extend(fb_goals)
+
+    # Handle unmatched single-side anchors (added/deleted in one version)
+    for side_label, anchor in unmatched_anchors:
+        paths = list(anchor.get("paths") or [])
+        pid = paths[0].get("path_id") if paths else None
+        diagnostics.append(
+            {
+                "code": "SINGLE_SIDE_ANCHOR",
+                "message": (
+                    f"Anchor {anchor.get('anchor_id')} exists only on side {side_label}; "
+                    "emitted single-side fallback/record."
+                ),
+                "side": side_label,
+                "anchor_id": anchor.get("anchor_id"),
+            }
+        )
+        if enable_fallback_enum and anchor.get("stage_candidates"):
+            fb_goals = generate_fallback_enum_goals(
+                list(anchor.get("stage_candidates") or []),
+                old_path_id=pid if side_label == "OLD" else None,
+                new_path_id=pid if side_label == "NEW" else None,
+                reason=f"SINGLE_SIDE_{side_label}",
+                goal_counter=goal_counter,
+                max_goals=3,
+            )
+            goals.extend(fb_goals)
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "old_version": path_summaries.get("old_version", {}),
+        "new_version": path_summaries.get("new_version", {}),
+        "path_summaries_sha256": sha256_json(path_summaries),
+        "runtime_states_sha256": sha256_json(runtime_states) if runtime_states else None,
+        "bounds": bounds,
+        "goals": goals,
+        "summary": compute_summary(goals),
+        "diagnostics": diagnostics,
+    }
+
+
+def fallback_from_m1_analysis(
+    program_analysis: dict[str, Any],
+    runtime_states: dict[str, Any] | None = None,
+    *,
+    bounds_override: dict[str, Any] | None = None,
+    max_goals_per_stage: int = 3,
+) -> dict[str, Any]:
+    """Slice-level controlled fallback enumeration directly from M1 program_analysis.json.
+
+    Used only when B's path_summaries.json is unavailable; every generated goal is explicitly
+    labeled generation_source='FALLBACK_ENUM' and solver_status='NOT_SOLVED'.
+    Honors M1 boundaries: rejects unverified heuristic RETRY candidates and propagates
+    DEPTH_CUTOFF_SUMMARY / CALL_TARGET_INCOMPLETE diagnostics.
+    """
+    bounds = normalize_bounds(bounds_override)
+    diagnostics: list[dict[str, Any]] = [
+        {
+            "code": "FALLBACK_FROM_M1_ONLY",
+            "message": (
+                "path_summaries.json not provided; generated controlled slice-level "
+                "FALLBACK_ENUM goals from M1 stage_candidates."
+            ),
+        }
+    ]
+    goals: list[dict[str, Any]] = []
+    goal_counter = [0]
+
+    # Propagate M1 incomplete/cutoff diagnostics
+    for d in program_analysis.get("diagnostics") or []:
+        code = str(d.get("code", ""))
+        if code in (
+            "DEPTH_CUTOFF_SUMMARY",
+            "CALL_TARGET_INCOMPLETE",
+            "HEAP_SCOPE_LIMIT",
+            "DEPTH_LIMIT",
+        ):
+            diagnostics.append({"upstream": "m1_program_analysis", **d})
+
+    # Extract stage candidates from M1 stage_candidates (respecting RETRY verification boundary)
+    raw_candidates = program_analysis.get("stage_candidates") or []
+    verified_candidates: list[dict[str, Any]] = []
+    seen_stages: set[str] = set()
+
+    if isinstance(raw_candidates, dict):
+        items = []
+        for side_list in raw_candidates.values():
+            if isinstance(side_list, list):
+                items.extend(side_list)
+        raw_candidates = items
+
+    for cand in raw_candidates:
+        if not isinstance(cand, dict):
+            continue
+        stage = str(cand.get("stage") or cand.get("canonical_stage") or "").upper()
+        if not stage:
+            continue
+        source = str(cand.get("source") or cand.get("match_source") or "")
+        # M2-PLAN rule: reject unverified heuristic RETRY candidates
+        if stage == "RETRY" and "HEURISTIC" in source.upper():
+            diagnostics.append(
+                {
+                    "code": "RETRY_CANDIDATE_REJECTED",
+                    "message": f"Rejected unverified heuristic RETRY candidate: {cand.get('method') or cand}",
+                }
+            )
+            continue
+        if stage in STAGE_DEFAULT_BOUNDARIES and stage not in seen_stages:
+            seen_stages.add(stage)
+            verified_candidates.append(
+                {
+                    "stage": stage,
+                    "logical": "L1",
+                    "attempt": 1,
+                    "boundary_candidates": list(STAGE_DEFAULT_BOUNDARIES[stage]),
+                }
+            )
+
+    if not verified_candidates:
+        # Derive from M1 stage_comparison if stage_candidates list is empty/structured differently
+        sc_comp = program_analysis.get("stage_comparison") or {}
+        for stage in ("SEND_REQ", "READ_RESP", "RECOVER", "FOLLOWUP", "CONNECT"):
+            if stage in str(sc_comp):
+                verified_candidates.append(
+                    {
+                        "stage": stage,
+                        "logical": "L1",
+                        "attempt": 1,
+                        "boundary_candidates": list(STAGE_DEFAULT_BOUNDARIES[stage]),
+                    }
+                )
+
+    for vc in verified_candidates:
+        goals.extend(
+            generate_fallback_enum_goals(
+                [vc],
+                old_path_id=None,
+                new_path_id=None,
+                reason="M1_SLICE_FALLBACK_NO_PATH_SUMMARIES",
+                goal_counter=goal_counter,
+                max_goals=max_goals_per_stage,
+            )
+        )
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "old_version": program_analysis.get("old_version", {}),
+        "new_version": program_analysis.get("new_version", {}),
+        "path_summaries_sha256": None,
+        "runtime_states_sha256": sha256_json(runtime_states) if runtime_states else None,
+        "bounds": bounds,
+        "goals": goals,
+        "summary": compute_summary(goals),
+        "diagnostics": diagnostics,
+    }

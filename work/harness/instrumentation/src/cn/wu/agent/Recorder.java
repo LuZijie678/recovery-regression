@@ -2,12 +2,14 @@ package cn.wu.agent;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
@@ -26,6 +28,10 @@ public final class Recorder {
 
   private static final ThreadLocal<String> LOGICAL = new ThreadLocal<>();
   private static final Map<String, int[]> SEND_COUNT = new HashMap<>();
+  private static final IdentityHashMap<Object, String> OBJECT_IDS = new IdentityHashMap<>();
+  private static int nextObjectId = 1;
+  private static final int MAX_OBJECT_IDS = 4096;
+  private static final int MAX_STRING_LEN = 128;
 
   private Recorder() { }
 
@@ -105,6 +111,220 @@ public final class Recorder {
   /** 驱动侧标注（例如断言完成、进入下一阶段）。 */
   public static void marker(String name, String detail) {
     event(name, LOGICAL.get(), currentAttempt(LOGICAL.get()), detail);
+  }
+
+  /**
+   * M2 白名单字段/基本类型运行态快照采集。
+   * specs 格式：多条用 ';' 分隔，每条为 origin:fieldPath（如 THIS_FIELD:client.retryOnConnectionFailure）。
+   * 仅采集有限白名单字段，不序列化堆，不修改被测对象状态。
+   */
+  public static void snapshot(String stage, String ownerClass, String methodName, String desc,
+                              String specs, Object selfObj, Object arg0Obj) {
+    if (out == null || specs == null || specs.isEmpty()) return;
+    String logical = LOGICAL.get();
+    int attempt = currentAttempt(logical);
+    StringBuilder bindings = new StringBuilder(256);
+    bindings.append('[');
+    boolean first = true;
+    String[] items = specs.split(";");
+    for (String item : items) {
+      String trimmed = item.trim();
+      if (trimmed.isEmpty()) continue;
+      int colon = trimmed.indexOf(':');
+      if (colon <= 0) continue;
+      String origin = trimmed.substring(0, colon).trim();
+      String fieldPath = trimmed.substring(colon + 1).trim();
+      if (!first) bindings.append(',');
+      first = false;
+      appendBinding(bindings, origin, ownerClass, fieldPath, selfObj, arg0Obj);
+    }
+    bindings.append(']');
+    snapshotEvent(stage, logical, attempt, ownerClass, methodName, desc, bindings.toString());
+  }
+
+  private static void appendBinding(StringBuilder sb, String origin, String ownerClass,
+                                    String fieldPath, Object selfObj, Object arg0Obj) {
+    String resolvedOwner = ownerClass;
+    String jvmType = "Ljava/lang/Object;";
+    String valueKind = "UNKNOWN";
+    String valueJson = "null";
+    String objectId = null;
+
+    try {
+      Object root = null;
+      Class<?> staticOwner = null;
+      if ("THIS_FIELD".equals(origin)) {
+        root = selfObj;
+        if (root != null) resolvedOwner = root.getClass().getName();
+      } else if ("ARG_FIELD".equals(origin) || "ARG0_FIELD".equals(origin)) {
+        root = arg0Obj;
+        if (root != null) resolvedOwner = root.getClass().getName();
+      } else if ("STATIC_FIELD".equals(origin)) {
+        ClassLoader cl = selfObj != null ? selfObj.getClass().getClassLoader()
+            : (arg0Obj != null ? arg0Obj.getClass().getClassLoader() : Recorder.class.getClassLoader());
+        staticOwner = Class.forName(ownerClass, false, cl);
+      }
+
+      if ("@class".equals(fieldPath) || "@self".equals(fieldPath)) {
+        if (root == null) {
+          valueKind = "NULL";
+          valueJson = "null";
+        } else {
+          jvmType = descriptorOf(root.getClass());
+          valueKind = "@class".equals(fieldPath) ? "RUNTIME_TYPE" : "NON_NULL_REF";
+          valueJson = quote(root.getClass().getName());
+          objectId = objectIdOf(root);
+        }
+      } else {
+        String[] segments = fieldPath.split("\\.");
+        Object cur = root;
+        Class<?> curClass = staticOwner;
+        Field lastField = null;
+        boolean missing = false;
+        boolean hitNull = false;
+
+        for (int i = 0; i < segments.length && i < 4; i++) {
+          String seg = segments[i].trim();
+          if (seg.isEmpty()) continue;
+          if (i == 0 && staticOwner != null) {
+            lastField = findField(staticOwner, seg);
+            if (lastField == null) { missing = true; break; }
+            resolvedOwner = lastField.getDeclaringClass().getName();
+            jvmType = descriptorOf(lastField.getType());
+            cur = lastField.get(null);
+          } else {
+            if (cur == null) { hitNull = true; break; }
+            curClass = cur.getClass();
+            lastField = findField(curClass, seg);
+            if (lastField == null) { missing = true; break; }
+            resolvedOwner = lastField.getDeclaringClass().getName();
+            jvmType = descriptorOf(lastField.getType());
+            cur = lastField.get(cur);
+          }
+        }
+
+        if (missing) {
+          valueKind = "UNKNOWN";
+          valueJson = quote("FIELD_NOT_FOUND:" + fieldPath);
+        } else if (hitNull) {
+          valueKind = "NULL";
+          valueJson = "null";
+        } else if (cur == null) {
+          valueKind = "NULL";
+          valueJson = "null";
+        } else if (cur instanceof Boolean) {
+          valueKind = "BOOL";
+          valueJson = ((Boolean) cur).booleanValue() ? "true" : "false";
+        } else if (cur instanceof Integer || cur instanceof Short || cur instanceof Byte) {
+          valueKind = "INT";
+          valueJson = String.valueOf(((Number) cur).intValue());
+        } else if (cur instanceof Long) {
+          valueKind = "LONG";
+          valueJson = String.valueOf(((Long) cur).longValue());
+        } else if (cur instanceof String) {
+          String s = (String) cur;
+          if (s.length() > MAX_STRING_LEN) s = s.substring(0, MAX_STRING_LEN);
+          valueKind = "STRING_CONST";
+          valueJson = quote(s);
+        } else if (cur instanceof Enum<?>) {
+          valueKind = "STRING_CONST";
+          valueJson = quote(((Enum<?>) cur).name());
+        } else if (cur instanceof Class<?>) {
+          valueKind = "RUNTIME_TYPE";
+          valueJson = quote(((Class<?>) cur).getName());
+        } else {
+          valueKind = "NON_NULL_REF";
+          valueJson = quote(cur.getClass().getName());
+          objectId = objectIdOf(cur);
+        }
+      }
+    } catch (Throwable t) {
+      valueKind = "UNKNOWN";
+      valueJson = quote("CAPTURE_ERROR:" + t.getClass().getSimpleName());
+    }
+
+    sb.append("{\"origin\":").append(quote("ARG0_FIELD".equals(origin) ? "ARG_FIELD" : origin));
+    sb.append(",\"owner_class\":").append(quote(resolvedOwner));
+    sb.append(",\"field_name\":").append(quote(fieldPath));
+    sb.append(",\"jvm_type\":").append(quote(jvmType));
+    sb.append(",\"value_kind\":").append(quote(valueKind));
+    sb.append(",\"value\":").append(valueJson);
+    if (objectId != null) {
+      sb.append(",\"object_id\":").append(quote(objectId));
+    }
+    sb.append('}');
+  }
+
+  private static Field findField(Class<?> cls, String name) {
+    Class<?> cur = cls;
+    while (cur != null && cur != Object.class) {
+      try {
+        Field f = cur.getDeclaredField(name);
+        f.setAccessible(true);
+        return f;
+      } catch (NoSuchFieldException e) {
+        cur = cur.getSuperclass();
+      } catch (Throwable t) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  private static String descriptorOf(Class<?> c) {
+    if (c == boolean.class) return "Z";
+    if (c == int.class) return "I";
+    if (c == long.class) return "J";
+    if (c == short.class) return "S";
+    if (c == byte.class) return "B";
+    if (c == char.class) return "C";
+    if (c == float.class) return "F";
+    if (c == double.class) return "D";
+    if (c == void.class) return "V";
+    if (c.isArray()) return c.getName().replace('.', '/');
+    return "L" + c.getName().replace('.', '/') + ";";
+  }
+
+  private static synchronized String objectIdOf(Object obj) {
+    String id = OBJECT_IDS.get(obj);
+    if (id != null) return id;
+    if (OBJECT_IDS.size() >= MAX_OBJECT_IDS) {
+      return "obj-overflow";
+    }
+    id = "obj-" + (nextObjectId++);
+    OBJECT_IDS.put(obj, id);
+    return id;
+  }
+
+  private static synchronized void snapshotEvent(String stage, String logical, int attempt,
+                                                 String ownerClass, String methodName,
+                                                 String desc, String bindingsJson) {
+    if (out == null) return;
+    StringBuilder sb = new StringBuilder(320);
+    sb.append("{\"t\":").append(System.currentTimeMillis());
+    sb.append(",\"src\":\"agent\",\"run\":").append(quote(run));
+    sb.append(",\"ver\":").append(quote(ver));
+    sb.append(",\"ev\":\"STATE_SNAPSHOT\"");
+    sb.append(",\"stage\":").append(quote(stage));
+    sb.append(",\"logical\":").append(quote(logical == null ? "-" : logical));
+    sb.append(",\"attempt\":").append(attempt);
+    sb.append(",\"thread\":").append(quote(Thread.currentThread().getName()));
+    sb.append(",\"capture_location\":{\"class_name\":").append(quote(ownerClass));
+    sb.append(",\"method_name\":").append(quote(methodName));
+    sb.append(",\"descriptor\":").append(quote(desc)).append('}');
+    sb.append(",\"bindings\":").append(bindingsJson);
+    sb.append('}');
+    try {
+      out.write(sb.toString());
+      out.write('\n');
+      out.flush();
+    } catch (IOException e) {
+      // 记录失败不影响被测程序
+    }
+  }
+
+  private static String quote(String s) {
+    return "\"" + esc(s == null ? "" : s) + "\"";
   }
 
   private static int nextSend(String logical) {

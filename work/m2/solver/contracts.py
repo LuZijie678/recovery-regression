@@ -1,0 +1,189 @@
+"""M2 contract constants, schema validation, hashing, and relative-path helpers."""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+SCHEMA_VERSION = 1
+
+DEFAULT_BOUNDS: dict[str, int] = {
+    "max_sends": 3,
+    "max_call_depth": 4,
+    "max_paths_per_anchor": 200,
+    "smt_timeout_ms": 2000,
+}
+
+RUNTIME_STATE_SOURCES = {"AGENT_CAPTURE", "MOCK_FIXTURE"}
+SIDES = {"OLD", "NEW"}
+VALUE_KINDS = {
+    "BOOL",
+    "INT",
+    "LONG",
+    "NULL",
+    "NON_NULL_REF",
+    "STRING_CONST",
+    "RUNTIME_TYPE",
+    "UNKNOWN",
+}
+SYMBOL_ROLES = {"INPUT", "STATE", "FAULT_OUTCOME", "INTERNAL"}
+SYMBOL_SORTS = {"BOOL", "BV32", "BV64", "REF_NULLABLE", "TYPE", "FINITE_STRING"}
+SOLVER_STATUSES = {"SAT", "UNSAT", "UNKNOWN", "TIMEOUT", "NOT_SOLVED"}
+GENERATION_SOURCES = {"JOINT_SMT", "FALLBACK_ENUM"}
+FAULT_CATEGORIES = {"PROTOCOL_CHALLENGE", "NETWORK_FAULT"}
+FAULT_TYPES = {
+    "close_connection",
+    "withhold_response",
+    "reply_status",
+    "truncate_response",
+}
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def repo_relative_path(path: Path | str, base: Path | None = None) -> str:
+    """Return a POSIX relative path against base (default: repo root) without leaking local roots."""
+    root = (base or REPO_ROOT).resolve()
+    p = Path(path)
+    if not p.is_absolute():
+        return p.as_posix()
+    try:
+        return p.resolve().relative_to(root).as_posix()
+    except ValueError:
+        return p.name
+
+
+def load_json_auto(path: Path | str) -> dict[str, Any]:
+    """Load plain UTF-8 JSON or .json.gz."""
+    p = Path(path)
+    if p.suffix == ".gz":
+        with gzip.open(p, "rt", encoding="utf-8") as fh:
+            return json.load(fh)
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def dump_json(path: Path | str, payload: dict[str, Any]) -> None:
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def sha256_file(path: Path | str) -> str:
+    h = hashlib.sha256()
+    with Path(path).open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def sha256_json(payload: Any) -> str:
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def normalize_bounds(overrides: dict[str, Any] | None = None) -> dict[str, int]:
+    bounds = dict(DEFAULT_BOUNDS)
+    if overrides:
+        for key in DEFAULT_BOUNDS:
+            if key in overrides and overrides[key] is not None:
+                bounds[key] = int(overrides[key])
+    return bounds
+
+
+def validate_runtime_states(doc: dict[str, Any]) -> list[str]:
+    """Validate a runtime_states.json payload against M2-CONTRACT.md §1."""
+    errors: list[str] = []
+    if doc.get("schema_version") != SCHEMA_VERSION:
+        errors.append(f"schema_version must be {SCHEMA_VERSION}")
+    if doc.get("source") not in RUNTIME_STATE_SOURCES:
+        errors.append(f"source must be one of {sorted(RUNTIME_STATE_SOURCES)}")
+    for ver_key in ("old_version", "new_version"):
+        ver = doc.get(ver_key)
+        if not isinstance(ver, dict):
+            errors.append(f"{ver_key} must be an object")
+    if not isinstance(doc.get("seed_test_id"), str) or not doc["seed_test_id"]:
+        errors.append("seed_test_id must be a non-empty string")
+    states = doc.get("states")
+    if not isinstance(states, list):
+        errors.append("states must be a list")
+    else:
+        for idx, rec in enumerate(states):
+            if not isinstance(rec, dict):
+                errors.append(f"states[{idx}] must be an object")
+                continue
+            if rec.get("side") not in SIDES:
+                errors.append(f"states[{idx}].side must be OLD or NEW")
+            for k in ("logical", "stage"):
+                if not isinstance(rec.get(k), str) or not rec[k]:
+                    errors.append(f"states[{idx}].{k} must be a non-empty string")
+            if not isinstance(rec.get("attempt"), int):
+                errors.append(f"states[{idx}].attempt must be an int")
+            loc = rec.get("capture_location")
+            if not isinstance(loc, dict):
+                errors.append(f"states[{idx}].capture_location must be an object")
+            bindings = rec.get("bindings")
+            if not isinstance(bindings, list):
+                errors.append(f"states[{idx}].bindings must be a list")
+            else:
+                for b_idx, b in enumerate(bindings):
+                    if b.get("value_kind") not in VALUE_KINDS:
+                        errors.append(
+                            f"states[{idx}].bindings[{b_idx}].value_kind invalid: {b.get('value_kind')}"
+                        )
+    if not isinstance(doc.get("diagnostics"), list):
+        errors.append("diagnostics must be a list")
+    return errors
+
+
+def validate_path_summaries(doc: dict[str, Any]) -> list[str]:
+    """Validate a path_summaries.json payload against M2-CONTRACT.md §2."""
+    errors: list[str] = []
+    if doc.get("schema_version") != SCHEMA_VERSION:
+        errors.append(f"schema_version must be {SCHEMA_VERSION}")
+    sides = doc.get("sides")
+    if not isinstance(sides, dict):
+        errors.append("sides must be an object with old and new")
+    else:
+        for side_key in ("old", "new"):
+            side_obj = sides.get(side_key)
+            if not isinstance(side_obj, dict) or not isinstance(side_obj.get("anchors"), list):
+                errors.append(f"sides.{side_key}.anchors must be a list")
+    if not isinstance(doc.get("diagnostics"), list):
+        errors.append("diagnostics must be a list")
+    return errors
+
+
+def validate_test_goals(doc: dict[str, Any]) -> list[str]:
+    """Validate a test_goals.json payload against M2-CONTRACT.md §3."""
+    errors: list[str] = []
+    if doc.get("schema_version") != SCHEMA_VERSION:
+        errors.append(f"schema_version must be {SCHEMA_VERSION}")
+    for key in ("old_version", "new_version", "bounds", "summary"):
+        if not isinstance(doc.get(key), dict):
+            errors.append(f"{key} must be an object")
+    goals = doc.get("goals")
+    if not isinstance(goals, list):
+        errors.append("goals must be a list")
+    else:
+        for idx, g in enumerate(goals):
+            if not isinstance(g, dict):
+                errors.append(f"goals[{idx}] must be an object")
+                continue
+            if not g.get("goal_id"):
+                errors.append(f"goals[{idx}].goal_id missing")
+            if g.get("solver_status") not in SOLVER_STATUSES:
+                errors.append(f"goals[{idx}].solver_status invalid: {g.get('solver_status')}")
+            if g.get("generation_source") not in GENERATION_SOURCES:
+                errors.append(
+                    f"goals[{idx}].generation_source invalid: {g.get('generation_source')}"
+                )
+            if g.get("fault_category") is not None and g.get("fault_category") not in FAULT_CATEGORIES:
+                errors.append(
+                    f"goals[{idx}].fault_category invalid: {g.get('fault_category')}"
+                )
+    if not isinstance(doc.get("diagnostics"), list):
+        errors.append("diagnostics must be a list")
+    return errors

@@ -1,0 +1,19 @@
+# M2 whitelisted state capture spec for OkHttp 2.7.5
+# Format: STAGE|internal/Class|method|descriptor|origin|fieldPath
+SEND_REQ|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.retryOnConnectionFailure
+SEND_REQ|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.readTimeout
+SEND_REQ|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.connectTimeout
+SEND_REQ|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.proxy
+SEND_REQ|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.authenticator
+SEND_REQ|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|userRequest.method
+SEND_REQ|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|forWebSocket
+SEND_REQ|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|bufferRequestBody
+SEND_REQ|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|streamAllocation
+SEND_REQ|com/squareup/okhttp/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|streamAllocation.canceled
+FOLLOWUP|com/squareup/okhttp/internal/http/HttpEngine|followUpRequest|()Lcom/squareup/okhttp/Request;|THIS_FIELD|userResponse.code
+FOLLOWUP|com/squareup/okhttp/internal/http/HttpEngine|followUpRequest|()Lcom/squareup/okhttp/Request;|THIS_FIELD|userRequest.method
+FOLLOWUP|com/squareup/okhttp/internal/http/HttpEngine|followUpRequest|()Lcom/squareup/okhttp/Request;|THIS_FIELD|client.followRedirects
+RECOVER|com/squareup/okhttp/internal/http/HttpEngine|recover|(Ljava/io/IOException;Lokio/Sink;)Lcom/squareup/okhttp/internal/http/HttpEngine;|THIS_FIELD|client.retryOnConnectionFailure
+RECOVER|com/squareup/okhttp/internal/http/HttpEngine|recover|(Ljava/io/IOException;Lokio/Sink;)Lcom/squareup/okhttp/internal/http/HttpEngine;|ARG0_FIELD|@class
+RECOVER|com/squareup/okhttp/internal/http/HttpEngine|recover|(Lcom/squareup/okhttp/internal/http/RouteException;)Lcom/squareup/okhttp/internal/http/HttpEngine;|THIS_FIELD|client.retryOnConnectionFailure
+RECOVER|com/squareup/okhttp/internal/http/HttpEngine|recover|(Lcom/squareup/okhttp/internal/http/RouteException;)Lcom/squareup/okhttp/internal/http/HttpEngine;|ARG0_FIELD|@class
