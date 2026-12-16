@@ -241,6 +241,8 @@ def build_fault_relation_z3(
     fault: FaultCandidateVars,
     side_fault_entries: list[SymbolEntry],
     side_timeout_entries: list[SymbolEntry],
+    *,
+    captured_read_timeout_ms: int | None = None,
 ) -> list[z3.BoolRef]:
     """Encode R_i(s_i, F, z_i) relating physical fault F to side-i fault outcome symbols z_i."""
     constraints: list[z3.BoolRef] = []
@@ -249,8 +251,13 @@ def build_fault_relation_z3(
     if fault.fault_type == "withhold_response":
         assert fault.delay_ms_var is not None
         delay = fault.delay_ms_var
-        constraints.append(delay >= z3.BitVecVal(500, 32))
-        constraints.append(delay <= z3.BitVecVal(10000, 32))
+        min_delay = 500
+        max_delay = 10000
+        if captured_read_timeout_ms is not None and captured_read_timeout_ms > 0:
+            min_delay = max(min_delay, captured_read_timeout_ms + 750)
+            max_delay = max(max_delay, min_delay + 2000)
+        constraints.append(delay >= z3.BitVecVal(min_delay, 32))
+        constraints.append(delay <= z3.BitVecVal(max_delay, 32))
         # Physical timing requirement: delay_ms > read_timeout_ms (+ safety margin).
         for t_entry in side_timeout_entries:
             t_var = t_entry.z3_var

@@ -3,11 +3,11 @@
   "source": "AGENT_CAPTURE",
   "old_version": {
     "commit_sha": "c9ad163e92fe252f23b743d694f68967a29eae7c",
-    "jar_sha256": "ac83d8057edfec80756c9721191691e1ded14f7256b9f446489a78b8ad35bd2e"
+    "jar_sha256": "5719ff889cdca42cf4ccc28bc696c3e84a3fb628a0da62d307a95fb6bc1bd366"
   },
   "new_version": {
     "commit_sha": "51e4e39842596ece3d0d2c327911a7702607cb3e",
-    "jar_sha256": "b08c83910d053e5bc7f3bf02f34b1ea92a704a032260766de283a53422d7393b"
+    "jar_sha256": "3bde90be0bfefd00941bccae32a3a2796dbab22a0fea16e1425fd5af89d791de"
   },
   "seed_test_id": "harness:C1CommitDriver:fix:normal",
   "states": [

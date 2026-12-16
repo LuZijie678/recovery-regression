@@ -18,6 +18,10 @@ PARENT = {
     "java.net.UnknownHostException": "java.io.IOException",
     "java.net.NoRouteToHostException": "java.net.SocketException",
     "javax.net.ssl.SSLException": "java.io.IOException",
+    "javax.net.ssl.SSLHandshakeException": "javax.net.ssl.SSLException",
+    "javax.net.ssl.SSLPeerUnverifiedException": "javax.net.ssl.SSLException",
+    "java.security.GeneralSecurityException": "java.lang.Exception",
+    "java.security.cert.CertificateException": "java.security.GeneralSecurityException",
 }
 
 

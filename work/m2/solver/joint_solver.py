@@ -279,6 +279,71 @@ def _is_timeout_symbol(entry: SymbolEntry) -> bool:
     return entry.sort in ("BV32", "BV64") and ("read_timeout" in low or "readtimeout" in low)
 
 
+def _captured_read_timeout_ms(
+    state_index: dict[tuple[str, str], list[dict[str, Any]]],
+) -> int | None:
+    """Return max positive captured client.readTimeout (ms) across sides if available."""
+    vals: list[int] = []
+    for side in ("OLD", "NEW"):
+        for b in state_index.get((side, "*"), []):
+            fname = str(b.get("field_name", "")).lower()
+            if ("readtimeout" in fname or "read_timeout" in fname) and b.get("value_kind") in ("INT", "LONG"):
+                v = b.get("value")
+                if isinstance(v, int) and v > 0:
+                    vals.append(v)
+    return max(vals) if vals else None
+
+
+def _refine_compact_withhold_model(
+    solver: z3.Solver,
+    fault: FaultCandidateVars,
+    timeout_entries: list[SymbolEntry],
+    captured_rt: int | None,
+    fallback_model: z3.ModelRef,
+) -> z3.ModelRef:
+    """Prefer a compact delay_ms aligned with captured readTimeout while preserving completeness."""
+    if fault.fault_type != "withhold_response" or fault.delay_ms_var is None:
+        return fallback_model
+    delay = fault.delay_ms_var
+    pref_rt = captured_rt if (captured_rt is not None and captured_rt > 0) else 250
+    input_timeouts = [e for e in timeout_entries if e.role == "INPUT"]
+
+    # Attempt 1: align controllable readTimeout inputs to captured_rt and set compact delay = rt + 750
+    solver.push()
+    for e in input_timeouts:
+        w = e.z3_var.size()
+        solver.add(e.z3_var == z3.BitVecVal(pref_rt, w))
+    if input_timeouts:
+        first_t = input_timeouts[0].z3_var
+        if first_t.size() == 64:
+            solver.add(z3.SignExt(32, delay) == first_t + z3.BitVecVal(750, 64))
+        else:
+            solver.add(delay == first_t + z3.BitVecVal(750, 32))
+    else:
+        solver.add(delay == z3.BitVecVal(max(1000, pref_rt + 750), 32))
+    if solver.check() == z3.sat:
+        refined = solver.model()
+        solver.pop()
+        return refined
+    solver.pop()
+
+    # Attempt 2: keep path's own timeout constraint, only tighten delay = timeout + 750
+    if timeout_entries:
+        solver.push()
+        first_t = timeout_entries[0].z3_var
+        if first_t.size() == 64:
+            solver.add(z3.SignExt(32, delay) == first_t + z3.BitVecVal(750, 64))
+        else:
+            solver.add(delay == first_t + z3.BitVecVal(750, 32))
+        if solver.check() == z3.sat:
+            refined = solver.model()
+            solver.pop()
+            return refined
+        solver.pop()
+
+    return fallback_model
+
+
 def _solve_path_pair(
     old_path: dict[str, Any],
     new_path: dict[str, Any],
@@ -488,17 +553,29 @@ def _solve_path_pair(
         # Scope fault entries to the hook's declared symbol if specified, else all side FAULT_OUTCOME symbols
         o_f_entries = _filter_fault_entries(old_fault_entries, point.old_fault_symbol, "old__")
         n_f_entries = _filter_fault_entries(new_fault_entries, point.new_fault_symbol, "new__")
+        captured_rt = _captured_read_timeout_ms(state_index)
+        all_timeout_entries = list(
+            {e.name: e for e in (old_timeout_entries + new_timeout_entries)}.values()
+        )
 
         for fault in fault_cands:
             solver.push()
-            r0 = build_fault_relation_z3(env, fault, o_f_entries, old_timeout_entries)
-            r1 = build_fault_relation_z3(env, fault, n_f_entries, new_timeout_entries)
+            r0 = build_fault_relation_z3(
+                env, fault, o_f_entries, old_timeout_entries, captured_read_timeout_ms=captured_rt
+            )
+            r1 = build_fault_relation_z3(
+                env, fault, n_f_entries, new_timeout_entries, captured_read_timeout_ms=captured_rt
+            )
             for c in r0 + r1:
                 solver.add(c)
 
             check_res = solver.check()
             if check_res == z3.sat:
                 model = solver.model()
+                if not has_conservative_unknown:
+                    model = _refine_compact_withhold_model(
+                        solver, fault, all_timeout_entries, captured_rt, model
+                    )
                 solver.pop()
                 if has_conservative_unknown:
                     if best_non_sat_status != "TIMEOUT":

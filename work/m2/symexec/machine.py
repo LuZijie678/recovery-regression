@@ -128,6 +128,8 @@ class Machine:
         if role not in ("INPUT", "INTERNAL", "FAULT_OUTCOME") or not sort_of(t):
             return self.unknown(s, "UNSUPPORTED_EXPR", t)
         if "value" in spec:
+            if spec["value"] is None and sort_of(t) == "REF_NULLABLE":
+                return dict(op="null")
             return const(spec["value"], "ARRAY" if t.endswith("[]") else sort_of(t))
         sym = s.symbol(spec.get("name", "p"+str(i)), role, sort_of(t), origin)
         if role == "INTERNAL":
@@ -217,7 +219,7 @@ class Machine:
                         return instance(a, x["target"])
             elif k == "neg" and typ(a, s.symbols) in WIDTH:
                 return binary("-", const(0, typ(a, s.symbols)), a, s.symbols)
-            elif k == "cast" and (t == x["arg"]["type"] or subtype(x["arg"]["type"], t)
+            elif k == "cast" and (a["op"] == "null" or t == x["arg"]["type"] or subtype(x["arg"]["type"], t)
                                   or (t == "int" and x["arg"]["type"] in ("byte", "short", "char"))):
                 return a
             elif k == "length" and a.get("sort") == "ARRAY":
@@ -405,6 +407,9 @@ class Machine:
                 if value is not None:
                     if value["op"] in ("const", "null") and value.get("sort") != "ARRAY":
                         self.effect(s, dict(kind="RETURN_VALUE", value=value))
+                    elif value["op"] == "object" and value.get("type_name"):
+                        self.effect(s, dict(kind="RETURN_VALUE",
+                                            value=dict(op="object", type_name=value["type_name"])))
                     else:
                         self.problem(s, "SYMBOLIC_RETURN")
                 self.results.append(s)

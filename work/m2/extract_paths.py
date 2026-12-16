@@ -175,7 +175,7 @@ def make_path(state, graph, limits, status):
     nodes = trace_nodes(state, graph)
     inherited = sorted({code for n in nodes for code in limits.get(n, ())})
     cuts = list(state.limits) + inherited
-    if status == "FEASIBLE" and cuts:
+    if status == "FEASIBLE" and state.limits:
         status = "UNKNOWN"
     if "SMT_TIMEOUT" in cuts:
         status = "TIMEOUT"

@@ -53,6 +53,8 @@ class TestFaultModelAndJointSolver(unittest.TestCase):
         self.assertEqual(len(c1_sat), 1)
         self.assertEqual(c1_sat[0]["fault_plan"]["fault_type"], "withhold_response")
         self.assertEqual(c1_sat[0]["fault_category"], "NETWORK_FAULT")
+        self.assertEqual(c1_sat[0]["shared_inputs"]["u_read_timeout_ms"], 250)
+        self.assertEqual(c1_sat[0]["fault_plan"]["delay_ms"], 1000)
         self.assertGreaterEqual(
             c1_sat[0]["fault_plan"]["delay_ms"],
             c1_sat[0]["shared_inputs"]["u_read_timeout_ms"] + 500,

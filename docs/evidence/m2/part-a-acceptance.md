@@ -37,8 +37,11 @@
 2. **C2 连接故障与 C4 407 代理驱动实机回放**（完整机器可读记录见 [checkpoint3-replay-matrix.json](checkpoint3-replay-matrix.json) 与 [runtime_states_c4_275_320.json](runtime_states_c4_275_320.json)）：
    - `C4`（`PROTOCOL_CHALLENGE`，407）：`2.7.5 → 3.2.0` 注入激活且跨版本差异命中（2.7.5 调用 `proxy` 认证器重试成功；3.2.0 复现误调 `origin` 认证器的真实回归）。
    - `C2`（`NETWORK_FAULT`，`during_connect`）：`2.7.5 → 3.2.0` 通过客户端 `CONNECT` + `RECOVER_EXCEPTION` 确认注入激活，两版均成功切换至备用路由（对照案例，`observed_diff_matched: false`）。
-3. **两组真实 OkHttp 历史提交（`3b44fa37` / `51e4e398`）提交级 JAR 采样、A+B 联调与实机回放**：
+3. **两组真实 OkHttp 历史提交（`3b44fa37` / `51e4e398`）全自动 M1 → B → A → 提交级 JAR 实机回放闭环**（机器可读证据见 [history-joint-smt-replay.json](history-joint-smt-replay.json)）：
    - 使用 `C1CommitDriver` 与 `okhttp-history.states` 在提交级 JAR 上实机采集零缺失快照：[runtime_states_history_introduce.json](runtime_states_history_introduce.json) 与 [runtime_states_history_fix.json](runtime_states_history_fix.json)（与 M1 提交级 JAR SHA-256 精确匹配）。
-   - 使用 [okhttp_history_model.json](../../../work/m2/fixtures/okhttp_history_model.json) 运行 `solve_paths.py` 自动驱动 B 侧 `extract_paths.py`：`HttpEngine#recover → StreamAllocation#recover` 路径上已消除全部 `STATE_MISSING` 与 `UNKNOWN_CALL`，仅余 B 侧两条 Jimple 表达式未支持（`cast:RetryableSink` 与空参数 `instanceof:boolean`）按契约保守记为 `UNKNOWN`。
-   - 直接在提交级 JAR 上执行实机回放（`verify_goal_on_jars`）：`introduce`（`00c9db7859 → 3b44fa3767`）实机复现 `old=1 次请求 PASS` vs `new=2 次请求 FAIL`；`fix`（`c9ad163e92 → 51e4e39842`）实机复现 `old=2 次请求 FAIL` vs `new=1 次请求 PASS`。
+   - 修复了 B 侧 `terms.py`（补齐 `SSLHandshakeException` / `SSLPeerUnverifiedException` / `CertificateException` 子类闭包）、`machine.py`（`null` 常量参数、`null` 向下转型与新建对象返回值）和 `extract_paths.py`（单路径 M2 可达性与 M1 静态切片截断留痕解耦），以及 A 侧 `withhold_response` 超时对齐与紧凑延迟收敛（对齐 `readTimeout=250ms` 后收敛至 `delay_ms=1000ms`）。
+   - 直接从两组真实历史提交字节码经 `solve_paths.py → extract_paths.py` 自动求解出 **`JOINT_SMT` `SAT`** 并提交级 JAR 实机回放命中：
+     - `introduce`（`00c9db7859 → 3b44fa3767`）：`sat=4, unsat=54, no_corresp=35140, unknown=0, fallback=0`；求解目标 `G22380`（`SEND_REQUEST differs: old=0 vs new=1`，`withhold_response`, `delay_ms=1000`），实机回放 `OLD=1 次请求 PASS` vs `NEW=2 次请求 FAIL`。
+     - `fix`（`c9ad163e92 → 51e4e39842`）：`sat=4, unsat=151, no_corresp=50301, unknown=0, fallback=0`；求解目标 `G36034`（`SEND_REQUEST differs: old=1 vs new=0`，`withhold_response`, `delay_ms=1000`），实机回放 `OLD=2 次请求 FAIL` vs `NEW=1 次请求 PASS`。
+
 
