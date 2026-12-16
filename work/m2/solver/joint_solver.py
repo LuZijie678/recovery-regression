@@ -687,20 +687,33 @@ def generate_fallback_enum_goals(
     reason: str,
     goal_counter: list[int],
     max_goals: int = 6,
+    global_seen: set[tuple[str, int, str, str, int | None]] | None = None,
 ) -> list[dict[str, Any]]:
     """Controlled slice-level fallback fault enumeration (explicitly marked FALLBACK_ENUM)."""
     goals: list[dict[str, Any]] = []
-    seen: set[tuple[str, int, str, str, int | None]] = set()
+    seen = global_seen if global_seen is not None else set()
 
     for sc in stage_candidates:
-        if sc.get("rejected") or sc.get("status") == "REJECTED":
+        if (
+            sc.get("rejected")
+            or sc.get("status") in ("REJECTED", "NO_CORRESPONDENCE")
+        ):
             continue
-        stage = str(sc.get("stage") or "READ_RESP")
+        raw_stage = sc.get("stage")
+        if not raw_stage or not isinstance(raw_stage, str):
+            continue
+        stage = raw_stage.strip().upper()
+        if not stage or stage == "NONE":
+            continue
         logical = str(sc.get("logical") or "L1")
         attempt = int(sc.get("attempt") or 1)
-        boundaries = sc.get("boundary_candidates") or list(
-            STAGE_DEFAULT_BOUNDARIES.get(stage, ("after_request_body_read",))
-        )
+        explicit_bounds = sc.get("boundary_candidates")
+        if isinstance(explicit_bounds, list) and explicit_bounds:
+            boundaries = [str(b) for b in explicit_bounds]
+        else:
+            boundaries = list(STAGE_DEFAULT_BOUNDARIES.get(stage, ()))
+        if not boundaries:
+            continue
         for boundary in boundaries:
             for fault in candidate_faults_for_boundary(str(boundary), include_reserved=False):
                 key = (logical, attempt, str(boundary), fault.fault_type, fault.status_code)
@@ -832,6 +845,7 @@ def solve_path_summaries(
     new_anchors = list((sides.get("new") or {}).get("anchors") or [])
 
     anchor_pairs, unmatched_anchors = _pair_anchors(old_anchors, new_anchors)
+    fallback_seen: set[tuple[str, int, str, str, int | None]] = set()
 
     for old_anchor, new_anchor in anchor_pairs:
         old_paths = list(old_anchor.get("paths") or [])[: bounds["max_paths_per_anchor"]]
@@ -875,6 +889,7 @@ def solve_path_summaries(
                 new_path_id=new_paths[0].get("path_id") if new_paths else None,
                 reason=f"ANCHOR_STATUS:{','.join(sorted(statuses))}",
                 goal_counter=goal_counter,
+                global_seen=fallback_seen,
             )
             goals.extend(fb_goals)
 
@@ -901,6 +916,7 @@ def solve_path_summaries(
                 reason=f"SINGLE_SIDE_{side_label}",
                 goal_counter=goal_counter,
                 max_goals=3,
+                global_seen=fallback_seen,
             )
             goals.extend(fb_goals)
 
@@ -1008,6 +1024,7 @@ def fallback_from_m1_analysis(
                     }
                 )
 
+    fallback_seen: set[tuple[str, int, str, str, int | None]] = set()
     for vc in verified_candidates:
         goals.extend(
             generate_fallback_enum_goals(
@@ -1017,6 +1034,7 @@ def fallback_from_m1_analysis(
                 reason="M1_SLICE_FALLBACK_NO_PATH_SUMMARIES",
                 goal_counter=goal_counter,
                 max_goals=max_goals_per_stage,
+                global_seen=fallback_seen,
             )
         )
 

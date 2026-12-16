@@ -38,6 +38,8 @@ BUILTIN_SUPERTYPES: dict[str, tuple[str, ...]] = {
     "java.lang.RuntimeException": ("java.lang.Exception",),
     "java.lang.NullPointerException": ("java.lang.RuntimeException",),
     "java.lang.IllegalStateException": ("java.lang.RuntimeException",),
+    "org.apache.hc.core5.http.HttpException": ("java.lang.Exception",),
+    "org.apache.hc.client5.http.impl.TunnelRefusedException": ("org.apache.hc.core5.http.HttpException",),
 }
 
 

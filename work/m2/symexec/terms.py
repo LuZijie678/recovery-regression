@@ -22,6 +22,8 @@ PARENT = {
     "javax.net.ssl.SSLPeerUnverifiedException": "javax.net.ssl.SSLException",
     "java.security.GeneralSecurityException": "java.lang.Exception",
     "java.security.cert.CertificateException": "java.security.GeneralSecurityException",
+    "org.apache.hc.core5.http.HttpException": "java.lang.Exception",
+    "org.apache.hc.client5.http.impl.TunnelRefusedException": "org.apache.hc.core5.http.HttpException",
 }
 
 

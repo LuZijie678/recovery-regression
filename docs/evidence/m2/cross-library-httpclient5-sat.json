@@ -1,0 +1,462 @@
+{
+  "schema_version": 1,
+  "library": "apache-httpclient5",
+  "pair": "5.1.2 -> 5.1.3",
+  "old_version": {
+    "commit_sha": "67fe69e17e5a4aab8db51ed74cbe8b4c0656e64e",
+    "jar_sha256": "ba802956feb014156aa0e3d245aca73465d5e4c0033f718afd227e73c3f638ab",
+    "source_tree_sha256": "5a6aef1d90f4f691e7b0bd3da631525988b01fa4464b9b40f58d82205a1bbc9d",
+    "build_source": "build_library_snapshot.py with javac --release 8 -g -proc:none; httpclient5 main Java sources",
+    "jdk": "javac 17.0.21",
+    "adaptation": [
+      "Compile httpclient5/src/main/java main Java sources.",
+      "Package class files from the selected main source roots for bytecode analysis."
+    ]
+  },
+  "new_version": {
+    "commit_sha": "64d662d831408a1c3f82707d97749b0e5bdfa00e",
+    "jar_sha256": "8e6967d91b2f86d6f6713355359e3a9b89fe675827a6e3316bf20ec60f0a8039",
+    "source_tree_sha256": "c5db409b5d804cb74ad6b90b883deda126dbf3e2e26655446b81dfbbf7eeb174",
+    "build_source": "build_library_snapshot.py with javac --release 8 -g -proc:none; httpclient5 main Java sources",
+    "jdk": "javac 17.0.21",
+    "adaptation": [
+      "Compile httpclient5/src/main/java main Java sources.",
+      "Package class files from the selected main source roots for bytecode analysis."
+    ]
+  },
+  "bounds": {
+    "max_sends": 3,
+    "max_call_depth": 4,
+    "max_paths_per_anchor": 8,
+    "smt_timeout_ms": 2000
+  },
+  "summary": {
+    "total_goal_pairs": 58718,
+    "sat_count": 3150,
+    "unsat_count": 1664,
+    "unknown_count": 0,
+    "timeout_count": 0,
+    "not_solved_count": 53904,
+    "no_correspondence_count": 53904,
+    "joint_smt_count": 58718,
+    "fallback_enum_count": 0,
+    "by_fault_category": {
+      "PROTOCOL_CHALLENGE": {
+        "total": 2714,
+        "sat": 1050,
+        "fallback_enum": 0
+      },
+      "NETWORK_FAULT": {
+        "total": 2100,
+        "sat": 2100,
+        "fallback_enum": 0
+      }
+    },
+    "sat_executed_count": 0,
+    "sat_execution_failed_count": 0,
+    "sat_execution_failed_rate": null,
+    "failure_attribution_counts": {}
+  },
+  "sat_goals_sample": [
+    {
+      "goal_id": "G0005",
+      "old_path_id": "old-2677-2",
+      "new_path_id": "new-2691-2",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'consume_response_entity'}, {'action': 'disconnect_endpoint'}] vs new=[{'action': 'disconnect_endpoint'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "PROTOCOL_CHALLENGE",
+      "shared_inputs": {
+        "u_exchange_id": "ex-1"
+      },
+      "setup_hints": [
+        "configure_http_proxy",
+        "configure_proxy_authenticator"
+      ],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "request_received"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 407,
+        "headers": {
+          "Proxy-Authenticate": "Basic realm=\"harness\""
+        }
+      },
+      "cutoffs": [
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF",
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF"
+      ]
+    },
+    {
+      "goal_id": "G0006",
+      "old_path_id": "old-2677-2",
+      "new_path_id": "new-2691-2",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'consume_response_entity'}, {'action': 'disconnect_endpoint'}] vs new=[{'action': 'disconnect_endpoint'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {
+        "u_exchange_id": "ex-1"
+      },
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "request_received"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 408,
+        "headers": {}
+      },
+      "cutoffs": [
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF",
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF"
+      ]
+    },
+    {
+      "goal_id": "G0007",
+      "old_path_id": "old-2677-2",
+      "new_path_id": "new-2691-2",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'consume_response_entity'}, {'action': 'disconnect_endpoint'}] vs new=[{'action': 'disconnect_endpoint'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {
+        "u_exchange_id": "ex-1"
+      },
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "request_received"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 503,
+        "headers": {}
+      },
+      "cutoffs": [
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF",
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF"
+      ]
+    },
+    {
+      "goal_id": "G0008",
+      "old_path_id": "old-2677-2",
+      "new_path_id": "new-2691-2",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'consume_response_entity'}, {'action': 'disconnect_endpoint'}] vs new=[{'action': 'disconnect_endpoint'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "PROTOCOL_CHALLENGE",
+      "shared_inputs": {
+        "u_exchange_id": "ex-1"
+      },
+      "setup_hints": [
+        "configure_http_proxy",
+        "configure_proxy_authenticator"
+      ],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 407,
+        "headers": {
+          "Proxy-Authenticate": "Basic realm=\"harness\""
+        }
+      },
+      "cutoffs": [
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF",
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF"
+      ]
+    },
+    {
+      "goal_id": "G0009",
+      "old_path_id": "old-2677-2",
+      "new_path_id": "new-2691-2",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'consume_response_entity'}, {'action': 'disconnect_endpoint'}] vs new=[{'action': 'disconnect_endpoint'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {
+        "u_exchange_id": "ex-1"
+      },
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 408,
+        "headers": {}
+      },
+      "cutoffs": [
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF",
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF"
+      ]
+    },
+    {
+      "goal_id": "G0010",
+      "old_path_id": "old-2677-2",
+      "new_path_id": "new-2691-2",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'consume_response_entity'}, {'action': 'disconnect_endpoint'}] vs new=[{'action': 'disconnect_endpoint'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {
+        "u_exchange_id": "ex-1"
+      },
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 503,
+        "headers": {}
+      },
+      "cutoffs": [
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF",
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF"
+      ]
+    },
+    {
+      "goal_id": "G0018",
+      "old_path_id": "old-2677-2",
+      "new_path_id": "new-2694-2",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'consume_response_entity'}, {'action': 'disconnect_endpoint'}] vs new=[{'action': 'disconnect_endpoint'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "PROTOCOL_CHALLENGE",
+      "shared_inputs": {
+        "u_exchange_id": "ex-1"
+      },
+      "setup_hints": [
+        "configure_http_proxy",
+        "configure_proxy_authenticator"
+      ],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "request_received"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 407,
+        "headers": {
+          "Proxy-Authenticate": "Basic realm=\"harness\""
+        }
+      },
+      "cutoffs": [
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF",
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF"
+      ]
+    },
+    {
+      "goal_id": "G0019",
+      "old_path_id": "old-2677-2",
+      "new_path_id": "new-2694-2",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'consume_response_entity'}, {'action': 'disconnect_endpoint'}] vs new=[{'action': 'disconnect_endpoint'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {
+        "u_exchange_id": "ex-1"
+      },
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "request_received"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 408,
+        "headers": {}
+      },
+      "cutoffs": [
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF",
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF"
+      ]
+    },
+    {
+      "goal_id": "G0020",
+      "old_path_id": "old-2677-2",
+      "new_path_id": "new-2694-2",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'consume_response_entity'}, {'action': 'disconnect_endpoint'}] vs new=[{'action': 'disconnect_endpoint'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "NETWORK_FAULT",
+      "shared_inputs": {
+        "u_exchange_id": "ex-1"
+      },
+      "setup_hints": [],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "request_received"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 503,
+        "headers": {}
+      },
+      "cutoffs": [
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF",
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF"
+      ]
+    },
+    {
+      "goal_id": "G0021",
+      "old_path_id": "old-2677-2",
+      "new_path_id": "new-2694-2",
+      "observed_difference": {
+        "category": "RESOURCE_RELEASE",
+        "description": "RESOURCE_OP differs: old=[{'action': 'consume_response_entity'}, {'action': 'disconnect_endpoint'}] vs new=[{'action': 'disconnect_endpoint'}]"
+      },
+      "solver_status": "SAT",
+      "generation_source": "JOINT_SMT",
+      "fault_category": "PROTOCOL_CHALLENGE",
+      "shared_inputs": {
+        "u_exchange_id": "ex-1"
+      },
+      "setup_hints": [
+        "configure_http_proxy",
+        "configure_proxy_authenticator"
+      ],
+      "injection_point": {
+        "logical": "L1",
+        "attempt": 1,
+        "boundary": "after_request_body_read"
+      },
+      "fault_plan": {
+        "fault_type": "reply_status",
+        "max_activations": 1,
+        "subsequent_response": 200,
+        "status": 407,
+        "headers": {
+          "Proxy-Authenticate": "Basic realm=\"harness\""
+        }
+      },
+      "cutoffs": [
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF",
+        "CALL_TARGET_INCOMPLETE",
+        "DEPTH_CUTOFF_SUMMARY",
+        "HEAP_SCOPE_LIMIT",
+        "M1_DEPTH_CUTOFF"
+      ]
+    }
+  ]
+}

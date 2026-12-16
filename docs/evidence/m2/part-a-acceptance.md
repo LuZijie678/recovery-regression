@@ -43,5 +43,9 @@
    - 直接从两组真实历史提交字节码经 `solve_paths.py → extract_paths.py` 自动求解出 **`JOINT_SMT` `SAT`** 并提交级 JAR 实机回放命中：
      - `introduce`（`00c9db7859 → 3b44fa3767`）：`sat=4, unsat=54, no_corresp=35140, unknown=0, fallback=0`；求解目标 `G22380`（`SEND_REQUEST differs: old=0 vs new=1`，`withhold_response`, `delay_ms=1000`），实机回放 `OLD=1 次请求 PASS` vs `NEW=2 次请求 FAIL`。
      - `fix`（`c9ad163e92 → 51e4e39842`）：`sat=4, unsat=151, no_corresp=50301, unknown=0, fallback=0`；求解目标 `G36034`（`SEND_REQUEST differs: old=1 vs new=0`，`withhold_response`, `delay_ms=1000`），实机回放 `OLD=2 次请求 FAIL` vs `NEW=1 次请求 PASS`。
+4. **跨库盲测样本核验（OkHttp 3.14 / Apache HttpClient 5.1 / Apache HttpClient 4.5）**：
+   - 修复了 `FALLBACK_ENUM` 跨锚点对全局去重与空阶段/`NO_CORRESPONDENCE` 过滤（`httpclient 4.5.11→4.5.12` 的重复枚举从 `23,820` 收敛至 `6` 条；阴性对照 `httpclient 4.5.8→4.5.9` 为 `0` 条），以及 `extract_paths.py` 自动识别 `.assets/work/jars/blind/` 依赖。
+   - 在 **Apache HttpClient 5 (`5.1.2 → 5.1.3`)** 上提供中立库 I/O 模型 [httpclient5_connect_model.json](../../../work/m2/fixtures/httpclient5_connect_model.json) 与 [httpclient5_runtime_states.json](../../../work/m2/fixtures/httpclient5_runtime_states.json)，自动从字节码求解出 `ConnectExec#createTunnelToTarget` 的 `PROTOCOL_CHALLENGE (407)` 与 `NETWORK_FAULT (408/503)` `RESOURCE_RELEASE` 差异（`OLD`: `consume_response_entity + disconnect_endpoint` vs `NEW`: 仅 `disconnect_endpoint`，详见 [cross-library-httpclient5-sat.json](cross-library-httpclient5-sat.json)）。
+
 
 

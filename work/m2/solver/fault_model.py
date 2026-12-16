@@ -61,6 +61,7 @@ STAGE_DEFAULT_BOUNDARIES: dict[str, tuple[str, ...]] = {
     "SEND_REQ": ("request_received", "after_request_body_read"),
     "READ_RESP": ("after_request_body_read", "during_response_body", "request_received"),
     "RECOVER": ("after_request_body_read", "during_connect", "during_response_body"),
+    "RECOVER_EXCEPTION": ("after_request_body_read", "during_connect"),
     "FOLLOWUP": ("request_received", "after_request_body_read"),
 }
 

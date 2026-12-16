@@ -302,11 +302,18 @@ class Machine:
         if "fault" in model:
             # A configured I/O primitive has a normal continuation and finite abnormal outcomes.
             cfg = model["fault"]
+            status = cfg["kind"] == "status"
             if s.hooks:
+                # Re-reading an idempotent status getter (e.g. response.getCode()) on the same fault site reuses z.
+                existing_name = cfg["name"] + "_0"
+                if (status and existing_name in s.symbols
+                        and any(h.get("fault_outcome_symbol") == existing_name for h in s.hooks)):
+                    self.write(s, lhs, dict(op="var", name=existing_name))
+                    s.pc += 1
+                    return [s]
                 self.cut(s, "MULTIPLE_FAULT_SITES")
                 return []
             name = cfg["name"] + "_" + str(len(s.hooks))
-            status = cfg["kind"] == "status"
             z = s.symbol(name, "FAULT_OUTCOME", "BV32" if status else "REF_NULLABLE", cfg["origin"])
             hook = {**cfg["hook"], "fault_outcome_symbol": name}
             if status:

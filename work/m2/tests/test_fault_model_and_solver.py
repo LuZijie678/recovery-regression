@@ -271,6 +271,58 @@ class TestFaultModelAndJointSolver(unittest.TestCase):
         self.assertIn("CALL_TARGET_INCOMPLETE", diag_codes)
         self.assertGreater(out["summary"]["fallback_enum_count"], 0)
 
+    def test_fallback_enum_skips_null_stage_and_deduplicates_cartesian_anchors(self) -> None:
+        ps = {
+            "schema_version": 1,
+            "old_version": {"commit_sha": "o"},
+            "new_version": {"commit_sha": "n"},
+            "bounds": {"max_sends": 3, "max_call_depth": 4, "max_paths_per_anchor": 200, "smt_timeout_ms": 2000},
+            "sides": {
+                "old": {
+                    "anchors": [
+                        {
+                            "anchor_id": f"old:{i}",
+                            "related_change_ids": ["c1"],
+                            "stage_candidates": [
+                                {"stage": None, "status": "NO_CORRESPONDENCE"},
+                                {"stage": "RECOVER_EXCEPTION", "status": "HEURISTIC_CANDIDATE"},
+                            ],
+                            "exploration_status": "PARTIAL_BOUNDED",
+                            "paths": [],
+                        }
+                        for i in range(4)
+                    ]
+                },
+                "new": {
+                    "anchors": [
+                        {
+                            "anchor_id": f"new:{j}",
+                            "related_change_ids": ["c1"],
+                            "stage_candidates": [
+                                {"stage": None, "status": "NO_CORRESPONDENCE"},
+                                {"stage": "RECOVER_EXCEPTION", "status": "HEURISTIC_CANDIDATE"},
+                            ],
+                            "exploration_status": "PARTIAL_BOUNDED",
+                            "paths": [],
+                        }
+                        for j in range(4)
+                    ]
+                },
+            },
+            "diagnostics": [],
+        }
+        out = solve_path_summaries(ps, None, enable_fallback_enum=True)
+        # 4x4=16 anchor pairs must deduplicate globally to at most 6 unique plans (not 16*6=96)
+        self.assertEqual(out["summary"]["fallback_enum_count"], 6)
+
+        # Pure NO_CORRESPONDENCE / None stage candidates must emit 0 fallback goals
+        ps_none = copy.deepcopy(ps)
+        for side in ("old", "new"):
+            for a in ps_none["sides"][side]["anchors"]:
+                a["stage_candidates"] = [{"stage": None, "status": "NO_CORRESPONDENCE"}]
+        out_none = solve_path_summaries(ps_none, None, enable_fallback_enum=True)
+        self.assertEqual(out_none["summary"]["fallback_enum_count"], 0)
+
     def test_solve_paths_cli_end_to_end(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             out_file = Path(td) / "test_goals.json"

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "source": "MOCK_FIXTURE",
+  "old_version": {
+    "commit_sha": "67fe69e17e5a4aab8db51ed74cbe8b4c0656e64e",
+    "jar_sha256": "ba802956feb014156aa0e3d245aca73465d5e4c0033f718afd227e73c3f638ab"
+  },
+  "new_version": {
+    "commit_sha": "64d662d831408a1c3f82707d97749b0e5bdfa00e",
+    "jar_sha256": "8e6967d91b2f86d6f6713355359e3a9b89fe675827a6e3316bf20ec60f0a8039"
+  },
+  "seed_test_id": "fixture:httpclient5:connect_tunnel_preconditions",
+  "states": [
+    {
+      "side": "OLD",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "CONNECT",
+      "capture_location": {
+        "class_name": "org.apache.hc.client5.http.impl.classic.ConnectExec",
+        "method_name": "createTunnelToTarget",
+        "descriptor": "(Ljava/lang/String;Lorg/apache/hc/client5/http/HttpRoute;Lorg/apache/hc/core5/http/HttpRequest;Lorg/apache/hc/client5/http/classic/ExecRuntime;Lorg/apache/hc/client5/http/protocol/HttpClientContext;)Z"
+      },
+      "bindings": [
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.HttpRoute", "field_name": "route", "jvm_type": "Lorg/apache/hc/client5/http/HttpRoute;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.HttpRoute", "object_id": "obj-1"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.HttpRequest", "field_name": "request", "jvm_type": "Lorg/apache/hc/core5/http/HttpRequest;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.message.BasicClassicHttpRequest", "object_id": "obj-2"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.classic.ExecRuntime", "field_name": "execRuntime", "jvm_type": "Lorg/apache/hc/client5/http/classic/ExecRuntime;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.impl.classic.InternalExecRuntime", "object_id": "obj-3"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.protocol.HttpClientContext", "field_name": "context", "jvm_type": "Lorg/apache/hc/client5/http/protocol/HttpClientContext;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.protocol.HttpClientContext", "object_id": "obj-4"},
+        {"origin": "THIS_FIELD", "owner_class": "org.apache.hc.client5.http.impl.classic.ConnectExec", "field_name": "proxyHttpProcessor", "jvm_type": "Lorg/apache/hc/core5/http/protocol/HttpProcessor;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.protocol.DefaultHttpProcessor", "object_id": "obj-5"},
+        {"origin": "THIS_FIELD", "owner_class": "org.apache.hc.client5.http.impl.classic.ConnectExec", "field_name": "reuseStrategy", "jvm_type": "Lorg/apache/hc/core5/http/ConnectionReuseStrategy;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.impl.DefaultConnectionReuseStrategy", "object_id": "obj-6"},
+        {"origin": "THIS_FIELD", "owner_class": "org.apache.hc.client5.http.impl.classic.ConnectExec", "field_name": "authenticator", "jvm_type": "Lorg/apache/hc/client5/http/impl/auth/HttpAuthenticator;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.impl.auth.HttpAuthenticator", "object_id": "obj-7"},
+        {"origin": "THIS_FIELD", "owner_class": "org.apache.hc.client5.http.impl.classic.ConnectExec", "field_name": "proxyAuthStrategy", "jvm_type": "Lorg/apache/hc/client5/http/AuthenticationStrategy;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.impl.DefaultAuthenticationStrategy", "object_id": "obj-8"},
+        {"origin": "STATIC_FIELD", "owner_class": "org.apache.hc.core5.http.Method", "field_name": "<org.apache.hc.core5.http.Method: org.apache.hc.core5.http.Method CONNECT>", "jvm_type": "Lorg/apache/hc/core5/http/Method;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.Method", "object_id": "obj-9"},
+        {"origin": "STATIC_FIELD", "owner_class": "org.apache.hc.core5.http.HttpVersion", "field_name": "<org.apache.hc.core5.http.HttpVersion: org.apache.hc.core5.http.HttpVersion HTTP_1_1>", "jvm_type": "Lorg/apache/hc/core5/http/HttpVersion;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.HttpVersion", "object_id": "obj-10"},
+        {"origin": "STATIC_FIELD", "owner_class": "org.apache.hc.client5.http.auth.ChallengeType", "field_name": "<org.apache.hc.client5.http.auth.ChallengeType: org.apache.hc.client5.http.auth.ChallengeType PROXY>", "jvm_type": "Lorg/apache/hc/client5/http/auth/ChallengeType;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.auth.ChallengeType", "object_id": "obj-11"},
+        {"origin": "STATIC_FIELD", "owner_class": "org.apache.hc.client5.http.impl.classic.ConnectExec", "field_name": "<org.apache.hc.client5.http.impl.classic.ConnectExec: org.slf4j.Logger LOG>", "jvm_type": "Lorg/slf4j/Logger;", "value_kind": "NON_NULL_REF", "value": "org.slf4j.helpers.NOPLogger", "object_id": "obj-12"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.config.RequestConfig", "field_name": "requestConfig", "jvm_type": "Lorg/apache/hc/client5/http/config/RequestConfig;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.config.RequestConfig", "object_id": "obj-13"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.HttpHost", "field_name": "targetHost", "jvm_type": "Lorg/apache/hc/core5/http/HttpHost;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.HttpHost", "object_id": "obj-14"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.HttpHost", "field_name": "proxyHost", "jvm_type": "Lorg/apache/hc/core5/http/HttpHost;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.HttpHost", "object_id": "obj-15"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.auth.AuthExchange", "field_name": "proxyAuthExchange", "jvm_type": "Lorg/apache/hc/client5/http/auth/AuthExchange;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.auth.AuthExchange", "object_id": "obj-16"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.ClassicHttpResponse", "field_name": "tunnelResponse", "jvm_type": "Lorg/apache/hc/core5/http/ClassicHttpResponse;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.message.BasicClassicHttpResponse", "object_id": "obj-17"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.HttpEntity", "field_name": "responseEntity", "jvm_type": "Lorg/apache/hc/core5/http/HttpEntity;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.io.entity.StringEntity", "object_id": "obj-18"},
+        {"origin": "ARG_FIELD", "owner_class": "java.lang.StringBuilder", "field_name": "stringBuilder", "jvm_type": "Ljava/lang/StringBuilder;", "value_kind": "NON_NULL_REF", "value": "java.lang.StringBuilder", "object_id": "obj-19"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.ConnectionReuseStrategy", "field_name": "keepAlive", "jvm_type": "Z", "value_kind": "BOOL", "value": true},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.config.RequestConfig", "field_name": "requestConfig.authenticationEnabled", "jvm_type": "Z", "value_kind": "BOOL", "value": true}
+      ]
+    },
+    {
+      "side": "NEW",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "CONNECT",
+      "capture_location": {
+        "class_name": "org.apache.hc.client5.http.impl.classic.ConnectExec",
+        "method_name": "createTunnelToTarget",
+        "descriptor": "(Ljava/lang/String;Lorg/apache/hc/client5/http/HttpRoute;Lorg/apache/hc/core5/http/HttpRequest;Lorg/apache/hc/client5/http/classic/ExecRuntime;Lorg/apache/hc/client5/http/protocol/HttpClientContext;)Z"
+      },
+      "bindings": [
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.HttpRoute", "field_name": "route", "jvm_type": "Lorg/apache/hc/client5/http/HttpRoute;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.HttpRoute", "object_id": "obj-1"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.HttpRequest", "field_name": "request", "jvm_type": "Lorg/apache/hc/core5/http/HttpRequest;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.message.BasicClassicHttpRequest", "object_id": "obj-2"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.classic.ExecRuntime", "field_name": "execRuntime", "jvm_type": "Lorg/apache/hc/client5/http/classic/ExecRuntime;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.impl.classic.InternalExecRuntime", "object_id": "obj-3"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.protocol.HttpClientContext", "field_name": "context", "jvm_type": "Lorg/apache/hc/client5/http/protocol/HttpClientContext;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.protocol.HttpClientContext", "object_id": "obj-4"},
+        {"origin": "THIS_FIELD", "owner_class": "org.apache.hc.client5.http.impl.classic.ConnectExec", "field_name": "proxyHttpProcessor", "jvm_type": "Lorg/apache/hc/core5/http/protocol/HttpProcessor;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.protocol.DefaultHttpProcessor", "object_id": "obj-5"},
+        {"origin": "THIS_FIELD", "owner_class": "org.apache.hc.client5.http.impl.classic.ConnectExec", "field_name": "reuseStrategy", "jvm_type": "Lorg/apache/hc/core5/http/ConnectionReuseStrategy;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.impl.DefaultConnectionReuseStrategy", "object_id": "obj-6"},
+        {"origin": "THIS_FIELD", "owner_class": "org.apache.hc.client5.http.impl.classic.ConnectExec", "field_name": "authenticator", "jvm_type": "Lorg/apache/hc/client5/http/impl/auth/HttpAuthenticator;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.impl.auth.HttpAuthenticator", "object_id": "obj-7"},
+        {"origin": "THIS_FIELD", "owner_class": "org.apache.hc.client5.http.impl.classic.ConnectExec", "field_name": "proxyAuthStrategy", "jvm_type": "Lorg/apache/hc/client5/http/AuthenticationStrategy;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.impl.DefaultAuthenticationStrategy", "object_id": "obj-8"},
+        {"origin": "STATIC_FIELD", "owner_class": "org.apache.hc.core5.http.Method", "field_name": "<org.apache.hc.core5.http.Method: org.apache.hc.core5.http.Method CONNECT>", "jvm_type": "Lorg/apache/hc/core5/http/Method;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.Method", "object_id": "obj-9"},
+        {"origin": "STATIC_FIELD", "owner_class": "org.apache.hc.core5.http.HttpVersion", "field_name": "<org.apache.hc.core5.http.HttpVersion: org.apache.hc.core5.http.HttpVersion HTTP_1_1>", "jvm_type": "Lorg/apache/hc/core5/http/HttpVersion;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.HttpVersion", "object_id": "obj-10"},
+        {"origin": "STATIC_FIELD", "owner_class": "org.apache.hc.client5.http.auth.ChallengeType", "field_name": "<org.apache.hc.client5.http.auth.ChallengeType: org.apache.hc.client5.http.auth.ChallengeType PROXY>", "jvm_type": "Lorg/apache/hc/client5/http/auth/ChallengeType;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.auth.ChallengeType", "object_id": "obj-11"},
+        {"origin": "STATIC_FIELD", "owner_class": "org.apache.hc.client5.http.impl.classic.ConnectExec", "field_name": "<org.apache.hc.client5.http.impl.classic.ConnectExec: org.slf4j.Logger LOG>", "jvm_type": "Lorg/slf4j/Logger;", "value_kind": "NON_NULL_REF", "value": "org.slf4j.helpers.NOPLogger", "object_id": "obj-12"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.config.RequestConfig", "field_name": "requestConfig", "jvm_type": "Lorg/apache/hc/client5/http/config/RequestConfig;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.config.RequestConfig", "object_id": "obj-13"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.HttpHost", "field_name": "targetHost", "jvm_type": "Lorg/apache/hc/core5/http/HttpHost;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.HttpHost", "object_id": "obj-14"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.HttpHost", "field_name": "proxyHost", "jvm_type": "Lorg/apache/hc/core5/http/HttpHost;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.HttpHost", "object_id": "obj-15"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.auth.AuthExchange", "field_name": "proxyAuthExchange", "jvm_type": "Lorg/apache/hc/client5/http/auth/AuthExchange;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.client5.http.auth.AuthExchange", "object_id": "obj-16"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.ClassicHttpResponse", "field_name": "tunnelResponse", "jvm_type": "Lorg/apache/hc/core5/http/ClassicHttpResponse;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.message.BasicClassicHttpResponse", "object_id": "obj-17"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.HttpEntity", "field_name": "responseEntity", "jvm_type": "Lorg/apache/hc/core5/http/HttpEntity;", "value_kind": "NON_NULL_REF", "value": "org.apache.hc.core5.http.io.entity.StringEntity", "object_id": "obj-18"},
+        {"origin": "ARG_FIELD", "owner_class": "java.lang.StringBuilder", "field_name": "stringBuilder", "jvm_type": "Ljava/lang/StringBuilder;", "value_kind": "NON_NULL_REF", "value": "java.lang.StringBuilder", "object_id": "obj-19"},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.core5.http.ConnectionReuseStrategy", "field_name": "keepAlive", "jvm_type": "Z", "value_kind": "BOOL", "value": true},
+        {"origin": "ARG_FIELD", "owner_class": "org.apache.hc.client5.http.config.RequestConfig", "field_name": "requestConfig.authenticationEnabled", "jvm_type": "Z", "value_kind": "BOOL", "value": true}
+      ]
+    }
+  ],
+  "diagnostics": []
+}

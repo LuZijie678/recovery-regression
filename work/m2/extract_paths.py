@@ -298,10 +298,12 @@ def main():
             extras = [str(Path(x).resolve(strict=True)) for x in getattr(args, side+"_classpath").split(os.pathsep) if x]
             if not extras:
                 assets = Path(os.getenv("RECOVERY_ASSETS", ROOT/".assets"))
+                search_dirs = (assets/"work/jars", assets/"work/jars/blind", assets/"work/harness/lib")
                 for dep in graph.get("classpath", []):
-                    candidate = assets/"work/jars"/Path(dep).name
-                    if candidate.is_file():
-                        extras.append(str(candidate.resolve()))
+                    dep_name = Path(dep).name
+                    found = next((d/dep_name for d in search_dirs if (d/dep_name).is_file()), None)
+                    if found is not None:
+                        extras.append(str(found.resolve()))
                     else:
                         raise ValueError("MISSING_CLASSPATH: supply --"+side+"-classpath")
             bodies, bad = frontend(tmp, cp, graph, jar, extras)
