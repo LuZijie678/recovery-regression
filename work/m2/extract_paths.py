@@ -118,18 +118,22 @@ def m1_limits(doc, side, graph):
     if graph.get("max_call_depth") == 0:
         for site in standby:
             by_node[site].add("DEPTH_CUTOFF_SUMMARY")
-    fields = {}
+    fields = set()
     for d in doc.get("diagnostics", []):
         if d.get("side") != side.upper():
             continue
         code = d["code"]
-        if code == "CALL_TARGET_INCOMPLETE":
-            by_node[d.get("node")].add(code)
+        if code in ("CALL_TARGET_INCOMPLETE", "DEPTH_CUTOFF_SUMMARY"):
+            if "node" in d:
+                by_node[d["node"]].add(code)
+            for site in d.get("sites", []):
+                by_node[site].add(code)
         elif code == "HEAP_SCOPE_LIMIT":
             for k in ("example_read", "example_write"):
-                by_node[d.get(k)].add(code)
+                if k in d:
+                    by_node[d[k]].add(code)
             if d.get("field"):
-                fields[d["field"]] = code
+                fields.add(d["field"])
         elif code == "DEPTH_LIMIT":
             for site in d.get("sites", []):
                 by_node[site].add("M1_DEPTH_CUTOFF")
@@ -137,7 +141,8 @@ def m1_limits(doc, side, graph):
                     by_node[site].add("DEPTH_CUTOFF_SUMMARY")
     if fields:
         for n in graph["nodes"]:
-            if any(sig in n.get("text", "") for sig in fields):
+            # M1 already supplies the exact fields, including the array marker [].
+            if fields.intersection(n.get("reads", ())) or fields.intersection(n.get("writes", ())):
                 by_node[n["id"]].add("HEAP_SCOPE_LIMIT")
     return by_node
 
@@ -174,17 +179,22 @@ def trace_nodes(state, graph):
 def make_path(state, graph, limits, status):
     nodes = trace_nodes(state, graph)
     inherited = sorted({code for n in nodes for code in limits.get(n, ())})
-    cuts = list(state.limits) + inherited
-    if status == "FEASIBLE" and state.limits:
-        status = "UNKNOWN"
-    if "SMT_TIMEOUT" in cuts:
+    # M1 describes the scope of static analysis. M2 checks this specific trace.
+    # Preserve both in cutoffs, but never use a static warning as an SMT reason.
+    local = list(state.limits)
+    if status in ("UNKNOWN", "TIMEOUT") and "SMT_" + status not in local:
+        local.append("SMT_" + status)
+    if status != "INFEASIBLE" and "SMT_TIMEOUT" in local:
         status = "TIMEOUT"
+    elif status == "FEASIBLE" and local:
+        status = "UNKNOWN"
     pc = list(state.conditions)
     if status in ("UNKNOWN", "TIMEOUT"):
-        pc.append(dict(op="unknown", reason=cuts[0] if cuts else status, site=str(nodes[-1])))
+        reason = "SMT_TIMEOUT" if status == "TIMEOUT" else local[0]
+        pc.append(dict(op="unknown", reason=reason, site=str(nodes[-1])))
     return dict(feasibility=status, symbols=list(state.symbols.values()), path_condition=pc,
                 observed_effects=list(state.effects), injection_hooks=list(state.hooks),
-                cutoffs=cuts, jimple_nodes=nodes)
+                cutoffs=local + inherited, jimple_nodes=nodes)
 
 
 def analyze_side(doc, side, bodies, bad, bounds, model, runtime):
@@ -221,10 +231,16 @@ def analyze_side(doc, side, bodies, bad, bounds, model, runtime):
             idx = "exception_exit" if node["kind"] == "EXCEPTION_EXIT" else node.get("unit_index")
             annotations = []
             candidates = stages_for(doc, side, anchor, model, annotations)
-            inherited = sorted({code for n in anchor.get("backward_slice", []) for code in limits.get(n, ())})
+            hits = by_pc[idx]
+            # A path may encounter another limited operation after the anchor or
+            # inside a callee outside the backward slice. It still limits coverage.
+            scope = set(anchor.get("backward_slice", ()))
+            scope.add(aid)
+            for path in hits:
+                scope.update(path["jimple_nodes"])
+            inherited = sorted({code for n in scope for code in limits.get(n, ())})
             if inherited:
                 annotations.append(dict(code="M1_INCOMPLETE_PROPAGATED", reasons=inherited))
-            hits = by_pc[idx]
             bound_codes = sorted(machine.truncated)
             if len(hits) > bounds["max_paths_per_anchor"]:
                 bound_codes.append("PATH_LIMIT")
