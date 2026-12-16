@@ -22,7 +22,7 @@ python -m pip install z3-solver
 python work/m1/prepare_b_assets.py --check
 pwsh -NoProfile -File tools/m1.ps1 -Action Build
 python work/m2/tests/b_example.py
-python -m unittest discover -s work/m2/tests -p 'test_b_symbolic.py' -v
+python -m unittest discover -s work/m2/tests -p 'test_b*.py' -v
 ```
 
 若缺少 M1 所需 JAR，可按 [M1 指南](../m1/B-GUIDE.md) 准备资产。实机测试还需要 A 侧、Harness 的全部锁定依赖和本机回环网络。先执行 `python work/harness/python/build.py`。缺 A 时跳过联合测试，缺 agent 时跳过实机测试，检查测试输出的 skipped 数。Java 编译产物写入临时目录。
@@ -43,7 +43,7 @@ python work/m2/solve_paths.py --program-analysis work/m2/out/b-example/program_a
 Remove-Item Env:M2_MODEL
 ```
 
-当前 A 入口只向子进程转交显式提供的 `--runtime-states`。使用 `--capture-case` 现场采集时，应先保存快照，确认版本和 JAR 与分析产物一致后再显式传入。若需要修改 B 展开界限，请直接运行提取器，再把输出交给 A。不要把发布版快照直接拼到历史提交图上。
+使用 `--capture-case` 现场采集时，同时指定 `--capture-out`，这样 B 子进程可以读到本次快照。也可单独传入与分析产物匹配的 `--runtime-states`。A 入口可转交 `--model`、新旧 JAR 和四项基本预算。调整额外预算时请直接运行提取器，再把输出交给 A。不要把发布版快照拼到历史提交图上。
 
 ### 在两组历史提交上独立复验
 
@@ -85,3 +85,31 @@ python work/m2/extract_paths.py --program-analysis work/m1/out/b-history/fix/pro
 直接守卫的 `direct_labels` 仅用于复核。条件按实际 CFG 分支累积，switch 的多个标签可以到同一目标。M1 给解析成功的直接调用也建立了备用 `DEPTH_CUTOFF_SUMMARY` 边，只有命中实际深度限制时才按截断传播。锚点整片上的限制与单条轨迹命中的限制分别记录。
 
 已支持静态、特殊调用和可封闭分派的有界调用返回，布尔与 32/64 位位向量、局部赋值、部分字段读写、有限字符串和数组、有限异常层次与处理器顺序。开放分派、别名堆、反射、异步及并发、任意隐式异常、复杂数值转换和同一路径上的多个故障点尚未完整建模。未知调用会使已缓存字段失效，仅保留带诊断的探索。单侧 FEASIBLE 只对当前局部模型成立。跨版本联合求解、实际注入和业务断言需要分别验收。
+
+## 5　重发、响应身份与截断的回归检查
+
+从仓库根目录运行 `python -m unittest discover -s work/m2/tests -p 'test_b_path_semantics.py' -v`。其中联合求解用例需要同一仓库的 A 侧代码与样例。
+
+### 重发序号
+
+单条路径内的 `sends` 统计该局部执行发出的发送动作数，`attempt` 表示该逻辑请求的尝试序号。普通入口从 1 开始。模型可指定严格递增的正整数序号，后续省略时按上次序号加一。无效序号记录 `INVALID_SEND_ATTEMPT`，超过 `max_sends` 记录 `SEND_LIMIT`，两者都不会写入额外发送。
+
+[OkHttp 历史模型](fixtures/okhttp_history_model.json) 的 `retry_on_return` 仅列出两个恢复入口。构造对象本身不产生发送动作。如果恢复入口返回模型指定类型的新对象，且局部路径尚未发送，则按唯一故障 hook 预测调用方下一次发送。缺少有效坐标时保留 `UNRESOLVED_RETRY`。返回 null 表示没有这次重发。
+
+例如，L1 的首次请求已由调用方发出，故障坐标仍为 L1/1。恢复路径新增一次 POST，动作序号为 L1/2。联合求解中的局部发送增量 0 → 1 对应该驱动的服务端总请求数 1 → 2。该换算只适用于此前恰好发送一次的场景。发送预测需要按同一 logical 的实际请求记录核验。
+
+### 同一响应重复读状态码
+
+单路径只支持一个故障点。仅在接收者、getter、符号来源、发送序号和注入坐标一致时复用状态码。接收者按路径内动态分配位置或同一符号引用识别，局部别名可共享。新响应、跨次发送、未知调用使状态失效或无法确认接收者时，再次读取会以 `MULTIPLE_FAULT_SITES` 截断。不同版本的对象 ID 不参与判断。
+
+### 静态范围与局部可行性
+
+| 情形 | 该路径 | 锚点 |
+|---|---|---|
+| 仅有备用深度边，M1 未实际截断 | 按本次求解结果记录 | 备用边本身不限制覆盖 |
+| 静态限制只在反向切片内 | 不向未经过相应节点的轨迹添加截断 | 记录 `M1_INCOMPLETE_PROPAGATED` |
+| 轨迹经过受限节点，M2 在模型内执行成功 | 保留 M1 的 `cutoffs`，允许局部 `FEASIBLE` | 标为 `PARTIAL_BOUNDED` |
+| M2 遇到未知调用、未支持的多故障点或执行界限 | 对尚未排除的路径标记 `UNKNOWN`，写入未知表达式 | 保留诊断 |
+| 单侧求解器超时 | 记录 `TIMEOUT` 与 `SMT_TIMEOUT`，传递未知表达式 | 不得当作确认可达 |
+
+反向切片与实际轨迹共同决定锚点的静态限制。路径上的调用可能位于锚点之后或进入另一个方法。检查 `cutoffs` 时，应同时查看路径的 `feasibility` 和锚点的 `exploration_status`。
