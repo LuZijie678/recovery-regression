@@ -71,11 +71,14 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--capture-case",
-        choices=("C1", "C2", "C3"),
+        choices=("C1", "C2", "C3", "C4"),
         help="Capture live AGENT_CAPTURE runtime_states.json from Harness before solving",
     )
     p.add_argument("--old-version", default="2.7.5", help="Harness OLD OkHttp version (default: 2.7.5)")
     p.add_argument("--new-version", default="3.2.0", help="Harness NEW OkHttp version (default: 3.2.0)")
+    p.add_argument("--old-jar", type=Path, help="Optional explicit OLD JAR path (forwarded to extract_paths.py)")
+    p.add_argument("--new-jar", type=Path, help="Optional explicit NEW JAR path (forwarded to extract_paths.py)")
+    p.add_argument("--model", type=Path, help="Optional B-side symbolic model JSON (forwarded to extract_paths.py)")
     p.add_argument(
         "--capture-out",
         type=Path,
@@ -83,7 +86,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--verify-case",
-        choices=("C1", "C2", "C3"),
+        choices=("C1", "C2", "C3", "C4"),
         help="Run live Harness replay verification for executable goals against this case",
     )
     p.add_argument("--max-sends", type=int, default=DEFAULT_BOUNDS["max_sends"])
@@ -145,11 +148,26 @@ def main(argv: list[str] | None = None) -> int:
                 str(extract_script),
                 "--program-analysis",
                 str(args.program_analysis),
+                "--max-sends",
+                str(args.max_sends),
+                "--max-call-depth",
+                str(args.max_call_depth),
+                "--max-paths-per-anchor",
+                str(args.max_paths_per_anchor),
+                "--smt-timeout-ms",
+                str(args.smt_timeout_ms),
                 "--out",
                 str(derived_summaries),
             ]
-            if args.runtime_states:
-                cmd.extend(["--runtime-states", str(args.runtime_states)])
+            rt_path_for_b = args.runtime_states or (args.capture_out if args.capture_case else None)
+            if rt_path_for_b:
+                cmd.extend(["--runtime-states", str(rt_path_for_b)])
+            if args.model:
+                cmd.extend(["--model", str(args.model)])
+            if args.old_jar:
+                cmd.extend(["--old-jar", str(args.old_jar)])
+            if args.new_jar:
+                cmd.extend(["--new-jar", str(args.new_jar)])
             subprocess.run(cmd, check=True)
             path_summaries = load_json_auto(derived_summaries)
 
@@ -197,8 +215,9 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"[solve_paths] wrote {repo_relative_path(args.out)} | "
         f"total={summary['total_goal_pairs']} sat={summary['sat_count']} "
-        f"unsat={summary['unsat_count']} unknown={summary['unknown_count']} "
-        f"timeout={summary['timeout_count']} fallback={summary['fallback_enum_count']} "
+        f"unsat={summary['unsat_count']} no_corresp={summary['no_correspondence_count']} "
+        f"unknown={summary['unknown_count']} timeout={summary['timeout_count']} "
+        f"fallback={summary['fallback_enum_count']} "
         f"407={summary['by_fault_category']['PROTOCOL_CHALLENGE']['total']} "
         f"net={summary['by_fault_category']['NETWORK_FAULT']['total']}"
     )

@@ -97,6 +97,33 @@ class TestLiveHarnessM2(unittest.TestCase):
         self.assertTrue(verif["observed_diff_matched"])
         self.assertIsNone(verif["failure_reason"])
 
+    def test_live_c4_407_proxy_auth_and_c2_connect(self) -> None:
+        rt_c4 = capture_runtime_states("C4", "2.7.5", "3.2.0", mode="normal")
+        self.assertEqual(validate_runtime_states(rt_c4), [])
+        missing = [d for d in rt_c4["diagnostics"] if d.get("code") == "STATE_HOOK_MISSING"]
+        self.assertEqual(missing, [])
+
+        # C4 407 PROTOCOL_CHALLENGE reproduces 2.7.5 (proxy auth) vs 3.2.0 (origin auth bug)
+        g_407 = {
+            "goal_id": "G_TEST_407",
+            "fault_plan": {"fault_type": "reply_status", "status": 407, "max_activations": 1, "subsequent_response": 200},
+            "injection_point": {"logical": "L1", "attempt": 1, "boundary": "request_received"},
+        }
+        v407 = verify_goal_on_harness(g_407, "C4", "2.7.5", "3.2.0")
+        self.assertTrue(v407["injection_activated"])
+        self.assertTrue(v407["observed_diff_matched"])
+        self.assertEqual(v407["old_observable"]["auth_called"], ["proxy"])
+        self.assertEqual(v407["new_observable"]["auth_called"], ["origin"])
+
+        # C2 during_connect verifies client-side connect timeout activation
+        g_c2 = {
+            "goal_id": "G_TEST_C2",
+            "fault_plan": {"fault_type": "close_connection", "max_activations": 1, "subsequent_response": 200},
+            "injection_point": {"logical": "L1", "attempt": 1, "boundary": "during_connect"},
+        }
+        v_c2 = verify_goal_on_harness(g_c2, "C2", "2.7.5", "3.2.0")
+        self.assertTrue(v_c2["injection_activated"])
+
 
 if __name__ == "__main__":
     unittest.main()

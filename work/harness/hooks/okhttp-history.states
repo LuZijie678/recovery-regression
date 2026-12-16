@@ -1,0 +1,14 @@
+# M2 commit-level state capture spec for OkHttp 3.x historical commits (3b44fa37 / 51e4e398)
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.retryOnConnectionFailure
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|client.readTimeout
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|streamAllocation
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|streamAllocation.connection
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|streamAllocation.connection.streamCount
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|streamAllocation.routeSelector
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|userRequest
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|userRequest.method
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|bufferRequestBody
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|callerWritesRequestBody
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|forWebSocket
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|priorResponse

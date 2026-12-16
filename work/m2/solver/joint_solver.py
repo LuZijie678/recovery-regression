@@ -344,7 +344,8 @@ def _solve_path_pair(
                 "old_path_id": old_pid,
                 "new_path_id": new_pid,
                 "observed_difference": diff,
-                "solver_status": "UNSAT",
+                "solver_status": "NOT_SOLVED",
+                "no_correspondence": True,
                 "generation_source": "JOINT_SMT",
                 "fault_category": None,
                 "shared_inputs": {},
@@ -672,9 +673,12 @@ def compute_summary(goals: list[dict[str, Any]]) -> dict[str, Any]:
 
     sat_executed = 0
     sat_exec_failed = 0
+    no_correspondence_count = 0
     failure_attributions: dict[str, int] = {}
 
     for g in goals:
+        if g.get("no_correspondence"):
+            no_correspondence_count += 1
         st = g.get("solver_status", "UNKNOWN")
         if st in by_status:
             by_status[st] += 1
@@ -710,6 +714,7 @@ def compute_summary(goals: list[dict[str, Any]]) -> dict[str, Any]:
         "unknown_count": by_status["UNKNOWN"],
         "timeout_count": by_status["TIMEOUT"],
         "not_solved_count": by_status["NOT_SOLVED"],
+        "no_correspondence_count": no_correspondence_count,
         "joint_smt_count": by_source["JOINT_SMT"],
         "fallback_enum_count": by_source["FALLBACK_ENUM"],
         "by_fault_category": by_category,

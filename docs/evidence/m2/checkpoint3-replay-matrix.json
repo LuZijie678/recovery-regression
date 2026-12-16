@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "cases_replay": {
+    "C1_275_vs_320": {
+      "executed": true,
+      "injection_activated": true,
+      "observed_diff_matched": true,
+      "failure_reason": null,
+      "replay_case": "C1",
+      "versions": {
+        "old": "2.7.5",
+        "new": "3.2.0"
+      },
+      "old_observable": {
+        "server_request_count": 1,
+        "client_outcome": "PASS",
+        "client_reason": "read_timeout_surfaced_no_resend",
+        "recover_decisions": [
+          "null"
+        ],
+        "followup_decisions": [],
+        "auth_called": []
+      },
+      "new_observable": {
+        "server_request_count": 2,
+        "client_outcome": "FAIL",
+        "client_reason": "request_resent_after_read_timeout",
+        "recover_decisions": [
+          "non-null"
+        ],
+        "followup_decisions": [
+          "null"
+        ],
+        "auth_called": []
+      }
+    },
+    "C1_320_vs_330": {
+      "executed": true,
+      "injection_activated": true,
+      "observed_diff_matched": true,
+      "failure_reason": null,
+      "replay_case": "C1",
+      "versions": {
+        "old": "3.2.0",
+        "new": "3.3.0"
+      },
+      "old_observable": {
+        "server_request_count": 2,
+        "client_outcome": "FAIL",
+        "client_reason": "request_resent_after_read_timeout",
+        "recover_decisions": [
+          "non-null"
+        ],
+        "followup_decisions": [
+          "null"
+        ],
+        "auth_called": []
+      },
+      "new_observable": {
+        "server_request_count": 1,
+        "client_outcome": "PASS",
+        "client_reason": "read_timeout_surfaced_no_resend",
+        "recover_decisions": [
+          "null"
+        ],
+        "followup_decisions": [],
+        "auth_called": []
+      }
+    },
+    "C2_275_vs_320": {
+      "executed": true,
+      "injection_activated": true,
+      "observed_diff_matched": false,
+      "failure_reason": "MODEL_MISMATCH",
+      "replay_case": "C2",
+      "versions": {
+        "old": "2.7.5",
+        "new": "3.2.0"
+      },
+      "old_observable": {
+        "server_request_count": 1,
+        "client_outcome": "PASS",
+        "client_reason": "alternate_route_used_and_succeeded",
+        "recover_decisions": [
+          "non-null"
+        ],
+        "followup_decisions": [
+          "null"
+        ],
+        "auth_called": []
+      },
+      "new_observable": {
+        "server_request_count": 1,
+        "client_outcome": "PASS",
+        "client_reason": "alternate_route_used_and_succeeded",
+        "recover_decisions": [
+          "non-null"
+        ],
+        "followup_decisions": [
+          "null"
+        ],
+        "auth_called": []
+      }
+    },
+    "C3_275_vs_320": {
+      "executed": true,
+      "injection_activated": true,
+      "observed_diff_matched": true,
+      "failure_reason": null,
+      "replay_case": "C3",
+      "versions": {
+        "old": "2.7.5",
+        "new": "3.2.0"
+      },
+      "old_observable": {
+        "server_request_count": 1,
+        "client_outcome": "PASS",
+        "client_reason": "408_returned_to_caller",
+        "recover_decisions": [],
+        "followup_decisions": [
+          "null"
+        ],
+        "auth_called": []
+      },
+      "new_observable": {
+        "server_request_count": 2,
+        "client_outcome": "FAIL",
+        "client_reason": "post_resent_after_408",
+        "recover_decisions": [],
+        "followup_decisions": [
+          "non-null",
+          "null"
+        ],
+        "auth_called": []
+      }
+    },
+    "C4_407_275_vs_320": {
+      "executed": true,
+      "injection_activated": true,
+      "observed_diff_matched": true,
+      "failure_reason": null,
+      "replay_case": "C4",
+      "versions": {
+        "old": "2.7.5",
+        "new": "3.2.0"
+      },
+      "old_observable": {
+        "server_request_count": 2,
+        "client_outcome": "PASS",
+        "client_reason": "proxy_authenticator_invoked_on_407",
+        "recover_decisions": [],
+        "followup_decisions": [
+          "non-null",
+          "null"
+        ],
+        "auth_called": [
+          "proxy"
+        ]
+      },
+      "new_observable": {
+        "server_request_count": 1,
+        "client_outcome": "FAIL",
+        "client_reason": "origin_authenticator_called_instead_of_proxy",
+        "recover_decisions": [],
+        "followup_decisions": [
+          "null"
+        ],
+        "auth_called": [
+          "origin"
+        ]
+      }
+    }
+  },
+  "history_commit_jars_replay": {
+    "introduce_3b44fa37": {
+      "executed": true,
+      "injection_activated": true,
+      "observed_diff_matched": true,
+      "failure_reason": null,
+      "replay_case": "C1CommitDriver",
+      "versions": {
+        "old": "00c9db7859",
+        "new": "3b44fa3767"
+      },
+      "old_observable": {
+        "server_request_count": 1,
+        "client_outcome": "PASS",
+        "client_reason": "read_timeout_surfaced_no_resend",
+        "recover_decisions": [
+          "null"
+        ],
+        "followup_decisions": [],
+        "auth_called": []
+      },
+      "new_observable": {
+        "server_request_count": 2,
+        "client_outcome": "FAIL",
+        "client_reason": "request_resent_after_read_timeout",
+        "recover_decisions": [
+          "non-null"
+        ],
+        "followup_decisions": [
+          "null"
+        ],
+        "auth_called": []
+      }
+    },
+    "fix_51e4e398": {
+      "executed": true,
+      "injection_activated": true,
+      "observed_diff_matched": true,
+      "failure_reason": null,
+      "replay_case": "C1CommitDriver",
+      "versions": {
+        "old": "c9ad163e92",
+        "new": "51e4e39842"
+      },
+      "old_observable": {
+        "server_request_count": 2,
+        "client_outcome": "FAIL",
+        "client_reason": "request_resent_after_read_timeout",
+        "recover_decisions": [
+          "non-null"
+        ],
+        "followup_decisions": [
+          "null"
+        ],
+        "auth_called": []
+      },
+      "new_observable": {
+        "server_request_count": 1,
+        "client_outcome": "PASS",
+        "client_reason": "read_timeout_surfaced_no_resend",
+        "recover_decisions": [
+          "null"
+        ],
+        "followup_decisions": [],
+        "auth_called": []
+      }
+    }
+  },
+  "fixture_solver_summary": {
+    "total_goal_pairs": 5,
+    "sat_count": 3,
+    "unsat_count": 0,
+    "unknown_count": 1,
+    "timeout_count": 0,
+    "not_solved_count": 1,
+    "no_correspondence_count": 1,
+    "joint_smt_count": 5,
+    "fallback_enum_count": 0,
+    "by_fault_category": {
+      "PROTOCOL_CHALLENGE": {
+        "total": 1,
+        "sat": 1,
+        "fallback_enum": 0
+      },
+      "NETWORK_FAULT": {
+        "total": 3,
+        "sat": 2,
+        "fallback_enum": 0
+      }
+    },
+    "sat_executed_count": 0,
+    "sat_execution_failed_count": 0,
+    "sat_execution_failed_rate": null,
+    "failure_attribution_counts": {}
+  }
+}

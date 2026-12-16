@@ -1,0 +1,500 @@
+{
+  "schema_version": 1,
+  "source": "AGENT_CAPTURE",
+  "old_version": {
+    "commit_sha": "c9ad163e92fe252f23b743d694f68967a29eae7c",
+    "jar_sha256": "ac83d8057edfec80756c9721191691e1ded14f7256b9f446489a78b8ad35bd2e"
+  },
+  "new_version": {
+    "commit_sha": "51e4e39842596ece3d0d2c327911a7702607cb3e",
+    "jar_sha256": "b08c83910d053e5bc7f3bf02f34b1ea92a704a032260766de283a53422d7393b"
+  },
+  "seed_test_id": "harness:C1CommitDriver:fix:normal",
+  "states": [
+    {
+      "side": "OLD",
+      "logical": "L0",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.HttpEngine",
+        "method_name": "sendRequest",
+        "descriptor": "()V"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "client",
+          "jvm_type": "Lokhttp3/OkHttpClient;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.OkHttpClient",
+          "object_id": "obj-1"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.retryOnConnectionFailure",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.readTimeout",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 250
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "streamAllocation",
+          "jvm_type": "Lokhttp3/internal/http/StreamAllocation;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.internal.http.StreamAllocation",
+          "object_id": "obj-2"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.connection",
+          "jvm_type": "Lokhttp3/internal/io/RealConnection;",
+          "value_kind": "NULL",
+          "value": null
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.connection.streamCount",
+          "jvm_type": "Lokhttp3/internal/io/RealConnection;",
+          "value_kind": "NULL",
+          "value": null
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.routeSelector",
+          "jvm_type": "Lokhttp3/internal/http/RouteSelector;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.internal.http.RouteSelector",
+          "object_id": "obj-3"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "userRequest",
+          "jvm_type": "Lokhttp3/Request;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.Request",
+          "object_id": "obj-4"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.Request",
+          "field_name": "userRequest.method",
+          "jvm_type": "Ljava/lang/String;",
+          "value_kind": "STRING_CONST",
+          "value": "POST"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "bufferRequestBody",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "callerWritesRequestBody",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "forWebSocket",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "priorResponse",
+          "jvm_type": "Lokhttp3/Response;",
+          "value_kind": "NULL",
+          "value": null
+        }
+      ]
+    },
+    {
+      "side": "OLD",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.HttpEngine",
+        "method_name": "sendRequest",
+        "descriptor": "()V"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "client",
+          "jvm_type": "Lokhttp3/OkHttpClient;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.OkHttpClient",
+          "object_id": "obj-1"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.retryOnConnectionFailure",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.readTimeout",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 250
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "streamAllocation",
+          "jvm_type": "Lokhttp3/internal/http/StreamAllocation;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.internal.http.StreamAllocation",
+          "object_id": "obj-5"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.connection",
+          "jvm_type": "Lokhttp3/internal/io/RealConnection;",
+          "value_kind": "NULL",
+          "value": null
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.connection.streamCount",
+          "jvm_type": "Lokhttp3/internal/io/RealConnection;",
+          "value_kind": "NULL",
+          "value": null
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.routeSelector",
+          "jvm_type": "Lokhttp3/internal/http/RouteSelector;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.internal.http.RouteSelector",
+          "object_id": "obj-6"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "userRequest",
+          "jvm_type": "Lokhttp3/Request;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.Request",
+          "object_id": "obj-7"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.Request",
+          "field_name": "userRequest.method",
+          "jvm_type": "Ljava/lang/String;",
+          "value_kind": "STRING_CONST",
+          "value": "POST"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "bufferRequestBody",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "callerWritesRequestBody",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "forWebSocket",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "priorResponse",
+          "jvm_type": "Lokhttp3/Response;",
+          "value_kind": "NULL",
+          "value": null
+        }
+      ]
+    },
+    {
+      "side": "NEW",
+      "logical": "L0",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.HttpEngine",
+        "method_name": "sendRequest",
+        "descriptor": "()V"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "client",
+          "jvm_type": "Lokhttp3/OkHttpClient;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.OkHttpClient",
+          "object_id": "obj-1"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.retryOnConnectionFailure",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.readTimeout",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 250
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "streamAllocation",
+          "jvm_type": "Lokhttp3/internal/http/StreamAllocation;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.internal.http.StreamAllocation",
+          "object_id": "obj-2"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.connection",
+          "jvm_type": "Lokhttp3/internal/io/RealConnection;",
+          "value_kind": "NULL",
+          "value": null
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.connection.streamCount",
+          "jvm_type": "Lokhttp3/internal/io/RealConnection;",
+          "value_kind": "NULL",
+          "value": null
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.routeSelector",
+          "jvm_type": "Lokhttp3/internal/http/RouteSelector;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.internal.http.RouteSelector",
+          "object_id": "obj-3"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "userRequest",
+          "jvm_type": "Lokhttp3/Request;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.Request",
+          "object_id": "obj-4"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.Request",
+          "field_name": "userRequest.method",
+          "jvm_type": "Ljava/lang/String;",
+          "value_kind": "STRING_CONST",
+          "value": "POST"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "bufferRequestBody",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "callerWritesRequestBody",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "forWebSocket",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "priorResponse",
+          "jvm_type": "Lokhttp3/Response;",
+          "value_kind": "NULL",
+          "value": null
+        }
+      ]
+    },
+    {
+      "side": "NEW",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "SEND_REQ",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.HttpEngine",
+        "method_name": "sendRequest",
+        "descriptor": "()V"
+      },
+      "bindings": [
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "client",
+          "jvm_type": "Lokhttp3/OkHttpClient;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.OkHttpClient",
+          "object_id": "obj-1"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.retryOnConnectionFailure",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": true
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.OkHttpClient",
+          "field_name": "client.readTimeout",
+          "jvm_type": "I",
+          "value_kind": "INT",
+          "value": 250
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "streamAllocation",
+          "jvm_type": "Lokhttp3/internal/http/StreamAllocation;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.internal.http.StreamAllocation",
+          "object_id": "obj-5"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.connection",
+          "jvm_type": "Lokhttp3/internal/io/RealConnection;",
+          "value_kind": "NULL",
+          "value": null
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.connection.streamCount",
+          "jvm_type": "Lokhttp3/internal/io/RealConnection;",
+          "value_kind": "NULL",
+          "value": null
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.StreamAllocation",
+          "field_name": "streamAllocation.routeSelector",
+          "jvm_type": "Lokhttp3/internal/http/RouteSelector;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.internal.http.RouteSelector",
+          "object_id": "obj-6"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "userRequest",
+          "jvm_type": "Lokhttp3/Request;",
+          "value_kind": "NON_NULL_REF",
+          "value": "okhttp3.Request",
+          "object_id": "obj-7"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.Request",
+          "field_name": "userRequest.method",
+          "jvm_type": "Ljava/lang/String;",
+          "value_kind": "STRING_CONST",
+          "value": "POST"
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "bufferRequestBody",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "callerWritesRequestBody",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "forWebSocket",
+          "jvm_type": "Z",
+          "value_kind": "BOOL",
+          "value": false
+        },
+        {
+          "origin": "THIS_FIELD",
+          "owner_class": "okhttp3.internal.http.HttpEngine",
+          "field_name": "priorResponse",
+          "jvm_type": "Lokhttp3/Response;",
+          "value_kind": "NULL",
+          "value": null
+        }
+      ]
+    }
+  ],
+  "diagnostics": []
+}

@@ -82,10 +82,14 @@ class TestFaultModelAndJointSolver(unittest.TestCase):
         self.assertEqual(len(g_unk), 1)
         self.assertEqual(g_unk[0]["solver_status"], "UNKNOWN")
 
-        # 5. No correspondence -> injection_point is None + diagnostic emitted
+        # 5. No correspondence -> injection_point is None + diagnostic emitted + separated from unsat_count
         g_nc = [g for g in goals if g["old_path_id"] == "old_connect_only"]
         self.assertEqual(len(g_nc), 1)
         self.assertIsNone(g_nc[0]["injection_point"])
+        self.assertEqual(g_nc[0]["solver_status"], "NOT_SOLVED")
+        self.assertTrue(g_nc[0].get("no_correspondence"))
+        self.assertEqual(summary["no_correspondence_count"], 1)
+        self.assertEqual(summary["unsat_count"], 0)
         self.assertTrue(any(d["code"] == "NO_CORRESPONDENCE" for d in out["diagnostics"]))
 
         # 6. Unsupported anchor -> controlled FALLBACK_ENUM with NOT_SOLVED

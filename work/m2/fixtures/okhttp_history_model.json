@@ -1,0 +1,77 @@
+{
+  "context": {
+    "logical": "L1",
+    "attempt": 1,
+    "stage": "SEND_REQ"
+  },
+  "parameters": {
+    "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;": {
+      "0": {
+        "role": "FAULT_OUTCOME",
+        "name": "z_ex",
+        "origin": "recover.arg0",
+        "hook": {
+          "logical": "L1",
+          "attempt": 1,
+          "stage": "READ_RESP",
+          "boundary_candidates": [
+            "after_request_body_read"
+          ]
+        }
+      },
+      "1": {
+        "value": null
+      }
+    },
+    "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;": {
+      "0": {
+        "role": "FAULT_OUTCOME",
+        "name": "z_ex",
+        "origin": "recover.arg0",
+        "hook": {
+          "logical": "L1",
+          "attempt": 1,
+          "stage": "READ_RESP",
+          "boundary_candidates": [
+            "after_request_body_read"
+          ]
+        }
+      },
+      "1": {
+        "value": false
+      },
+      "2": {
+        "value": null
+      }
+    }
+  },
+  "calls": {
+    "okhttp3.OkHttpClient#getRetryOnConnectionFailure()Z": {
+      "state": "client.retryOnConnectionFailure"
+    },
+    "okhttp3.OkHttpClient#retryOnConnectionFailure()Z": {
+      "state": "client.retryOnConnectionFailure"
+    },
+    "okhttp3.internal.http.StreamAllocation#connectionFailed(Ljava/io/IOException;)V": {
+      "event_only": true
+    },
+    "okhttp3.internal.http.RouteSelector#hasNext()Z": {
+      "constant": true
+    },
+    "okhttp3.internal.http.HttpEngine#close()Lokhttp3/internal/http/StreamAllocation;": {
+      "state": "streamAllocation",
+      "effect": {
+        "kind": "RESOURCE_OP",
+        "action": "release_stream_for_retry"
+      }
+    },
+    "okhttp3.internal.http.HttpEngine#<init>(Lokhttp3/OkHttpClient;Lokhttp3/Request;ZZZLokhttp3/internal/http/StreamAllocation;Lokhttp3/internal/http/RetryableSink;Lokhttp3/Response;)V": {
+      "event_only": true,
+      "effect": {
+        "kind": "SEND_REQUEST",
+        "method": "POST",
+        "attempt": 2
+      }
+    }
+  }
+}
