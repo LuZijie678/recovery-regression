@@ -36,6 +36,8 @@ class State:
     hits: frozenset = frozenset()
     caught: dict | None = None
     sends: int = 0
+    last_attempt: int = 0
+    status_read: tuple | None = None
     invalidated: bool = False
 
     def fork(self):
@@ -243,13 +245,56 @@ class Machine:
     def effect(self, s, eff):
         eff = dict(eff)
         if eff["kind"] == "SEND_REQUEST":
-            s.sends += 1
-            if s.sends > self.bounds["max_sends"]:
+            # A recovery root can begin after one or more sends by its caller.
+            # Keep the number of local effects separate from the logical attempt.
+            attempt = eff.get("attempt", s.last_attempt + 1)
+            if type(attempt) is not int or attempt <= s.last_attempt:
+                self.cut(s, "INVALID_SEND_ATTEMPT")
+                return False
+            if attempt > self.bounds["max_sends"]:
                 self.cut(s, "SEND_LIMIT")
                 return False
-            eff["attempt"] = s.sends
+            s.sends += 1
+            s.last_attempt = eff["attempt"] = attempt
         s.effects += (eff,)
         return True
+
+    def retry_on_return(self, s, value):
+        """Predict the caller's retry only for a modeled recovery root returning a new engine."""
+        spec = self.model.get("retry_on_return", {}).get(s.method)
+        if not spec or not value or value["op"] == "null" or s.sends:
+            return True
+        if (value["op"] != "object" or value.get("type_name") != spec["type_name"]
+                or "site" not in value or len(s.hooks) != 1):
+            self.problem(s, "UNRESOLVED_RETRY")
+            return True
+        hook = s.hooks[0]
+        attempt = hook.get("attempt")
+        if not hook.get("logical") or type(attempt) is not int or attempt < 1:
+            self.problem(s, "UNRESOLVED_RETRY")
+            return True
+        return self.effect(s, dict(kind="SEND_REQUEST", method=spec["method"],
+                                   logical=hook["logical"], attempt=attempt + 1))
+
+    @staticmethod
+    def status_source(s, target, cfg, receiver):
+        """Identify one response read within this path only. None forbids reuse."""
+        if s.invalidated or not receiver:
+            return None
+        if receiver["op"] == "object" and "site" in receiver:
+            # 'site' is the dynamic trace index of new, including loop iterations.
+            identity = ("new", receiver["type_name"], receiver["site"])
+        elif receiver["op"] == "var" and typ(receiver, s.symbols) == "REF_NULLABLE":
+            symbol = s.symbols[receiver["name"]]
+            if symbol["role"] == "INTERNAL" and symbol["origin"] != "this":
+                return None
+            identity = ("ref", receiver["name"])
+        else:
+            return None
+        hook = cfg["hook"]
+        return (identity, target, cfg["name"], cfg["origin"], s.last_attempt,
+                hook["logical"], hook["attempt"], hook["stage"],
+                frozenset(hook["boundary_candidates"]))
 
     def cut(self, s, reason):
         self.problem(s, reason)
@@ -303,12 +348,10 @@ class Machine:
             # A configured I/O primitive has a normal continuation and finite abnormal outcomes.
             cfg = model["fault"]
             status = cfg["kind"] == "status"
+            source = self.status_source(s, target, cfg, args.get(-1)) if status else None
             if s.hooks:
-                # Re-reading an idempotent status getter (e.g. response.getCode()) on the same fault site reuses z.
-                existing_name = cfg["name"] + "_0"
-                if (status and existing_name in s.symbols
-                        and any(h.get("fault_outcome_symbol") == existing_name for h in s.hooks)):
-                    self.write(s, lhs, dict(op="var", name=existing_name))
+                if source is not None and source == s.status_read and len(s.hooks) == 1:
+                    self.write(s, lhs, dict(op="var", name=s.hooks[0]["fault_outcome_symbol"]))
                     s.pc += 1
                     return [s]
                 self.cut(s, "MULTIPLE_FAULT_SITES")
@@ -317,6 +360,7 @@ class Machine:
             z = s.symbol(name, "FAULT_OUTCOME", "BV32" if status else "REF_NULLABLE", cfg["origin"])
             hook = {**cfg["hook"], "fault_outcome_symbol": name}
             if status:
+                s.status_read = source
                 s.hooks += (hook,)
                 self.write(s, lhs, z)
                 s.pc += 1
@@ -402,6 +446,8 @@ class Machine:
             if self.methods[s.method]["result"] == "boolean" and value in (const(0), const(1)):
                 value = boolean(value["value"])
             if not s.stack:
+                if not self.retry_on_return(s, value):
+                    return []
                 # Emit a concrete effect per result, never compare variable names as behavior.
                 if (value and value["op"] != "const" and self.methods[s.method]["result"] == "boolean"
                         and typ(value, s.symbols) == "BOOL"):
