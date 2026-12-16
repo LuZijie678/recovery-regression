@@ -45,6 +45,16 @@
       }
     }
   },
+  "retry_on_return": {
+    "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;": {
+      "type_name": "okhttp3.internal.http.HttpEngine",
+      "method": "POST"
+    },
+    "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;ZLokio/Sink;)Lokhttp3/internal/http/HttpEngine;": {
+      "type_name": "okhttp3.internal.http.HttpEngine",
+      "method": "POST"
+    }
+  },
   "calls": {
     "okhttp3.OkHttpClient#getRetryOnConnectionFailure()Z": {
       "state": "client.retryOnConnectionFailure"
@@ -66,12 +76,7 @@
       }
     },
     "okhttp3.internal.http.HttpEngine#<init>(Lokhttp3/OkHttpClient;Lokhttp3/Request;ZZZLokhttp3/internal/http/StreamAllocation;Lokhttp3/internal/http/RetryableSink;Lokhttp3/Response;)V": {
-      "event_only": true,
-      "effect": {
-        "kind": "SEND_REQUEST",
-        "method": "POST",
-        "attempt": 2
-      }
+      "event_only": true
     }
   }
 }
