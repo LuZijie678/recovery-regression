@@ -47,5 +47,24 @@
    - 修复了 `FALLBACK_ENUM` 跨锚点对全局去重与空阶段/`NO_CORRESPONDENCE` 过滤（`httpclient 4.5.11→4.5.12` 的重复枚举从 `23,820` 收敛至 `6` 条；阴性对照 `httpclient 4.5.8→4.5.9` 为 `0` 条），以及 `extract_paths.py` 自动识别 `.assets/work/jars/blind/` 依赖。
    - 在 **Apache HttpClient 5 (`5.1.2 → 5.1.3`)** 上提供中立库 I/O 模型 [httpclient5_connect_model.json](../../../work/m2/fixtures/httpclient5_connect_model.json) 与 [httpclient5_runtime_states.json](../../../work/m2/fixtures/httpclient5_runtime_states.json)，自动从字节码求解出 `ConnectExec#createTunnelToTarget` 的 `PROTOCOL_CHALLENGE (407)` 与 `NETWORK_FAULT (408/503)` `RESOURCE_RELEASE` 差异（`OLD`: `consume_response_entity + disconnect_endpoint` vs `NEW`: 仅 `disconnect_endpoint`，详见 [cross-library-httpclient5-sat.json](cross-library-httpclient5-sat.json)）。
 
+## 5. 第一阶段 A 部分增量验收（2026-12-21：AB1 契约草案与 A1–A3 实机重跑）
+
+对应 [M2 后续研发分工](../../m2/M2-NEXT-STEPS.md) 第一阶段 A 部分要求，完成结构化 `observed_difference`、按预测方向回放判定、按 `goal_id` 批次关联回填及 `solve_paths.py` 快照统一，并基于 B1–B4 主线基线完成全量测试与实机重跑：
+
+1. **全量自动化测试复验**：
+   - **M1 冻结基线**（`python -m unittest discover -s work/m1 -p 'test_*.py' -v`）：**53/53 通过**，`work/m1/` 未做任何改动。
+   - **M2 全量测试**（`python -m unittest discover -s work/m2/tests -p 'test_*.py' -v`）：**81/81 通过**（含新增 [test_a_phase1_replay_and_snapshot.py](../../../work/m2/tests/test_a_phase1_replay_and_snapshot.py) 15 项与更新后的 [test_live_harness_m2.py](../../../work/m2/tests/test_live_harness_m2.py) 4 项实机测试）。
+2. **发布版与对照矩阵重跑**（[checkpoint3-replay-matrix.json](checkpoint3-replay-matrix.json)）：
+   - `C1_275_vs_320`（`RETRY_COUNT`, `total_sends: 1 → 2`）：`injection_activated=true`, `observed_diff_matched=true`, `no_observable_diff=false`。
+   - `C1_320_vs_330`（`RETRY_COUNT`, `total_sends: 2 → 1`）：`injection_activated=true`, `observed_diff_matched=true`, `no_observable_diff=false`。
+   - `C1_320_vs_330_reversed_control`（反向预测 `1 → 2` 对照实测 `2 → 1`）：`injection_activated=true`, `observed_diff_matched=false`, `failure_reason="DIRECTION_MISMATCH"`。
+   - `C2_275_vs_320`（备用路由对照）：`injection_activated=true`, `no_observable_diff=true`, `observed_diff_matched=false`, `failure_reason="MODEL_MISMATCH"`。
+   - `C3_275_vs_320`（408，`RETRY_COUNT`, `total_sends: 1 → 2`）：`injection_activated=true`, `observed_diff_matched=true`。
+   - `C4_407_275_vs_320`（407，`AUTHENTICATOR_CHOICE`, `["proxy"] → ["origin"]`）：`injection_activated=true`, `observed_diff_matched=true`。
+3. **两组 OkHttp 历史提交重跑与 `goal_id` 回填验证**（[history-joint-smt-replay.json](history-joint-smt-replay.json)，`max_paths_per_anchor=8`，关闭降级枚举，按代表计划去重执行 1 条）：
+   - `introduce_3b44fa37`（`00c9db7859 → 3b44fa3767`）：`total=34,158`、`sat=4`、`unsat=54`、`no_corresp=34,100`、`unknown=0`、`fallback=0`；`observed_difference` 为 `RETRY_COUNT / additional_sends: 0 → 1`（`attempt=1` 换算服务端请求 `1 → 2`）；仅执行代表目标 `G21678` 并按 `goal_id` 回填，`sat_executed_count=1`、`sat_unexecuted_count=3`、`sat_execution_failed_count=0`、`sat_execution_failed_rate=0.0`。
+   - `fix_51e4e398`（`c9ad163e92 → 51e4e39842`）：`total=50,252`、`sat=4`、`unsat=151`、`no_corresp=50,097`、`unknown=0`、`fallback=0`；`observed_difference` 为 `RETRY_COUNT / additional_sends: 1 → 0`（换算服务端请求 `2 → 1`）；仅执行代表目标 `G35838` 并按 `goal_id` 回填，`sat_executed_count=1`、`sat_unexecuted_count=3`、`sat_execution_failed_count=0`、`sat_execution_failed_rate=0.0`。
+4. **快照传递与一致性核验（A3）**：`solve_paths.py` 已统一仅传 `--capture-case`（自动落盘 `runtime_states.captured.json`）、`--capture-case + --capture-out` 与 `--runtime-states` 三种模式的快照文件传递，拒绝同时指定两种来源，并校验版本 `commit_sha`、JAR `sha256` 及 `runtime_states_sha256`。
+
 
 

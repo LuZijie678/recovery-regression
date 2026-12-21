@@ -111,15 +111,26 @@ $$PC_0(u, s_0, z_0) \land PC_1(u, s_1, z_1) \land \text{DifferentObservedBehavio
 |---|---|
 | `goal_id` | 唯一目标 ID。 |
 | `old_path_id`、`new_path_id` | 对应的旧/新路径 ID（新增/删除单侧目标允许对侧为 `null` 并注明原因）。 |
-| `observed_difference` | 预期可观察差异类别与描述（如 `AUTHENTICATOR_CHOICE`、`RETRY_COUNT`、`EXCEPTION_PROPAGATION`、`RESOURCE_RELEASE`）。 |
-| `solver_status` | `"SAT"`、`"UNSAT"`、`"UNKNOWN"`、`"TIMEOUT"` 或 `"NOT_SOLVED"`（仅降级枚举时）。 |
+| `observed_difference` | 预期可观察差异的结构化定义：含 `category`（如 `RETRY_COUNT`、`AUTHENTICATOR_CHOICE`、`EXCEPTION_PROPAGATION`、`RESOURCE_RELEASE`、`RETURN_VALUE_DIFF`、`FALLBACK_SLICE_PROBE`）、`target`（观察对象，如 `server_requests`、`authenticator`、`client_exception`、`resource_op`、`return_value`）、`unit`（计量单位，如 `additional_sends`、`total_sends`、`authenticator_sequence`、`exception_types`）、`old_value`、`new_value` 与可读 `description`。回放缺少该类别对应的观测证据时不得计为命中，须标 `INSUFFICIENT_OBSERVATION`。 |
+| `solver_status` | `"SAT"`、`"UNSAT"`、`"UNKNOWN"`、`"TIMEOUT"` 或 `"NOT_SOLVED"`。其中 `NOT_SOLVED` 用于两类未进入联合求解的目标：① `generation_source == "JOINT_SMT"` 且 `no_correspondence == true`（双侧无共同注入点，区别于约束冲突的 `UNSAT`）；② `generation_source == "FALLBACK_ENUM"`（切片级降级枚举）。 |
 | `generation_source` | `"JOINT_SMT"` 或 `"FALLBACK_ENUM"`。 |
 | `fault_category` | `"PROTOCOL_CHALLENGE"`（如 407）或 `"NETWORK_FAULT"`（如连接关闭、扣留响应、截断响应、408/503）。 |
 | `shared_inputs` | 求解出的可控输入参数赋值（如超时值、请求方法、代理开关等；仅限驱动可控参数）。 |
 | `setup_hints[]` | 复用已有测试前置操作的提示（如代理配置、自定义认证器、重试开关）。 |
 | `injection_point` | 跨版本对齐坐标：`{"logical": "...", "attempt": 1, "boundary": "..."}`；无法对齐时为 `null` 并记 `NO_CORRESPONDENCE`。 |
 | `fault_plan` | 可直接交给 `work/harness/fault-server` 执行的故障配置：支持 `close_connection`、`withhold_response`、`reply_status`（含 `status`、`headers`、`subsequent_response`），预留 `truncate_response`（含 `bytes_before_cut`），以及 `max_activations`（MVP 默认 `1`）。 |
-| `verification` | 可选（回放校验后回填）：`executed`、`injection_activated`、`observed_diff_matched`、`failure_reason`（如 `INJECTION_NOT_ACTIVATED`、`MODEL_MISMATCH`、`PATH_NOT_REACHED`、`ENV_ERROR`）。 |
+| `verification` | 可选（回放校验后按 `goal_id` 回填）：`executed`、`injection_activated`（及 `old_injection_activated` / `new_injection_activated`）、`observed_diff_matched`、`no_observable_diff`、`failure_reason`（`INJECTION_NOT_ACTIVATED`、`DIRECTION_MISMATCH`、`MODEL_MISMATCH`、`INSUFFICIENT_OBSERVATION`、`ENV_ERROR`、`NO_EXECUTABLE_FAULT_PLAN`）。 |
+
+### `observed_difference` 类别与回放判定口径
+
+| `category` | `target` | `unit` | `old_value` / `new_value` 示例 | 回放判定与缺少观测证据处理 |
+|---|---|---|---|---|
+| `RETRY_COUNT` | `server_requests` | `additional_sends`（恢复路径新增发送数，总请求数按 `attempt + value` 换算）或 `total_sends`（整条逻辑请求总发送数） | `0` → `1`（换算总请求 `1 → 2`）或 `1` → `2` | 核对目标 `logical` 的服务端总请求数及变化方向；反向预测判 `DIRECTION_MISMATCH`，无差异判 `MODEL_MISMATCH`，缺服务端请求记录判 `INSUFFICIENT_OBSERVATION`。 |
+| `AUTHENTICATOR_CHOICE` | `authenticator` | `authenticator_sequence` | `["proxy"]` → `["origin"]` | 核对 `AUTH_CALLED` 序列及方向；仅请求次数不同不足以确认，两侧均无 `AUTH_CALLED` 记录判 `INSUFFICIENT_OBSERVATION`。 |
+| `EXCEPTION_PROPAGATION` | `client_exception` | `exception_types` | `["java.net.SocketTimeoutException"]` → `[]` | 核对客户端异常逃逸方向；缺少客户端结果或异常观测判 `INSUFFICIENT_OBSERVATION`。 |
+| `RESOURCE_RELEASE` | `resource_op` | `resource_actions` | `["close_socket"]` → `["return_to_pool"]` | Harness 尚未采集对应底层资源事件时不得以其他事件替代，一律判 `INSUFFICIENT_OBSERVATION`。 |
+| `RETURN_VALUE_DIFF` | `return_value` | `value` | `{"status": 408}` → `{"status": 200}` | 仅在回放观测到对应返回值/状态时判定；缺少对应观测判 `INSUFFICIENT_OBSERVATION`。 |
+| `FALLBACK_SLICE_PROBE` | `observable_behavior` | `unpredicted_probe` | `null` → `null` | 降级枚举无预测方向，仅记录外部可观察行为（不含仅内部决策事件差异），且不计入 `SAT` 执行分母。 |
 
 ---
 

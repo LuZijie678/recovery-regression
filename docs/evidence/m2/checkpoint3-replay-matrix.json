@@ -4,8 +4,25 @@
     "C1_275_vs_320": {
       "executed": true,
       "injection_activated": true,
+      "old_injection_activated": true,
+      "new_injection_activated": true,
       "observed_diff_matched": true,
+      "no_observable_diff": false,
       "failure_reason": null,
+      "comparison": {
+        "category": "RETRY_COUNT",
+        "target": "server_requests",
+        "unit": "total_sends",
+        "expected": {
+          "old": 1,
+          "new": 2
+        },
+        "actual": {
+          "old": 1,
+          "new": 2
+        },
+        "reason": "exact_match"
+      },
       "replay_case": "C1",
       "versions": {
         "old": "2.7.5",
@@ -15,6 +32,7 @@
         "server_request_count": 1,
         "client_outcome": "PASS",
         "client_reason": "read_timeout_surfaced_no_resend",
+        "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
         "recover_decisions": [
           "null"
         ],
@@ -25,6 +43,7 @@
         "server_request_count": 2,
         "client_outcome": "FAIL",
         "client_reason": "request_resent_after_read_timeout",
+        "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
         "recover_decisions": [
           "non-null"
         ],
@@ -37,8 +56,25 @@
     "C1_320_vs_330": {
       "executed": true,
       "injection_activated": true,
+      "old_injection_activated": true,
+      "new_injection_activated": true,
       "observed_diff_matched": true,
+      "no_observable_diff": false,
       "failure_reason": null,
+      "comparison": {
+        "category": "RETRY_COUNT",
+        "target": "server_requests",
+        "unit": "total_sends",
+        "expected": {
+          "old": 2,
+          "new": 1
+        },
+        "actual": {
+          "old": 2,
+          "new": 1
+        },
+        "reason": "exact_match"
+      },
       "replay_case": "C1",
       "versions": {
         "old": "3.2.0",
@@ -48,6 +84,7 @@
         "server_request_count": 2,
         "client_outcome": "FAIL",
         "client_reason": "request_resent_after_read_timeout",
+        "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
         "recover_decisions": [
           "non-null"
         ],
@@ -60,6 +97,59 @@
         "server_request_count": 1,
         "client_outcome": "PASS",
         "client_reason": "read_timeout_surfaced_no_resend",
+        "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+        "recover_decisions": [
+          "null"
+        ],
+        "followup_decisions": [],
+        "auth_called": []
+      }
+    },
+    "C1_320_vs_330_reversed_control": {
+      "executed": true,
+      "injection_activated": true,
+      "old_injection_activated": true,
+      "new_injection_activated": true,
+      "observed_diff_matched": false,
+      "no_observable_diff": false,
+      "failure_reason": "DIRECTION_MISMATCH",
+      "comparison": {
+        "category": "RETRY_COUNT",
+        "target": "server_requests",
+        "unit": "total_sends",
+        "expected": {
+          "old": 1,
+          "new": 2
+        },
+        "actual": {
+          "old": 2,
+          "new": 1
+        },
+        "reason": "reversed_direction"
+      },
+      "replay_case": "C1",
+      "versions": {
+        "old": "3.2.0",
+        "new": "3.3.0"
+      },
+      "old_observable": {
+        "server_request_count": 2,
+        "client_outcome": "FAIL",
+        "client_reason": "request_resent_after_read_timeout",
+        "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+        "recover_decisions": [
+          "non-null"
+        ],
+        "followup_decisions": [
+          "null"
+        ],
+        "auth_called": []
+      },
+      "new_observable": {
+        "server_request_count": 1,
+        "client_outcome": "PASS",
+        "client_reason": "read_timeout_surfaced_no_resend",
+        "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
         "recover_decisions": [
           "null"
         ],
@@ -70,8 +160,25 @@
     "C2_275_vs_320": {
       "executed": true,
       "injection_activated": true,
+      "old_injection_activated": true,
+      "new_injection_activated": true,
       "observed_diff_matched": false,
+      "no_observable_diff": true,
       "failure_reason": "MODEL_MISMATCH",
+      "comparison": {
+        "category": "RETRY_COUNT",
+        "target": "server_requests",
+        "unit": "total_sends",
+        "expected": {
+          "old": 1,
+          "new": 2
+        },
+        "actual": {
+          "old": 1,
+          "new": 1
+        },
+        "reason": "no_retry_count_diff"
+      },
       "replay_case": "C2",
       "versions": {
         "old": "2.7.5",
@@ -81,6 +188,7 @@
         "server_request_count": 1,
         "client_outcome": "PASS",
         "client_reason": "alternate_route_used_and_succeeded",
+        "client_detail": "mode=fault|code=200|body=pong|ex=none",
         "recover_decisions": [
           "non-null"
         ],
@@ -93,6 +201,7 @@
         "server_request_count": 1,
         "client_outcome": "PASS",
         "client_reason": "alternate_route_used_and_succeeded",
+        "client_detail": "mode=fault|code=200|body=pong|ex=none",
         "recover_decisions": [
           "non-null"
         ],
@@ -105,8 +214,25 @@
     "C3_275_vs_320": {
       "executed": true,
       "injection_activated": true,
+      "old_injection_activated": true,
+      "new_injection_activated": true,
       "observed_diff_matched": true,
+      "no_observable_diff": false,
       "failure_reason": null,
+      "comparison": {
+        "category": "RETRY_COUNT",
+        "target": "server_requests",
+        "unit": "total_sends",
+        "expected": {
+          "old": 1,
+          "new": 2
+        },
+        "actual": {
+          "old": 1,
+          "new": 2
+        },
+        "reason": "exact_match"
+      },
       "replay_case": "C3",
       "versions": {
         "old": "2.7.5",
@@ -116,6 +242,7 @@
         "server_request_count": 1,
         "client_outcome": "PASS",
         "client_reason": "408_returned_to_caller",
+        "client_detail": "mode=fault|code=408|body=fault-408|ex=none",
         "recover_decisions": [],
         "followup_decisions": [
           "null"
@@ -126,6 +253,7 @@
         "server_request_count": 2,
         "client_outcome": "FAIL",
         "client_reason": "post_resent_after_408",
+        "client_detail": "mode=fault|code=200|body=subsequent|ex=none",
         "recover_decisions": [],
         "followup_decisions": [
           "non-null",
@@ -137,8 +265,33 @@
     "C4_407_275_vs_320": {
       "executed": true,
       "injection_activated": true,
+      "old_injection_activated": true,
+      "new_injection_activated": true,
       "observed_diff_matched": true,
+      "no_observable_diff": false,
       "failure_reason": null,
+      "comparison": {
+        "category": "AUTHENTICATOR_CHOICE",
+        "target": "authenticator",
+        "unit": "authenticator_sequence",
+        "expected": {
+          "old": [
+            "proxy"
+          ],
+          "new": [
+            "origin"
+          ]
+        },
+        "actual": {
+          "old": [
+            "proxy"
+          ],
+          "new": [
+            "origin"
+          ]
+        },
+        "reason": "exact_match"
+      },
       "replay_case": "C4",
       "versions": {
         "old": "2.7.5",
@@ -148,6 +301,7 @@
         "server_request_count": 2,
         "client_outcome": "PASS",
         "client_reason": "proxy_authenticator_invoked_on_407",
+        "client_detail": "mode=fault|code=200|body=subsequent|proxyAuth=1|originAuth=0|ex=none",
         "recover_decisions": [],
         "followup_decisions": [
           "non-null",
@@ -161,6 +315,7 @@
         "server_request_count": 1,
         "client_outcome": "FAIL",
         "client_reason": "origin_authenticator_called_instead_of_proxy",
+        "client_detail": "mode=fault|code=407|body=fault-407|proxyAuth=0|originAuth=1|ex=none",
         "recover_decisions": [],
         "followup_decisions": [
           "null"
@@ -175,8 +330,25 @@
     "introduce_3b44fa37": {
       "executed": true,
       "injection_activated": true,
+      "old_injection_activated": true,
+      "new_injection_activated": true,
       "observed_diff_matched": true,
+      "no_observable_diff": false,
       "failure_reason": null,
+      "comparison": {
+        "category": "RETRY_COUNT",
+        "target": "server_requests",
+        "unit": "additional_sends",
+        "expected": {
+          "old": 1,
+          "new": 2
+        },
+        "actual": {
+          "old": 1,
+          "new": 2
+        },
+        "reason": "exact_match"
+      },
       "replay_case": "C1CommitDriver",
       "versions": {
         "old": "00c9db7859",
@@ -186,6 +358,7 @@
         "server_request_count": 1,
         "client_outcome": "PASS",
         "client_reason": "read_timeout_surfaced_no_resend",
+        "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
         "recover_decisions": [
           "null"
         ],
@@ -196,6 +369,7 @@
         "server_request_count": 2,
         "client_outcome": "FAIL",
         "client_reason": "request_resent_after_read_timeout",
+        "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
         "recover_decisions": [
           "non-null"
         ],
@@ -208,8 +382,25 @@
     "fix_51e4e398": {
       "executed": true,
       "injection_activated": true,
+      "old_injection_activated": true,
+      "new_injection_activated": true,
       "observed_diff_matched": true,
+      "no_observable_diff": false,
       "failure_reason": null,
+      "comparison": {
+        "category": "RETRY_COUNT",
+        "target": "server_requests",
+        "unit": "additional_sends",
+        "expected": {
+          "old": 2,
+          "new": 1
+        },
+        "actual": {
+          "old": 2,
+          "new": 1
+        },
+        "reason": "exact_match"
+      },
       "replay_case": "C1CommitDriver",
       "versions": {
         "old": "c9ad163e92",
@@ -219,6 +410,7 @@
         "server_request_count": 2,
         "client_outcome": "FAIL",
         "client_reason": "request_resent_after_read_timeout",
+        "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
         "recover_decisions": [
           "non-null"
         ],
@@ -231,6 +423,7 @@
         "server_request_count": 1,
         "client_outcome": "PASS",
         "client_reason": "read_timeout_surfaced_no_resend",
+        "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
         "recover_decisions": [
           "null"
         ],
@@ -262,8 +455,11 @@
       }
     },
     "sat_executed_count": 0,
+    "sat_unexecuted_count": 3,
     "sat_execution_failed_count": 0,
     "sat_execution_failed_rate": null,
-    "failure_attribution_counts": {}
+    "executed_goal_ids": [],
+    "failure_attribution_counts": {},
+    "failure_attribution_goal_ids": {}
   }
 }

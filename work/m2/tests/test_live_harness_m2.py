@@ -86,16 +86,36 @@ class TestLiveHarnessM2(unittest.TestCase):
         self.assertEqual(validate_runtime_states(rt), [])
         missing = [d for d in rt["diagnostics"] if d.get("code") == "STATE_HOOK_MISSING"]
         self.assertEqual(missing, [])
-        # Verify C1 goal reproduces 3.2.0 (buggy retry) vs 3.3.0 (fixed no-retry)
+        # Verify C1 goal on 3.2.0 (buggy retry, 2 reqs) vs 3.3.0 (fixed no-retry, 1 req):
+        # 1) The introduce-direction goal (1 -> 2) MUST be rejected as DIRECTION_MISMATCH
         fixtures = _M2_DIR / "fixtures"
         path_sums = load_json_auto(fixtures / "path_summaries_min.json")
         goals_doc = solve_path_summaries(path_sums, rt, enable_fallback_enum=False)
-        c1_goal = next(g for g in goals_doc["goals"] if g["old_path_id"] == "old_c1_no_retry")
-        verif = verify_goal_on_harness(c1_goal, "C1", "3.2.0", "3.3.0")
-        self.assertTrue(verif["executed"])
-        self.assertTrue(verif["injection_activated"])
-        self.assertTrue(verif["observed_diff_matched"])
-        self.assertIsNone(verif["failure_reason"])
+        c1_intro_goal = next(g for g in goals_doc["goals"] if g["old_path_id"] == "old_c1_no_retry")
+        verif_rev = verify_goal_on_harness(c1_intro_goal, "C1", "3.2.0", "3.3.0")
+        self.assertTrue(verif_rev["executed"])
+        self.assertTrue(verif_rev["injection_activated"])
+        self.assertFalse(verif_rev["observed_diff_matched"])
+        self.assertEqual(verif_rev["failure_reason"], "DIRECTION_MISMATCH")
+
+        # 2) The fix-direction goal (2 -> 1) MUST match on 3.2.0 vs 3.3.0
+        c1_fix_goal = {
+            **c1_intro_goal,
+            "observed_difference": {
+                "category": "RETRY_COUNT",
+                "target": "server_requests",
+                "logical": "L1",
+                "unit": "total_sends",
+                "old_value": 2,
+                "new_value": 1,
+                "description": "SEND_REQUEST (total_sends) differs: old=2 vs new=1",
+            },
+        }
+        verif_fix = verify_goal_on_harness(c1_fix_goal, "C1", "3.2.0", "3.3.0")
+        self.assertTrue(verif_fix["executed"])
+        self.assertTrue(verif_fix["injection_activated"])
+        self.assertTrue(verif_fix["observed_diff_matched"])
+        self.assertIsNone(verif_fix["failure_reason"])
 
     def test_live_c4_407_proxy_auth_and_c2_connect(self) -> None:
         rt_c4 = capture_runtime_states("C4", "2.7.5", "3.2.0", mode="normal")
@@ -106,6 +126,14 @@ class TestLiveHarnessM2(unittest.TestCase):
         # C4 407 PROTOCOL_CHALLENGE reproduces 2.7.5 (proxy auth) vs 3.2.0 (origin auth bug)
         g_407 = {
             "goal_id": "G_TEST_407",
+            "observed_difference": {
+                "category": "AUTHENTICATOR_CHOICE",
+                "target": "authenticator",
+                "unit": "authenticator_sequence",
+                "old_value": ["proxy"],
+                "new_value": ["origin"],
+                "description": "CALL_AUTHENTICATOR differs: old=['proxy'] vs new=['origin']",
+            },
             "fault_plan": {"fault_type": "reply_status", "status": 407, "max_activations": 1, "subsequent_response": 200},
             "injection_point": {"logical": "L1", "attempt": 1, "boundary": "request_received"},
         }
@@ -115,14 +143,26 @@ class TestLiveHarnessM2(unittest.TestCase):
         self.assertEqual(v407["old_observable"]["auth_called"], ["proxy"])
         self.assertEqual(v407["new_observable"]["auth_called"], ["origin"])
 
-        # C2 during_connect verifies client-side connect timeout activation
+        # C2 during_connect verifies client-side connect timeout activation + no observable diff control
         g_c2 = {
             "goal_id": "G_TEST_C2",
+            "observed_difference": {
+                "category": "RETRY_COUNT",
+                "target": "server_requests",
+                "logical": "L1",
+                "unit": "total_sends",
+                "old_value": 1,
+                "new_value": 2,
+                "description": "predicted diff on C2 control",
+            },
             "fault_plan": {"fault_type": "close_connection", "max_activations": 1, "subsequent_response": 200},
             "injection_point": {"logical": "L1", "attempt": 1, "boundary": "during_connect"},
         }
         v_c2 = verify_goal_on_harness(g_c2, "C2", "2.7.5", "3.2.0")
         self.assertTrue(v_c2["injection_activated"])
+        self.assertTrue(v_c2["no_observable_diff"])
+        self.assertFalse(v_c2["observed_diff_matched"])
+        self.assertEqual(v_c2["failure_reason"], "MODEL_MISMATCH")
 
 
 if __name__ == "__main__":

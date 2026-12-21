@@ -35,6 +35,8 @@ from solver.contracts import (
     dump_json,
     load_json_auto,
     repo_relative_path,
+    sha256_file,
+    sha256_json,
     validate_path_summaries,
     validate_runtime_states,
     validate_test_goals,
@@ -110,6 +112,90 @@ def _build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _verify_snapshot_identity(
+    runtime_states: dict[str, Any] | None,
+    rt_path: Path | None,
+    target_doc: dict[str, Any] | None,
+    *,
+    old_jar: Path | None = None,
+    new_jar: Path | None = None,
+) -> list[str]:
+    """Check version, JAR hash, and snapshot digest consistency across extractor and solver."""
+    errors: list[str] = []
+    if runtime_states is None:
+        return errors
+
+    for side, jar in (("old", old_jar), ("new", new_jar)):
+        rt_ver = runtime_states.get(f"{side}_version") or {}
+        if target_doc is not None:
+            doc_ver = target_doc.get(f"{side}_version") or {}
+            for field in ("commit_sha", "jar_sha256"):
+                dv = doc_ver.get(field)
+                rv = rt_ver.get(field)
+                if dv and rv and dv != rv:
+                    errors.append(
+                        f"STATE_IDENTITY_MISMATCH:{side}.{field} "
+                        f"(target={dv!r}, runtime_states={rv!r})"
+                    )
+        if jar is not None:
+            actual_sha = sha256_file(jar)
+            rt_sha = rt_ver.get("jar_sha256")
+            if rt_sha and rt_sha != actual_sha:
+                errors.append(
+                    f"JAR_IDENTITY_MISMATCH:{side} "
+                    f"(jar={actual_sha!r}, runtime_states={rt_sha!r})"
+                )
+            if target_doc is not None:
+                doc_sha = (target_doc.get(f"{side}_version") or {}).get("jar_sha256")
+                if doc_sha and doc_sha != actual_sha:
+                    errors.append(
+                        f"JAR_IDENTITY_MISMATCH:{side} "
+                        f"(jar={actual_sha!r}, target={doc_sha!r})"
+                    )
+
+    if target_doc is not None and rt_path is not None:
+        ps_rt_sha = target_doc.get("runtime_states_sha256")
+        if ps_rt_sha is not None:
+            file_sha = sha256_file(rt_path)
+            json_sha = sha256_json(runtime_states)
+            if ps_rt_sha not in (file_sha, json_sha):
+                errors.append(
+                    f"SNAPSHOT_DIGEST_MISMATCH "
+                    f"(path_summaries={ps_rt_sha!r}, file={file_sha!r}, json={json_sha!r})"
+                )
+
+    return errors
+
+
+def _resolve_runtime_states(
+    args: argparse.Namespace,
+) -> tuple[dict[str, Any] | None, Path | None, str | None]:
+    """Resolve a single authoritative runtime_states snapshot and file path for both A and B."""
+    if args.capture_case and args.runtime_states:
+        return (
+            None,
+            None,
+            "cannot combine --capture-case and --runtime-states; provide only one snapshot source",
+        )
+    if args.capture_out and not args.capture_case:
+        return None, None, "--capture-out requires --capture-case"
+
+    if args.capture_case:
+        captured = capture_runtime_states(
+            args.capture_case, args.old_version, args.new_version
+        )
+        rt_path = args.capture_out or (args.out.parent / "runtime_states.captured.json")
+        dump_json(rt_path, captured)
+        print(f"[solve_paths] captured runtime_states -> {repo_relative_path(rt_path)}")
+        # Reload from the exact persisted file so extractor (B) and solver (A) read identical content.
+        return load_json_auto(rt_path), rt_path, None
+
+    if args.runtime_states:
+        return load_json_auto(args.runtime_states), args.runtime_states, None
+
+    return None, None, None
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     bounds_override = {
@@ -119,26 +205,33 @@ def main(argv: list[str] | None = None) -> int:
         "smt_timeout_ms": args.smt_timeout_ms,
     }
 
-    runtime_states: dict[str, Any] | None = None
-    if args.capture_case:
-        runtime_states = capture_runtime_states(
-            args.capture_case, args.old_version, args.new_version
-        )
-        if args.capture_out:
-            dump_json(args.capture_out, runtime_states)
-            print(f"[solve_paths] captured runtime_states -> {repo_relative_path(args.capture_out)}")
-    elif args.runtime_states:
-        runtime_states = load_json_auto(args.runtime_states)
+    runtime_states, rt_path, rt_err = _resolve_runtime_states(args)
+    if rt_err:
+        print(f"[solve_paths] error: {rt_err}", file=sys.stderr)
+        return 2
 
     if runtime_states is not None:
         errs = validate_runtime_states(runtime_states)
         if errs:
-            print(f"[solve_paths] runtime_states validation warnings: {errs}", file=sys.stderr)
+            print(f"[solve_paths] runtime_states validation errors: {errs}", file=sys.stderr)
+            return 2
 
     path_summaries: dict[str, Any] | None = None
     if args.path_summaries:
         path_summaries = load_json_auto(args.path_summaries)
     elif args.program_analysis:
+        m1_preview = load_json_auto(args.program_analysis)
+        id_errs = _verify_snapshot_identity(
+            runtime_states,
+            rt_path,
+            m1_preview,
+            old_jar=args.old_jar,
+            new_jar=args.new_jar,
+        )
+        if id_errs:
+            print(f"[solve_paths] snapshot identity mismatch: {id_errs}", file=sys.stderr)
+            return 2
+
         # Check whether B's extract_paths.py exists; invoke it if present.
         extract_script = _M2_DIR / "extract_paths.py"
         if extract_script.is_file():
@@ -159,9 +252,8 @@ def main(argv: list[str] | None = None) -> int:
                 "--out",
                 str(derived_summaries),
             ]
-            rt_path_for_b = args.runtime_states or (args.capture_out if args.capture_case else None)
-            if rt_path_for_b:
-                cmd.extend(["--runtime-states", str(rt_path_for_b)])
+            if rt_path is not None:
+                cmd.extend(["--runtime-states", str(rt_path)])
             if args.model:
                 cmd.extend(["--model", str(args.model)])
             if args.old_jar:
@@ -175,6 +267,16 @@ def main(argv: list[str] | None = None) -> int:
         errs = validate_path_summaries(path_summaries)
         if errs:
             print(f"[solve_paths] path_summaries validation errors: {errs}", file=sys.stderr)
+            return 2
+        id_errs = _verify_snapshot_identity(
+            runtime_states,
+            rt_path,
+            path_summaries,
+            old_jar=args.old_jar,
+            new_jar=args.new_jar,
+        )
+        if id_errs:
+            print(f"[solve_paths] snapshot identity mismatch: {id_errs}", file=sys.stderr)
             return 2
         test_goals = solve_path_summaries(
             path_summaries,

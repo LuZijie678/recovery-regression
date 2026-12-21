@@ -26,6 +26,8 @@
           "Package class files from the selected main source roots for bytecode analysis."
         ]
       },
+      "runtime_states_sha256": "a0d0b88cf2437e6b544301f94abea4da564872ece8033f033d6bc4c3bc101302",
+      "path_summaries_sha256": "c746d36439bf71ed6fd292e31683fa9a7c5457d5b5bca30a30526986387acf72",
       "bounds": {
         "max_sends": 3,
         "max_call_depth": 4,
@@ -33,14 +35,14 @@
         "smt_timeout_ms": 2000
       },
       "summary": {
-        "total_goal_pairs": 35198,
+        "total_goal_pairs": 34158,
         "sat_count": 4,
         "unsat_count": 54,
         "unknown_count": 0,
         "timeout_count": 0,
-        "not_solved_count": 35140,
-        "no_correspondence_count": 35140,
-        "joint_smt_count": 35198,
+        "not_solved_count": 34100,
+        "no_correspondence_count": 34100,
+        "joint_smt_count": 34158,
         "fallback_enum_count": 0,
         "by_fault_category": {
           "PROTOCOL_CHALLENGE": {
@@ -54,19 +56,29 @@
             "fallback_enum": 0
           }
         },
-        "sat_executed_count": 0,
+        "sat_executed_count": 1,
+        "sat_unexecuted_count": 3,
         "sat_execution_failed_count": 0,
-        "sat_execution_failed_rate": null,
-        "failure_attribution_counts": {}
+        "sat_execution_failed_rate": 0.0,
+        "executed_goal_ids": [
+          "G21678"
+        ],
+        "failure_attribution_counts": {},
+        "failure_attribution_goal_ids": {}
       },
       "sat_goals": [
         {
-          "goal_id": "G22380",
+          "goal_id": "G21678",
           "old_path_id": "old-5640-2",
           "new_path_id": "new-5625-7",
           "observed_difference": {
             "category": "RETRY_COUNT",
-            "description": "SEND_REQUEST differs: old=0 vs new=1"
+            "target": "server_requests",
+            "logical": "L1",
+            "unit": "additional_sends",
+            "old_value": 0,
+            "new_value": 1,
+            "description": "SEND_REQUEST (additional_sends) differs: old=0 vs new=1"
           },
           "solver_status": "SAT",
           "generation_source": "JOINT_SMT",
@@ -94,15 +106,72 @@
             "DEPTH_CUTOFF_SUMMARY",
             "HEAP_SCOPE_LIMIT",
             "M1_DEPTH_CUTOFF"
-          ]
+          ],
+          "verification": {
+            "executed": true,
+            "injection_activated": true,
+            "old_injection_activated": true,
+            "new_injection_activated": true,
+            "observed_diff_matched": true,
+            "no_observable_diff": false,
+            "failure_reason": null,
+            "comparison": {
+              "category": "RETRY_COUNT",
+              "target": "server_requests",
+              "unit": "additional_sends",
+              "expected": {
+                "old": 1,
+                "new": 2
+              },
+              "actual": {
+                "old": 1,
+                "new": 2
+              },
+              "reason": "exact_match"
+            },
+            "replay_case": "C1CommitDriver",
+            "versions": {
+              "old": "00c9db7859",
+              "new": "3b44fa3767"
+            },
+            "old_observable": {
+              "server_request_count": 1,
+              "client_outcome": "PASS",
+              "client_reason": "read_timeout_surfaced_no_resend",
+              "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+              "recover_decisions": [
+                "null"
+              ],
+              "followup_decisions": [],
+              "auth_called": []
+            },
+            "new_observable": {
+              "server_request_count": 2,
+              "client_outcome": "FAIL",
+              "client_reason": "request_resent_after_read_timeout",
+              "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+              "recover_decisions": [
+                "non-null"
+              ],
+              "followup_decisions": [
+                "null"
+              ],
+              "auth_called": []
+            }
+          }
         },
         {
-          "goal_id": "G22388",
+          "goal_id": "G21686",
           "old_path_id": "old-5640-2",
           "new_path_id": "new-5629-4",
           "observed_difference": {
             "category": "RETRY_COUNT",
-            "description": "SEND_REQUEST differs: old=0 vs new=1"
+            "target": "server_requests",
+            "logical": "L1",
+            "unit": "additional_sends",
+            "old_value": 0,
+            "new_value": 1,
+            "description": "SEND_REQUEST (additional_sends) differs: old=0 vs new=1"
           },
           "solver_status": "SAT",
           "generation_source": "JOINT_SMT",
@@ -133,12 +202,17 @@
           ]
         },
         {
-          "goal_id": "G22395",
+          "goal_id": "G21693",
           "old_path_id": "old-5640-2",
           "new_path_id": "new-5632-3",
           "observed_difference": {
             "category": "RETRY_COUNT",
-            "description": "SEND_REQUEST differs: old=0 vs new=1"
+            "target": "server_requests",
+            "logical": "L1",
+            "unit": "additional_sends",
+            "old_value": 0,
+            "new_value": 1,
+            "description": "SEND_REQUEST (additional_sends) differs: old=0 vs new=1"
           },
           "solver_status": "SAT",
           "generation_source": "JOINT_SMT",
@@ -169,12 +243,17 @@
           ]
         },
         {
-          "goal_id": "G22400",
+          "goal_id": "G21698",
           "old_path_id": "old-5640-2",
           "new_path_id": "new-5641-2",
           "observed_difference": {
             "category": "RETRY_COUNT",
-            "description": "SEND_REQUEST differs: old=0 vs new=1"
+            "target": "server_requests",
+            "logical": "L1",
+            "unit": "additional_sends",
+            "old_value": 0,
+            "new_value": 1,
+            "description": "SEND_REQUEST (additional_sends) differs: old=0 vs new=1"
           },
           "solver_status": "SAT",
           "generation_source": "JOINT_SMT",
@@ -208,8 +287,25 @@
       "live_replay_verification": {
         "executed": true,
         "injection_activated": true,
+        "old_injection_activated": true,
+        "new_injection_activated": true,
         "observed_diff_matched": true,
+        "no_observable_diff": false,
         "failure_reason": null,
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 1,
+            "new": 2
+          },
+          "actual": {
+            "old": 1,
+            "new": 2
+          },
+          "reason": "exact_match"
+        },
         "replay_case": "C1CommitDriver",
         "versions": {
           "old": "00c9db7859",
@@ -219,6 +315,7 @@
           "server_request_count": 1,
           "client_outcome": "PASS",
           "client_reason": "read_timeout_surfaced_no_resend",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
           "recover_decisions": [
             "null"
           ],
@@ -229,6 +326,7 @@
           "server_request_count": 2,
           "client_outcome": "FAIL",
           "client_reason": "request_resent_after_read_timeout",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
           "recover_decisions": [
             "non-null"
           ],
@@ -237,7 +335,8 @@
           ],
           "auth_called": []
         }
-      }
+      },
+      "representative_goal_id": "G21678"
     },
     "fix_51e4e398": {
       "old_version": {
@@ -264,6 +363,8 @@
           "Package class files from the selected main source roots for bytecode analysis."
         ]
       },
+      "runtime_states_sha256": "9670c478caa4d70d0a5ee56b18b393f20c9b9747dc52a69f3f6987eac61605dd",
+      "path_summaries_sha256": "2e7b0255a72e16dcec0cd9c6fa6b8197bf857f97da40c8dba74ca028bcff1de5",
       "bounds": {
         "max_sends": 3,
         "max_call_depth": 4,
@@ -271,14 +372,14 @@
         "smt_timeout_ms": 2000
       },
       "summary": {
-        "total_goal_pairs": 50456,
+        "total_goal_pairs": 50252,
         "sat_count": 4,
         "unsat_count": 151,
         "unknown_count": 0,
         "timeout_count": 0,
-        "not_solved_count": 50301,
-        "no_correspondence_count": 50301,
-        "joint_smt_count": 50456,
+        "not_solved_count": 50097,
+        "no_correspondence_count": 50097,
+        "joint_smt_count": 50252,
         "fallback_enum_count": 0,
         "by_fault_category": {
           "PROTOCOL_CHALLENGE": {
@@ -292,19 +393,29 @@
             "fallback_enum": 0
           }
         },
-        "sat_executed_count": 0,
+        "sat_executed_count": 1,
+        "sat_unexecuted_count": 3,
         "sat_execution_failed_count": 0,
-        "sat_execution_failed_rate": null,
-        "failure_attribution_counts": {}
+        "sat_execution_failed_rate": 0.0,
+        "executed_goal_ids": [
+          "G35838"
+        ],
+        "failure_attribution_counts": {},
+        "failure_attribution_goal_ids": {}
       },
       "sat_goals": [
         {
-          "goal_id": "G36034",
+          "goal_id": "G35838",
           "old_path_id": "old-4425-7",
           "new_path_id": "new-4427-7",
           "observed_difference": {
             "category": "RETRY_COUNT",
-            "description": "SEND_REQUEST differs: old=1 vs new=0"
+            "target": "server_requests",
+            "logical": "L1",
+            "unit": "additional_sends",
+            "old_value": 1,
+            "new_value": 0,
+            "description": "SEND_REQUEST (additional_sends) differs: old=1 vs new=0"
           },
           "solver_status": "SAT",
           "generation_source": "JOINT_SMT",
@@ -332,15 +443,72 @@
             "DEPTH_CUTOFF_SUMMARY",
             "HEAP_SCOPE_LIMIT",
             "M1_DEPTH_CUTOFF"
-          ]
+          ],
+          "verification": {
+            "executed": true,
+            "injection_activated": true,
+            "old_injection_activated": true,
+            "new_injection_activated": true,
+            "observed_diff_matched": true,
+            "no_observable_diff": false,
+            "failure_reason": null,
+            "comparison": {
+              "category": "RETRY_COUNT",
+              "target": "server_requests",
+              "unit": "additional_sends",
+              "expected": {
+                "old": 2,
+                "new": 1
+              },
+              "actual": {
+                "old": 2,
+                "new": 1
+              },
+              "reason": "exact_match"
+            },
+            "replay_case": "C1CommitDriver",
+            "versions": {
+              "old": "c9ad163e92",
+              "new": "51e4e39842"
+            },
+            "old_observable": {
+              "server_request_count": 2,
+              "client_outcome": "FAIL",
+              "client_reason": "request_resent_after_read_timeout",
+              "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+              "recover_decisions": [
+                "non-null"
+              ],
+              "followup_decisions": [
+                "null"
+              ],
+              "auth_called": []
+            },
+            "new_observable": {
+              "server_request_count": 1,
+              "client_outcome": "PASS",
+              "client_reason": "read_timeout_surfaced_no_resend",
+              "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+              "recover_decisions": [
+                "null"
+              ],
+              "followup_decisions": [],
+              "auth_called": []
+            }
+          }
         },
         {
-          "goal_id": "G37288",
+          "goal_id": "G37096",
           "old_path_id": "old-4429-4",
           "new_path_id": "new-4427-7",
           "observed_difference": {
             "category": "RETRY_COUNT",
-            "description": "SEND_REQUEST differs: old=1 vs new=0"
+            "target": "server_requests",
+            "logical": "L1",
+            "unit": "additional_sends",
+            "old_value": 1,
+            "new_value": 0,
+            "description": "SEND_REQUEST (additional_sends) differs: old=1 vs new=0"
           },
           "solver_status": "SAT",
           "generation_source": "JOINT_SMT",
@@ -371,12 +539,17 @@
           ]
         },
         {
-          "goal_id": "G38106",
+          "goal_id": "G37918",
           "old_path_id": "old-4432-3",
           "new_path_id": "new-4427-7",
           "observed_difference": {
             "category": "RETRY_COUNT",
-            "description": "SEND_REQUEST differs: old=1 vs new=0"
+            "target": "server_requests",
+            "logical": "L1",
+            "unit": "additional_sends",
+            "old_value": 1,
+            "new_value": 0,
+            "description": "SEND_REQUEST (additional_sends) differs: old=1 vs new=0"
           },
           "solver_status": "SAT",
           "generation_source": "JOINT_SMT",
@@ -407,12 +580,17 @@
           ]
         },
         {
-          "goal_id": "G38673",
+          "goal_id": "G38489",
           "old_path_id": "old-4441-2",
           "new_path_id": "new-4427-7",
           "observed_difference": {
             "category": "RETRY_COUNT",
-            "description": "SEND_REQUEST differs: old=1 vs new=0"
+            "target": "server_requests",
+            "logical": "L1",
+            "unit": "additional_sends",
+            "old_value": 1,
+            "new_value": 0,
+            "description": "SEND_REQUEST (additional_sends) differs: old=1 vs new=0"
           },
           "solver_status": "SAT",
           "generation_source": "JOINT_SMT",
@@ -446,8 +624,25 @@
       "live_replay_verification": {
         "executed": true,
         "injection_activated": true,
+        "old_injection_activated": true,
+        "new_injection_activated": true,
         "observed_diff_matched": true,
+        "no_observable_diff": false,
         "failure_reason": null,
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 2,
+            "new": 1
+          },
+          "actual": {
+            "old": 2,
+            "new": 1
+          },
+          "reason": "exact_match"
+        },
         "replay_case": "C1CommitDriver",
         "versions": {
           "old": "c9ad163e92",
@@ -457,6 +652,7 @@
           "server_request_count": 2,
           "client_outcome": "FAIL",
           "client_reason": "request_resent_after_read_timeout",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
           "recover_decisions": [
             "non-null"
           ],
@@ -469,13 +665,15 @@
           "server_request_count": 1,
           "client_outcome": "PASS",
           "client_reason": "read_timeout_surfaced_no_resend",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
           "recover_decisions": [
             "null"
           ],
           "followup_decisions": [],
           "auth_called": []
         }
-      }
+      },
+      "representative_goal_id": "G35838"
     }
   }
 }

@@ -7,6 +7,7 @@ backfills goal.verification + summary sat_execution_failed_count / sat_execution
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import shutil
@@ -16,6 +17,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from .contracts import sha256_json
 from .fault_model import fault_plan_to_server_text
 from .joint_solver import compute_summary
 from .state_capture import (
@@ -214,10 +216,358 @@ def _extract_side_observable_signature(run_res: dict[str, Any], logical: str) ->
         "server_request_count": len(reqs),
         "client_outcome": client.get("outcome"),
         "client_reason": client.get("reason"),
+        "client_detail": client.get("detail"),
         "recover_decisions": recover_decisions,
         "followup_decisions": followup_decisions,
         "auth_called": auth_called,
     }
+
+
+def _external_observable_view(sig: dict[str, Any]) -> dict[str, Any]:
+    """Return only externally observable fields, excluding internal recover/followup events."""
+    return {
+        "server_request_count": sig.get("server_request_count"),
+        "client_outcome": sig.get("client_outcome"),
+        "client_reason": sig.get("client_reason"),
+        "auth_called": list(sig.get("auth_called") or []),
+    }
+
+
+def _is_strict_int(val: Any) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool)
+
+
+def _normalize_str_sequence(val: Any) -> list[str] | None:
+    if isinstance(val, str):
+        return [val.lower()]
+    if isinstance(val, list):
+        return [str(x).lower() for x in val]
+    return None
+
+
+def _side_escaped_exception(sig: dict[str, Any]) -> bool | None:
+    """Infer whether a client execution surfaced an uncaught exception from Harness output."""
+    reason = str(sig.get("client_reason") or "").lower()
+    detail = str(sig.get("client_detail") or "").lower()
+    if not reason and not detail:
+        return None
+    if (
+        "exception" in detail
+        or "exception" in reason
+        or "timeout_surfaced" in reason
+        or "timed_out" in reason
+    ):
+        return True
+    if any(
+        tok in reason
+        for tok in ("succeeded", "returned", "resent", "invoked", "200", "408", "407")
+    ):
+        return False
+    return None
+
+
+def _evaluate_predicted_difference(
+    goal: dict[str, Any],
+    old_sig: dict[str, Any],
+    new_sig: dict[str, Any],
+    *,
+    old_run: dict[str, Any],
+    new_run: dict[str, Any],
+) -> tuple[bool, str | None, dict[str, Any]]:
+    """Verify actual replay observables against goal.observed_difference (category, target, direction).
+
+    Never treats reverse direction, internal-event-only differences, or missing observations as a match.
+    """
+    obs_diff = goal.get("observed_difference")
+    if not isinstance(obs_diff, dict) or not obs_diff.get("category"):
+        return False, "INSUFFICIENT_OBSERVATION", {"reason": "missing_observed_difference"}
+
+    category = str(obs_diff["category"])
+    unit = obs_diff.get("unit")
+    old_val = obs_diff.get("old_value")
+    new_val = obs_diff.get("new_value")
+
+    if category == "RETRY_COUNT":
+        if not (_is_strict_int(old_val) and _is_strict_int(new_val)):
+            return False, "INSUFFICIENT_OBSERVATION", {
+                "category": category,
+                "reason": "missing_retry_expected_values",
+            }
+        if old_run.get("server_events") is None or new_run.get("server_events") is None:
+            return False, "INSUFFICIENT_OBSERVATION", {
+                "category": category,
+                "reason": "missing_server_events",
+            }
+        inj_attempt = int((goal.get("injection_point") or {}).get("attempt") or 1)
+        if unit == "additional_sends":
+            exp_old = inj_attempt + int(old_val)
+            exp_new = inj_attempt + int(new_val)
+        else:
+            exp_old = int(old_val)
+            exp_new = int(new_val)
+        act_old = int(old_sig["server_request_count"])
+        act_new = int(new_sig["server_request_count"])
+        detail = {
+            "category": category,
+            "target": obs_diff.get("target") or "server_requests",
+            "unit": unit or "total_sends",
+            "expected": {"old": exp_old, "new": exp_new},
+            "actual": {"old": act_old, "new": act_new},
+        }
+        if exp_old == exp_new:
+            return False, "MODEL_MISMATCH", {**detail, "reason": "expected_no_retry_diff"}
+        if act_old == exp_old and act_new == exp_new:
+            return True, None, {**detail, "reason": "exact_match"}
+        if act_old == act_new:
+            return False, "MODEL_MISMATCH", {**detail, "reason": "no_retry_count_diff"}
+        exp_dir = 1 if exp_new > exp_old else -1
+        act_dir = 1 if act_new > act_old else -1
+        if exp_dir != act_dir:
+            return False, "DIRECTION_MISMATCH", {**detail, "reason": "reversed_direction"}
+        return False, "MODEL_MISMATCH", {**detail, "reason": "count_magnitude_mismatch"}
+
+    if category == "AUTHENTICATOR_CHOICE":
+        exp_old_seq = _normalize_str_sequence(old_val)
+        exp_new_seq = _normalize_str_sequence(new_val)
+        if exp_old_seq is None or exp_new_seq is None:
+            return False, "INSUFFICIENT_OBSERVATION", {
+                "category": category,
+                "reason": "missing_authenticator_expected_values",
+            }
+        act_old_seq = [str(x).lower() for x in (old_sig.get("auth_called") or [])]
+        act_new_seq = [str(x).lower() for x in (new_sig.get("auth_called") or [])]
+        detail = {
+            "category": category,
+            "target": obs_diff.get("target") or "authenticator",
+            "unit": unit or "authenticator_sequence",
+            "expected": {"old": exp_old_seq, "new": exp_new_seq},
+            "actual": {"old": act_old_seq, "new": act_new_seq},
+        }
+        if not act_old_seq and not act_new_seq:
+            return False, "INSUFFICIENT_OBSERVATION", {
+                **detail,
+                "reason": "missing_auth_called_events",
+            }
+        if exp_old_seq == exp_new_seq:
+            return False, "MODEL_MISMATCH", {**detail, "reason": "expected_no_auth_diff"}
+        if act_old_seq == exp_old_seq and act_new_seq == exp_new_seq:
+            return True, None, {**detail, "reason": "exact_match"}
+        if act_old_seq == act_new_seq:
+            return False, "MODEL_MISMATCH", {**detail, "reason": "no_auth_choice_diff"}
+        if act_old_seq == exp_new_seq and act_new_seq == exp_old_seq:
+            return False, "DIRECTION_MISMATCH", {**detail, "reason": "reversed_direction"}
+        return False, "MODEL_MISMATCH", {**detail, "reason": "auth_sequence_mismatch"}
+
+    if category == "EXCEPTION_PROPAGATION":
+        exp_old_ex_list = _normalize_str_sequence(old_val)
+        exp_new_ex_list = _normalize_str_sequence(new_val)
+        if exp_old_ex_list is None or exp_new_ex_list is None:
+            return False, "INSUFFICIENT_OBSERVATION", {
+                "category": category,
+                "reason": "missing_exception_expected_values",
+            }
+        act_old_ex = _side_escaped_exception(old_sig)
+        act_new_ex = _side_escaped_exception(new_sig)
+        if act_old_ex is None or act_new_ex is None:
+            return False, "INSUFFICIENT_OBSERVATION", {
+                "category": category,
+                "reason": "indeterminate_client_exception",
+            }
+        exp_old_ex = len(exp_old_ex_list) > 0
+        exp_new_ex = len(exp_new_ex_list) > 0
+        detail = {
+            "category": category,
+            "target": obs_diff.get("target") or "client_exception",
+            "unit": unit or "exception_types",
+            "expected_escaped": {"old": exp_old_ex, "new": exp_new_ex},
+            "actual_escaped": {"old": act_old_ex, "new": act_new_ex},
+        }
+        if exp_old_ex == exp_new_ex:
+            return False, "INSUFFICIENT_OBSERVATION", {
+                **detail,
+                "reason": "exception_type_distinction_unobservable",
+            }
+        if act_old_ex == exp_old_ex and act_new_ex == exp_new_ex:
+            return True, None, {**detail, "reason": "direction_match"}
+        if act_old_ex == act_new_ex:
+            return False, "MODEL_MISMATCH", {**detail, "reason": "no_exception_propagation_diff"}
+        if act_old_ex == exp_new_ex and act_new_ex == exp_old_ex:
+            return False, "DIRECTION_MISMATCH", {**detail, "reason": "reversed_direction"}
+        return False, "MODEL_MISMATCH", detail
+
+    if category == "FALLBACK_SLICE_PROBE":
+        ext_old = _external_observable_view(old_sig)
+        ext_new = _external_observable_view(new_sig)
+        if ext_old != ext_new:
+            return True, None, {"category": category, "reason": "external_probe_diff"}
+        return False, "MODEL_MISMATCH", {"category": category, "reason": "no_external_diff"}
+
+    # RESOURCE_RELEASE, RETURN_VALUE_DIFF, OBSERVED_EFFECT_DIFF, etc.
+    return False, "INSUFFICIENT_OBSERVATION", {
+        "category": category,
+        "target": obs_diff.get("target"),
+        "reason": "observable_not_instrumented_in_harness",
+    }
+
+
+def evaluate_replay_verification(
+    goal: dict[str, Any],
+    old_run: dict[str, Any],
+    new_run: dict[str, Any],
+    *,
+    replay_case: str,
+    old_label: str,
+    new_label: str,
+) -> dict[str, Any]:
+    """Evaluate OLD and NEW replay outputs against a goal's fault_plan and observed_difference."""
+    fault_plan = goal.get("fault_plan")
+    inj = goal.get("injection_point")
+    if not fault_plan or not inj:
+        return {
+            "executed": False,
+            "injection_activated": False,
+            "old_injection_activated": False,
+            "new_injection_activated": False,
+            "observed_diff_matched": False,
+            "no_observable_diff": None,
+            "failure_reason": "NO_EXECUTABLE_FAULT_PLAN",
+        }
+
+    if old_run.get("env_error") or new_run.get("env_error"):
+        return {
+            "executed": True,
+            "injection_activated": False,
+            "old_injection_activated": False,
+            "new_injection_activated": False,
+            "observed_diff_matched": False,
+            "no_observable_diff": None,
+            "failure_reason": "ENV_ERROR",
+            "replay_case": replay_case,
+            "versions": {"old": old_label, "new": new_label},
+            "detail": {
+                "old_env_error": old_run.get("env_error"),
+                "new_env_error": new_run.get("env_error"),
+            },
+        }
+
+    old_act = _fault_activated(
+        old_run.get("server_events") or [],
+        old_run.get("agent_events") or [],
+        inj,
+        fault_plan,
+    )
+    new_act = _fault_activated(
+        new_run.get("server_events") or [],
+        new_run.get("agent_events") or [],
+        inj,
+        fault_plan,
+    )
+    activated = old_act and new_act
+
+    logical = str(inj.get("logical") or "L1")
+    old_sig = _extract_side_observable_signature(old_run, logical)
+    new_sig = _extract_side_observable_signature(new_run, logical)
+    no_observable_diff = _external_observable_view(old_sig) == _external_observable_view(new_sig)
+
+    if not activated:
+        diff_matched = False
+        failure_reason: str | None = "INJECTION_NOT_ACTIVATED"
+        comparison: dict[str, Any] = {
+            "reason": "injection_not_activated",
+            "old_activated": old_act,
+            "new_activated": new_act,
+        }
+    else:
+        diff_matched, failure_reason, comparison = _evaluate_predicted_difference(
+            goal,
+            old_sig,
+            new_sig,
+            old_run=old_run,
+            new_run=new_run,
+        )
+
+    return {
+        "executed": True,
+        "injection_activated": activated,
+        "old_injection_activated": old_act,
+        "new_injection_activated": new_act,
+        "observed_diff_matched": diff_matched,
+        "no_observable_diff": no_observable_diff,
+        "failure_reason": failure_reason,
+        "comparison": comparison,
+        "replay_case": replay_case,
+        "versions": {"old": old_label, "new": new_label},
+        "old_observable": old_sig,
+        "new_observable": new_sig,
+    }
+
+
+def backfill_verifications(
+    test_goals_doc: dict[str, Any],
+    verifications_by_goal_id: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Backfill goal.verification by goal_id within one batch and recompute summary via joint_solver."""
+    goals = test_goals_doc.get("goals") or []
+    by_id = {str(g.get("goal_id")): g for g in goals if g.get("goal_id")}
+    missing_ids = [gid for gid in verifications_by_goal_id if gid not in by_id]
+    if missing_ids:
+        raise KeyError(f"Unknown goal_id(s) not present in test_goals_doc: {missing_ids}")
+
+    diagnostics = test_goals_doc.setdefault("diagnostics", [])
+    existing_not_act = {
+        d.get("goal_id")
+        for d in diagnostics
+        if d.get("code") == "REPLAY_INJECTION_NOT_ACTIVATED"
+    }
+
+    for gid, verif in verifications_by_goal_id.items():
+        goal = by_id[gid]
+        goal["verification"] = copy.deepcopy(verif)
+        if verif.get("executed") and not verif.get("injection_activated") and gid not in existing_not_act:
+            diagnostics.append(
+                {
+                    "code": "REPLAY_INJECTION_NOT_ACTIVATED",
+                    "goal_id": gid,
+                    "message": (
+                        f"Fault plan for {gid} was not activated on "
+                        f"{verif.get('replay_case') or 'harness'}"
+                    ),
+                }
+            )
+            existing_not_act.add(gid)
+
+    test_goals_doc["summary"] = compute_summary(goals)
+    return test_goals_doc
+
+
+def select_representative_goal_ids(
+    goals: list[dict[str, Any]],
+    *,
+    only_sat: bool = False,
+) -> list[str]:
+    """Pick one representative goal_id per unique (injection_point, fault_plan, observed_difference)."""
+    selected: list[str] = []
+    seen_sigs: set[str] = set()
+    for g in goals:
+        if only_sat and g.get("solver_status") != "SAT":
+            continue
+        if not g.get("fault_plan") or not g.get("injection_point"):
+            continue
+        gid = g.get("goal_id")
+        if not gid:
+            continue
+        sig = sha256_json(
+            {
+                "injection_point": g.get("injection_point"),
+                "fault_plan": g.get("fault_plan"),
+                "observed_difference": g.get("observed_difference"),
+            }
+        )
+        if sig in seen_sigs:
+            continue
+        seen_sigs.add(sig)
+        selected.append(str(gid))
+    return selected
 
 
 def verify_goal_on_harness(
@@ -233,7 +583,10 @@ def verify_goal_on_harness(
         return {
             "executed": False,
             "injection_activated": False,
+            "old_injection_activated": False,
+            "new_injection_activated": False,
             "observed_diff_matched": False,
+            "no_observable_diff": None,
             "failure_reason": "NO_EXECUTABLE_FAULT_PLAN",
         }
 
@@ -247,44 +600,14 @@ def verify_goal_on_harness(
         )
     old_run = _run_harness_once(case, old_version, plan_text, mode="fault")
     new_run = _run_harness_once(case, new_version, plan_text, mode="fault")
-
-    if old_run.get("env_error") or new_run.get("env_error"):
-        return {
-            "executed": True,
-            "injection_activated": False,
-            "observed_diff_matched": False,
-            "failure_reason": "ENV_ERROR",
-            "detail": {
-                "old_env_error": old_run.get("env_error"),
-                "new_env_error": new_run.get("env_error"),
-            },
-        }
-
-    old_act = _fault_activated(old_run["server_events"], old_run["agent_events"], inj, fault_plan)
-    new_act = _fault_activated(new_run["server_events"], new_run["agent_events"], inj, fault_plan)
-    activated = old_act and new_act
-
-    logical = str(inj.get("logical") or "L1")
-    old_sig = _extract_side_observable_signature(old_run, logical)
-    new_sig = _extract_side_observable_signature(new_run, logical)
-
-    diff_matched = activated and (old_sig != new_sig)
-    failure_reason: str | None = None
-    if not activated:
-        failure_reason = "INJECTION_NOT_ACTIVATED"
-    elif not diff_matched:
-        failure_reason = "MODEL_MISMATCH"
-
-    return {
-        "executed": True,
-        "injection_activated": activated,
-        "observed_diff_matched": diff_matched,
-        "failure_reason": failure_reason,
-        "replay_case": case,
-        "versions": {"old": old_version, "new": new_version},
-        "old_observable": old_sig,
-        "new_observable": new_sig,
-    }
+    return evaluate_replay_verification(
+        goal,
+        old_run,
+        new_run,
+        replay_case=case,
+        old_label=old_version,
+        new_label=new_version,
+    )
 
 
 def verify_test_goals_on_harness(
@@ -294,23 +617,27 @@ def verify_test_goals_on_harness(
     old_version: str,
     new_version: str,
     only_executable: bool = True,
+    goal_ids: set[str] | list[str] | None = None,
+    deduplicate_plans: bool = False,
 ) -> dict[str, Any]:
-    """Verify goals in test_goals_doc on Harness and recompute summary calibration stats."""
-    for goal in test_goals_doc.get("goals") or []:
+    """Verify selected goals in test_goals_doc on Harness, backfill by goal_id, and recompute summary."""
+    goals = test_goals_doc.get("goals") or []
+    selected_ids: set[str] | None = set(goal_ids) if goal_ids is not None else None
+    if selected_ids is None and deduplicate_plans:
+        selected_ids = set(select_representative_goal_ids(goals))
+
+    verifs: dict[str, dict[str, Any]] = {}
+    for goal in goals:
+        gid = goal.get("goal_id")
+        if not gid:
+            continue
+        if selected_ids is not None and gid not in selected_ids:
+            continue
         if only_executable and (not goal.get("fault_plan") or not goal.get("injection_point")):
             continue
-        verif = verify_goal_on_harness(goal, case, old_version, new_version)
-        goal["verification"] = verif
-        if verif.get("executed") and not verif.get("injection_activated"):
-            test_goals_doc.setdefault("diagnostics", []).append(
-                {
-                    "code": "REPLAY_INJECTION_NOT_ACTIVATED",
-                    "goal_id": goal.get("goal_id"),
-                    "message": f"Fault plan for {goal.get('goal_id')} was not activated on {case}",
-                }
-            )
-    test_goals_doc["summary"] = compute_summary(test_goals_doc.get("goals") or [])
-    return test_goals_doc
+        verifs[str(gid)] = verify_goal_on_harness(goal, case, old_version, new_version)
+
+    return backfill_verifications(test_goals_doc, verifs)
 
 
 def _run_jar_once(
@@ -430,6 +757,8 @@ def verify_goal_on_jars(
     old_label: str = "old",
     new_label: str = "new",
     include_seed_l0: bool = True,
+    client_class: str = "cn.wu.cases.v3.C1CommitDriver",
+    family: str = "v3",
 ) -> dict[str, Any]:
     """Execute one goal's fault_plan directly on explicit commit-level OLD and NEW JARs."""
     fault_plan = goal.get("fault_plan")
@@ -438,38 +767,85 @@ def verify_goal_on_jars(
         return {
             "executed": False,
             "injection_activated": False,
+            "old_injection_activated": False,
+            "new_injection_activated": False,
             "observed_diff_matched": False,
+            "no_observable_diff": None,
             "failure_reason": "NO_EXECUTABLE_FAULT_PLAN",
         }
     plan_text = fault_plan_to_server_text(fault_plan, inj, include_seed_l0=include_seed_l0)
     old_run = _run_jar_once(
-        jar_path=old_jar, okio_path=okio_jar, hooks_path=old_hooks, plan_text=plan_text, label=old_label
+        jar_path=old_jar,
+        okio_path=okio_jar,
+        hooks_path=old_hooks,
+        plan_text=plan_text,
+        client_class=client_class,
+        family=family,
+        label=old_label,
     )
     new_run = _run_jar_once(
-        jar_path=new_jar, okio_path=okio_jar, hooks_path=new_hooks, plan_text=plan_text, label=new_label
+        jar_path=new_jar,
+        okio_path=okio_jar,
+        hooks_path=new_hooks,
+        plan_text=plan_text,
+        client_class=client_class,
+        family=family,
+        label=new_label,
     )
-    if old_run.get("env_error") or new_run.get("env_error"):
-        return {
-            "executed": True,
-            "injection_activated": False,
-            "observed_diff_matched": False,
-            "failure_reason": "ENV_ERROR",
-        }
-    old_act = _fault_activated(old_run["server_events"], old_run["agent_events"], inj, fault_plan)
-    new_act = _fault_activated(new_run["server_events"], new_run["agent_events"], inj, fault_plan)
-    activated = old_act and new_act
-    logical = str(inj.get("logical") or "L1")
-    old_sig = _extract_side_observable_signature(old_run, logical)
-    new_sig = _extract_side_observable_signature(new_run, logical)
-    diff_matched = activated and (old_sig != new_sig)
-    failure_reason = None if diff_matched else ("INJECTION_NOT_ACTIVATED" if not activated else "MODEL_MISMATCH")
-    return {
-        "executed": True,
-        "injection_activated": activated,
-        "observed_diff_matched": diff_matched,
-        "failure_reason": failure_reason,
-        "replay_case": "C1CommitDriver",
-        "versions": {"old": old_label, "new": new_label},
-        "old_observable": old_sig,
-        "new_observable": new_sig,
-    }
+    return evaluate_replay_verification(
+        goal,
+        old_run,
+        new_run,
+        replay_case=client_class.rsplit(".", 1)[-1],
+        old_label=old_label,
+        new_label=new_label,
+    )
+
+
+def verify_test_goals_on_jars(
+    test_goals_doc: dict[str, Any],
+    *,
+    old_jar: Path,
+    new_jar: Path,
+    old_hooks: Path,
+    new_hooks: Path,
+    okio_jar: Path,
+    old_label: str = "old",
+    new_label: str = "new",
+    include_seed_l0: bool = True,
+    client_class: str = "cn.wu.cases.v3.C1CommitDriver",
+    family: str = "v3",
+    only_executable: bool = True,
+    goal_ids: set[str] | list[str] | None = None,
+    deduplicate_plans: bool = False,
+) -> dict[str, Any]:
+    """Verify selected goals on commit-level JARs, backfill by goal_id, and recompute summary."""
+    goals = test_goals_doc.get("goals") or []
+    selected_ids: set[str] | None = set(goal_ids) if goal_ids is not None else None
+    if selected_ids is None and deduplicate_plans:
+        selected_ids = set(select_representative_goal_ids(goals))
+
+    verifs: dict[str, dict[str, Any]] = {}
+    for goal in goals:
+        gid = goal.get("goal_id")
+        if not gid:
+            continue
+        if selected_ids is not None and gid not in selected_ids:
+            continue
+        if only_executable and (not goal.get("fault_plan") or not goal.get("injection_point")):
+            continue
+        verifs[str(gid)] = verify_goal_on_jars(
+            goal,
+            old_jar=old_jar,
+            new_jar=new_jar,
+            old_hooks=old_hooks,
+            new_hooks=new_hooks,
+            okio_jar=okio_jar,
+            old_label=old_label,
+            new_label=new_label,
+            include_seed_l0=include_seed_l0,
+            client_class=client_class,
+            family=family,
+        )
+
+    return backfill_verifications(test_goals_doc, verifs)

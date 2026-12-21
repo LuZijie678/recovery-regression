@@ -40,6 +40,24 @@ FAULT_TYPES = {
     "reply_status",
     "truncate_response",
 }
+OBSERVED_DIFF_CATEGORIES = {
+    "RETRY_COUNT",
+    "AUTHENTICATOR_CHOICE",
+    "EXCEPTION_PROPAGATION",
+    "RESOURCE_RELEASE",
+    "RETURN_VALUE_DIFF",
+    "OBSERVED_EFFECT_DIFF",
+    "FALLBACK_SLICE_PROBE",
+}
+VERIFICATION_FAILURE_REASONS = {
+    "INJECTION_NOT_ACTIVATED",
+    "DIRECTION_MISMATCH",
+    "MODEL_MISMATCH",
+    "INSUFFICIENT_OBSERVATION",
+    "PATH_NOT_REACHED",
+    "ENV_ERROR",
+    "NO_EXECUTABLE_FAULT_PLAN",
+}
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -184,6 +202,28 @@ def validate_test_goals(doc: dict[str, Any]) -> list[str]:
                 errors.append(
                     f"goals[{idx}].fault_category invalid: {g.get('fault_category')}"
                 )
+            od = g.get("observed_difference")
+            if od is not None:
+                if not isinstance(od, dict):
+                    errors.append(f"goals[{idx}].observed_difference must be an object")
+                else:
+                    if od.get("category") not in OBSERVED_DIFF_CATEGORIES:
+                        errors.append(
+                            f"goals[{idx}].observed_difference.category invalid: {od.get('category')}"
+                        )
+                    for req_k in ("target", "unit", "old_value", "new_value"):
+                        if req_k not in od:
+                            errors.append(f"goals[{idx}].observed_difference.{req_k} missing")
+            verif = g.get("verification")
+            if verif is not None:
+                if not isinstance(verif, dict):
+                    errors.append(f"goals[{idx}].verification must be an object")
+                else:
+                    fr = verif.get("failure_reason")
+                    if fr is not None and fr not in VERIFICATION_FAILURE_REASONS:
+                        errors.append(
+                            f"goals[{idx}].verification.failure_reason invalid: {fr}"
+                        )
     if not isinstance(doc.get("diagnostics"), list):
         errors.append("diagnostics must be a list")
     return errors

@@ -51,47 +51,137 @@ def _normalize_effect(eff: dict[str, Any]) -> tuple[str, tuple[tuple[str, Any], 
     return (kind, tuple(items))
 
 
+def _send_request_unit_and_values(
+    old_raw: list[dict[str, Any]],
+    new_raw: list[dict[str, Any]],
+) -> tuple[str, int, int, str]:
+    """Determine RETRY_COUNT unit ('total_sends' vs 'additional_sends') and values.
+
+    If observed_effects include attempt 1 (full-flow path summaries), counts represent
+    total_sends on the logical request. If all recorded SEND_REQUEST effects have
+    attempt > 1 (recovery-local path summaries where attempt 1 already occurred before
+    the injected fault), counts represent additional_sends after the fault.
+    """
+    all_sends = old_raw + new_raw
+    logical = "L1"
+    for e in all_sends:
+        if e.get("logical"):
+            logical = str(e["logical"])
+            break
+    attempts = [
+        int(e["attempt"])
+        for e in all_sends
+        if isinstance(e.get("attempt"), int) and not isinstance(e.get("attempt"), bool)
+    ]
+    if attempts and min(attempts) > 1:
+        unit = "additional_sends"
+    elif not attempts and (len(old_raw) == 0 or len(new_raw) == 0):
+        unit = "additional_sends"
+    else:
+        unit = "total_sends"
+    return unit, len(old_raw), len(new_raw), logical
+
+
 def compare_observed_effects(
     old_effects: list[dict[str, Any]],
     new_effects: list[dict[str, Any]],
-) -> dict[str, str] | None:
+) -> dict[str, Any] | None:
     """Determine whether two paths exhibit DifferentObservedBehavior(π_0, π_1).
 
-    Returns a dict {"category": ..., "description": ...} if an observable difference exists,
-    or None if the two paths have identical observable behavior.
+    Returns a structured observed_difference dict with category, target, unit,
+    old_value, new_value, and description, or None if identical.
     """
     old_by_kind: dict[str, list[tuple[str, tuple[tuple[str, Any], ...]]]] = {}
     new_by_kind: dict[str, list[tuple[str, tuple[tuple[str, Any], ...]]]] = {}
+    old_raw_by_kind: dict[str, list[dict[str, Any]]] = {}
+    new_raw_by_kind: dict[str, list[dict[str, Any]]] = {}
     for e in old_effects:
         norm = _normalize_effect(e)
         old_by_kind.setdefault(norm[0], []).append(norm)
+        old_raw_by_kind.setdefault(norm[0], []).append(e)
     for e in new_effects:
         norm = _normalize_effect(e)
         new_by_kind.setdefault(norm[0], []).append(norm)
+        new_raw_by_kind.setdefault(norm[0], []).append(e)
 
     for kind, category in EFFECT_KIND_PRIORITY:
         o_list = old_by_kind.get(kind, [])
         n_list = new_by_kind.get(kind, [])
         if o_list != n_list:
+            o_raw = old_raw_by_kind.get(kind, [])
+            n_raw = new_raw_by_kind.get(kind, [])
             if kind == "SEND_REQUEST":
-                desc = f"SEND_REQUEST differs: old={len(o_list)} vs new={len(n_list)}"
-            elif kind == "CALL_AUTHENTICATOR":
-                o_auth = [dict(x[1]) for x in o_list]
-                n_auth = [dict(x[1]) for x in n_list]
-                desc = f"CALL_AUTHENTICATOR differs: old={o_auth} vs new={n_auth}"
-            elif kind == "THROW_ESCAPE":
-                o_ex = [dict(x[1]) for x in o_list]
-                n_ex = [dict(x[1]) for x in n_list]
-                desc = f"THROW_ESCAPE differs: old={o_ex} vs new={n_ex}"
-            elif kind == "RESOURCE_OP":
-                o_res = [dict(x[1]) for x in o_list]
-                n_res = [dict(x[1]) for x in n_list]
-                desc = f"RESOURCE_OP differs: old={o_res} vs new={n_res}"
-            else:
-                o_ret = [dict(x[1]) for x in o_list]
-                n_ret = [dict(x[1]) for x in n_list]
-                desc = f"RETURN_VALUE differs: old={o_ret} vs new={n_ret}"
-            return {"category": category, "description": desc}
+                unit, o_val, n_val, logical = _send_request_unit_and_values(o_raw, n_raw)
+                return {
+                    "category": category,
+                    "target": "server_requests",
+                    "logical": logical,
+                    "unit": unit,
+                    "old_value": o_val,
+                    "new_value": n_val,
+                    "description": f"SEND_REQUEST ({unit}) differs: old={o_val} vs new={n_val}",
+                }
+            if kind == "CALL_AUTHENTICATOR":
+                o_auth = [
+                    str(e.get("target") or e.get("authenticator") or dict(x[1]))
+                    for e, x in zip(o_raw, o_list)
+                ]
+                n_auth = [
+                    str(e.get("target") or e.get("authenticator") or dict(x[1]))
+                    for e, x in zip(n_raw, n_list)
+                ]
+                return {
+                    "category": category,
+                    "target": "authenticator",
+                    "unit": "authenticator_sequence",
+                    "old_value": o_auth,
+                    "new_value": n_auth,
+                    "description": f"CALL_AUTHENTICATOR differs: old={o_auth} vs new={n_auth}",
+                }
+            if kind == "THROW_ESCAPE":
+                o_ex = [
+                    str(e.get("exception") or dict(x[1]))
+                    for e, x in zip(o_raw, o_list)
+                ]
+                n_ex = [
+                    str(e.get("exception") or dict(x[1]))
+                    for e, x in zip(n_raw, n_list)
+                ]
+                return {
+                    "category": category,
+                    "target": "client_exception",
+                    "unit": "exception_types",
+                    "old_value": o_ex,
+                    "new_value": n_ex,
+                    "description": f"THROW_ESCAPE differs: old={o_ex} vs new={n_ex}",
+                }
+            if kind == "RESOURCE_OP":
+                o_res = [
+                    str(e.get("action") or dict(x[1]))
+                    for e, x in zip(o_raw, o_list)
+                ]
+                n_res = [
+                    str(e.get("action") or dict(x[1]))
+                    for e, x in zip(n_raw, n_list)
+                ]
+                return {
+                    "category": category,
+                    "target": "resource_op",
+                    "unit": "resource_actions",
+                    "old_value": o_res,
+                    "new_value": n_res,
+                    "description": f"RESOURCE_OP differs: old={o_res} vs new={n_res}",
+                }
+            o_ret = [dict(x[1]) for x in o_list]
+            n_ret = [dict(x[1]) for x in n_list]
+            return {
+                "category": category,
+                "target": "return_value",
+                "unit": "value",
+                "old_value": o_ret,
+                "new_value": n_ret,
+                "description": f"RETURN_VALUE differs: old={o_ret} vs new={n_ret}",
+            }
 
     # Catch any other custom effect kinds
     all_old = sorted(_normalize_effect(e) for e in old_effects)
@@ -99,6 +189,10 @@ def compare_observed_effects(
     if all_old != all_new:
         return {
             "category": "OBSERVED_EFFECT_DIFF",
+            "target": "observed_effects",
+            "unit": "effect_count",
+            "old_value": len(all_old),
+            "new_value": len(all_new),
             "description": f"Observed effects differ: old_count={len(all_old)}, new_count={len(all_new)}",
         }
     return None
@@ -347,7 +441,7 @@ def _refine_compact_withhold_model(
 def _solve_path_pair(
     old_path: dict[str, Any],
     new_path: dict[str, Any],
-    diff: dict[str, str],
+    diff: dict[str, Any],
     state_index: dict[tuple[str, str], list[dict[str, Any]]],
     bounds: dict[str, int],
     goal_counter: list[int],
@@ -729,6 +823,10 @@ def generate_fallback_enum_goals(
                         "new_path_id": new_path_id,
                         "observed_difference": {
                             "category": "FALLBACK_SLICE_PROBE",
+                            "target": "observable_behavior",
+                            "unit": "unpredicted_probe",
+                            "old_value": None,
+                            "new_value": None,
                             "description": f"Slice-level fallback enumeration ({reason}) at stage={stage}",
                         },
                         "solver_status": "NOT_SOLVED",
@@ -765,6 +863,8 @@ def compute_summary(goals: list[dict[str, Any]]) -> dict[str, Any]:
     sat_exec_failed = 0
     no_correspondence_count = 0
     failure_attributions: dict[str, int] = {}
+    failure_attribution_goal_ids: dict[str, list[str]] = {}
+    executed_goal_ids: list[str] = []
 
     for g in goals:
         if g.get("no_correspondence"):
@@ -785,6 +885,9 @@ def compute_summary(goals: list[dict[str, Any]]) -> dict[str, Any]:
 
         verif = g.get("verification")
         if isinstance(verif, dict) and verif.get("executed"):
+            gid = str(g.get("goal_id") or "")
+            if gid:
+                executed_goal_ids.append(gid)
             if st == "SAT":
                 sat_executed += 1
                 if not (verif.get("injection_activated") and verif.get("observed_diff_matched")):
@@ -792,7 +895,10 @@ def compute_summary(goals: list[dict[str, Any]]) -> dict[str, Any]:
             reason = verif.get("failure_reason")
             if reason:
                 failure_attributions[reason] = failure_attributions.get(reason, 0) + 1
+                if gid:
+                    failure_attribution_goal_ids.setdefault(reason, []).append(gid)
 
+    sat_unexecuted = max(0, by_status["SAT"] - sat_executed)
     sat_failed_rate = (
         round(sat_exec_failed / sat_executed, 4) if sat_executed > 0 else None
     )
@@ -809,9 +915,12 @@ def compute_summary(goals: list[dict[str, Any]]) -> dict[str, Any]:
         "fallback_enum_count": by_source["FALLBACK_ENUM"],
         "by_fault_category": by_category,
         "sat_executed_count": sat_executed,
+        "sat_unexecuted_count": sat_unexecuted,
         "sat_execution_failed_count": sat_exec_failed,
         "sat_execution_failed_rate": sat_failed_rate,
+        "executed_goal_ids": executed_goal_ids,
         "failure_attribution_counts": failure_attributions,
+        "failure_attribution_goal_ids": failure_attribution_goal_ids,
     }
 
 

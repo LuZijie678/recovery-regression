@@ -1,8 +1,8 @@
 # M2 后续研发分工与联合验收清单
 
-更新于 2026-12-17 · 主线基线 [`0024941`](https://github.com/LuZijie678/recovery-regression/commit/00249411a205bf1bfaf121251326e35013f54279) · 当前处于[原计划](M2-PLAN.md)的检查点 3，尚未冻结。
+更新于 2026-12-21 · 基于 [`528f000`](https://github.com/LuZijie678/recovery-regression/commit/528f000) 推进 · 当前处于[原计划](M2-PLAN.md)的检查点 3，尚未冻结。
 
-**本轮目标是确认求解器预测的行为差异能否在真实版本上按预期复现。** 两组 OkHttp 历史提交已经跑通。B1–B4 已合入主线，接下来优先统一回放判定、打通结果回填，并查明哪些路径因输入缺失而无法判断。
+**本轮目标是确认求解器预测的行为差异能否在真实版本上按预期复现。** 两组 OkHttp 历史提交已经跑通。B1–B4 与 A1–A3 已完成并复验（M1 53/53、M2 81/81），接下来完成 AB1 双方定稿并推进第二阶段。
 
 | 谁先做 | 下一步 | 交给搭档的材料 |
 |---|---|---|
@@ -23,10 +23,10 @@
 
 ### 待完成
 
-- [ ] **AB1 · A + B｜统一可观察差异的定义**　在 [M2-CONTRACT.md](M2-CONTRACT.md) 中约定 `observed_difference` 的差异类别、观察对象、计量单位、旧值、新值和缺少观测证据时的处理方式。同步明确 `NO_CORRESPONDENCE` 的 `NOT_SOLVED` 状态及其与 `UNSAT`、降级枚举的区别。B 提供路径摘要，A 提供对应的回放记录。双方核对下表后定稿。
-- [ ] **A1 · A｜按预测方向验证回放**　修改 [harness_verifier.py](../../work/m2/solver/harness_verifier.py) 的发布版和提交级 JAR 两个入口。核对两侧是否激活、观测对象、差异类别和方向。反向预测、仅内部事件不同、缺少必要观测、注入未激活均不得计为命中。补齐自动化测试。
-- [ ] **A2 · A｜关联求解目标与回放结果**　在同一批次内按 `goal_id` 回填 `verification`，再通过 [joint_solver.py](../../work/m2/solver/joint_solver.py) 重算汇总。用“4 条 SAT、仅执行 1 条代表目标”做测试，确认已执行数为 1，其余 3 条保留未执行状态。
-- [ ] **A3 · A｜让提取器和求解器使用同一份快照**　检查 [solve_paths.py](../../work/m2/solve_paths.py) 中的快照传递。覆盖只传 `--capture-case`、同时指定 `--capture-out`、读取已有 `--runtime-states` 三种用法。核对版本、JAR 哈希与快照内容。若同时指定两种输入来源，应明确拒绝或统一选择，避免 A、B 各读一份。
+- [ ] **AB1 · A + B｜统一可观察差异的定义**　在 [M2-CONTRACT.md](M2-CONTRACT.md) 中约定 `observed_difference` 的差异类别、观察对象、计量单位、旧值、新值和缺少观测证据时的处理方式。同步明确 `NO_CORRESPONDENCE` 的 `NOT_SOLVED` 状态及其与 `UNSAT`、降级枚举的区别。A 侧已在 [M2-CONTRACT.md](M2-CONTRACT.md) 起草字段口径并在 [回放矩阵](../evidence/m2/checkpoint3-replay-matrix.json) 与 [历史提交回放记录](../evidence/m2/history-joint-smt-replay.json) 产出对应回放记录，待 B 侧核对后定稿。
+- [x] **A1 · A｜按预测方向验证回放**　已修改 [harness_verifier.py](../../work/m2/solver/harness_verifier.py) 的发布版和提交级 JAR 两个入口，统一复用 `evaluate_replay_verification` 核对双侧激活、观察对象、差异类别与变化方向；反向预测（`DIRECTION_MISMATCH`）、仅内部事件不同、缺少必要观测（`INSUFFICIENT_OBSERVATION`）、单侧未激活均不计为命中。见 [阶段一 A 侧回归测试](../../work/m2/tests/test_a_phase1_replay_and_snapshot.py)、[实机回放测试](../../work/m2/tests/test_live_harness_m2.py) 与 [回放矩阵](../evidence/m2/checkpoint3-replay-matrix.json)。
+- [x] **A2 · A｜关联求解目标与回放结果**　已在 [harness_verifier.py](../../work/m2/solver/harness_verifier.py) 实现 `backfill_verifications` / `select_representative_goal_ids` / `verify_test_goals_on_jars`，按 `goal_id` 回填并通过 [joint_solver.py](../../work/m2/solver/joint_solver.py) 重算汇总（含 `sat_unexecuted_count`、`executed_goal_ids`、`failure_attribution_goal_ids`）。两组历史提交重跑验证“4 条 SAT、仅执行 1 条代表目标（`G21678` / `G35838`）”，已执行数为 1、其余 3 条保持未执行。见 [历史提交回放记录](../evidence/m2/history-joint-smt-replay.json) 与 [阶段一 A 侧回归测试](../../work/m2/tests/test_a_phase1_replay_and_snapshot.py)。
+- [x] **A3 · A｜让提取器和求解器使用同一份快照**　已修正 [solve_paths.py](../../work/m2/solve_paths.py) 的快照解析与一致性校验，覆盖仅传 `--capture-case`（自动落盘 `runtime_states.captured.json`）、同时传 `--capture-out`、读取已有 `--runtime-states` 三种用法；拒绝同时指定 `--capture-case` 与 `--runtime-states`，并核对版本、JAR 哈希与快照摘要。见 [阶段一 A 侧回归测试](../../work/m2/tests/test_a_phase1_replay_and_snapshot.py)。本地复验通过 M1 53/53、M2 81/81。
 
 ### 双方先对齐这三个例子
 
