@@ -1,13 +1,12 @@
 # M2 后续研发分工与联合验收清单
 
-更新于 2026-12-22 · 本次 AB1 修订基于 [`a5064d7`](https://github.com/LuZijie678/recovery-regression/commit/a5064d7) · 当前处于[原计划](M2-PLAN.md)的检查点 3，尚未冻结。
+更新于 2026-12-22 · AB1 联合复核基线 [`85a7c32`](https://github.com/LuZijie678/recovery-regression/commit/85a7c321d3dc7b32af107709bbc9bd03c48de260) · 当前处于[原计划](M2-PLAN.md)的检查点 3，尚未冻结。
 
-**第一阶段的实现与本地复验已完成，AB1 等待双方确认。** B1–B4 与 A1–A3 已合入。AB1 增加 14 项回归测试，本地复跑 M1 53/53、M2 95/95，无跳过。两组历史提交的代表目标分别复现了 1 → 2 和 2 → 1 次请求。
+**第一阶段（B1–B4、A1–A3、AB1）已全部完成并经 A、B 双方联合复核确认，进入第二阶段。** AB1 增加 14 项回归测试，双方在同一提交 [`85a7c32`](https://github.com/LuZijie678/recovery-regression/commit/85a7c321d3dc7b32af107709bbc9bd03c48de260) 上复跑 M1 53/53、M2 95/95 与实机对照全部通过，无跳过。两组历史提交的代表目标分别复现了 1 → 2 和 2 → 1 次请求。
 
 | 谁先做 | 下一步 | 交给搭档的材料 |
 |---|---|---|
-| A + B | 在同一提交上核对下列三例和错误字段对照，确认 AB1 | [接口契约](M2-CONTRACT.md)与[实测记录](../evidence/m2/ab1-replay.json) |
-| A | 复核回放记录后开始分析无共同注入点的候选对（A4） | 分类统计与配对样例 |
+| A | 分析无共同注入点的候选对并优化配对去重（A4） | 分类统计与配对样例 |
 | B | 并行排查未绑定参数、缺失字段和未知调用（B5） | 按方法和来源整理的缺口清单，标明需要 A 采集的字段 |
 
 **维护方式**　以下分工为本轮建议。任务完成后勾选对应条目，在行末附提交、测试或验收记录链接。双方在同一提交上复核后，再更新文末的联合验收记录。
@@ -27,7 +26,7 @@
 
 ### AB1 联合复核
 
-- [ ] **AB1 · A + B｜统一可观察差异的定义**　[契约第 3 节](M2-CONTRACT.md)已定义字段组合、请求身份、缺证处理，以及 `NO_CORRESPONDENCE`、`UNSAT` 和 `FALLBACK_ENUM` 的区别。[文件校验](../../work/m2/solver/contracts.py)与[真实回放](../../work/m2/solver/harness_verifier.py)共用规则。请在同一提交上核对下表和[新增反例](../../work/m2/tests/test_ab1_contract.py)，双方确认后勾选并附提交号。
+- [x] **AB1 · A + B｜统一可观察差异的定义**　[契约第 3 节](M2-CONTRACT.md)已定稿字段组合、请求身份、缺证处理，以及 `NO_CORRESPONDENCE`、`UNSAT` 和 `FALLBACK_ENUM` 的区别。[文件校验](../../work/m2/solver/contracts.py)与[真实回放](../../work/m2/solver/harness_verifier.py)共用规则。A、B 双方已于 2026-12-22 在同一提交 [`85a7c32`](https://github.com/LuZijie678/recovery-regression/commit/85a7c321d3dc7b32af107709bbc9bd03c48de260) 上独立核对下表、[14 项契约反例](../../work/m2/tests/test_ab1_contract.py)、[AB1 实测记录](../evidence/m2/ab1-replay.json)（与本地复跑逐项一致，`3 fixture goals, 6 controls, passed=True`）及[历史提交 8 条 SAT 目标](../evidence/m2/history-joint-smt-replay.json)（零校验错误），复验 M1 53/53、M2 95/95 全部通过后确认定稿。
 
 | 场景 | 预期 | 回放应如何判定 |
 |---|---|---|

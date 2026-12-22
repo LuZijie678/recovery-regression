@@ -1,8 +1,8 @@
-# M2 接口契约（AB1 联合复核稿）
+# M2 接口契约
 
-本稿供 A、B 联调评审，对应[M2 分工](M2-PLAN.md)与[算法方案 v4 §5](../ALGORITHM-IMPLEMENTATION-v4.md#5-m2符号执行约束求解和故障注入)。所有交换文件采用 UTF-8 JSON，`schema_version` 保持为 `1`。路径字段使用仓库相对路径或运行期参数名。
+本契约对应[M2 分工](M2-PLAN.md)与[算法方案 v4 §5](../ALGORITHM-IMPLEMENTATION-v4.md#5-m2符号执行约束求解和故障注入)。所有交换文件采用 UTF-8 JSON，`schema_version` 保持为 `1`。路径字段使用仓库相对路径或运行期参数名。
 
-2026-12-22 的 AB1 修订集中在第 3 节。双方可按[复跑命令](../../work/m2/README.md#ab1)核对[发布版实测记录](../evidence/m2/ab1-replay.json)，在同一提交上确认后定稿。
+2026-12-22 的 AB1 修订集中在第 3 节，已由 A、B 双方在提交 [`85a7c32`](https://github.com/LuZijie678/recovery-regression/commit/85a7c321d3dc7b32af107709bbc9bd03c48de260) 上按[复跑命令](../../work/m2/README.md#ab1)核对[发布版实测记录](../evidence/m2/ab1-replay.json)后联合确认定稿。
 
 M2 包含三份契约文件：
 
