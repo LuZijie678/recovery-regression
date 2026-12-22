@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .contracts import sha256_json
+from .contracts import sha256_json, valid_request_coordinate, validate_observed_difference
 from .fault_model import fault_plan_to_server_text
 from .joint_solver import compute_summary
 from .state_capture import (
@@ -155,8 +155,8 @@ def _fault_activated(
     injection_point: dict[str, Any],
     fault_plan: dict[str, Any],
 ) -> bool:
-    target_logical = str(injection_point.get("logical") or "L1")
-    target_attempt = int(injection_point.get("attempt") or 1)
+    target_logical = injection_point["logical"]
+    target_attempt = injection_point["attempt"]
     boundary = str(injection_point.get("boundary") or "")
     ftype = str(fault_plan.get("fault_type") or "")
 
@@ -195,20 +195,21 @@ def _fault_activated(
 
 
 def _extract_side_observable_signature(run_res: dict[str, Any], logical: str) -> dict[str, Any]:
+    agent_events = run_res.get("agent_events") or []
     reqs = [
-        e for e in run_res.get("server_events", [])
+        e for e in (run_res.get("server_events") or [])
         if e.get("ev") == "request" and str(e.get("logical")) == logical
     ]
     recover_decisions = [
-        e.get("detail") for e in run_res.get("agent_events", [])
+        e.get("detail") for e in agent_events
         if e.get("ev") == "RECOVER_RESULT" and str(e.get("logical")) == logical
     ]
     followup_decisions = [
-        e.get("detail") for e in run_res.get("agent_events", [])
+        e.get("detail") for e in agent_events
         if e.get("ev") == "FOLLOWUP_RESULT" and str(e.get("logical")) == logical
     ]
     auth_called = [
-        e.get("detail") for e in run_res.get("agent_events", [])
+        e.get("detail") for e in agent_events
         if e.get("ev") == "AUTH_CALLED" and str(e.get("logical")) == logical
     ]
     client = run_res.get("client") or {}
@@ -231,18 +232,6 @@ def _external_observable_view(sig: dict[str, Any]) -> dict[str, Any]:
         "client_reason": sig.get("client_reason"),
         "auth_called": list(sig.get("auth_called") or []),
     }
-
-
-def _is_strict_int(val: Any) -> bool:
-    return isinstance(val, int) and not isinstance(val, bool)
-
-
-def _normalize_str_sequence(val: Any) -> list[str] | None:
-    if isinstance(val, str):
-        return [val.lower()]
-    if isinstance(val, list):
-        return [str(x).lower() for x in val]
-    return None
 
 
 def _side_escaped_exception(sig: dict[str, Any]) -> bool | None:
@@ -270,47 +259,37 @@ def _evaluate_predicted_difference(
     goal: dict[str, Any],
     old_sig: dict[str, Any],
     new_sig: dict[str, Any],
-    *,
-    old_run: dict[str, Any],
-    new_run: dict[str, Any],
 ) -> tuple[bool, str | None, dict[str, Any]]:
     """Verify actual replay observables against goal.observed_difference (category, target, direction).
 
     Never treats reverse direction, internal-event-only differences, or missing observations as a match.
     """
-    obs_diff = goal.get("observed_difference")
-    if not isinstance(obs_diff, dict) or not obs_diff.get("category"):
-        return False, "INSUFFICIENT_OBSERVATION", {"reason": "missing_observed_difference"}
+    errors = validate_observed_difference(goal)
+    if errors:
+        return False, "MODEL_MISMATCH", {"reason": "invalid_observed_difference", "errors": errors}
 
-    category = str(obs_diff["category"])
-    unit = obs_diff.get("unit")
-    old_val = obs_diff.get("old_value")
-    new_val = obs_diff.get("new_value")
+    obs_diff = goal["observed_difference"]
+    category = obs_diff["category"]
+    unit = obs_diff["unit"]
+    old_val = obs_diff["old_value"]
+    new_val = obs_diff["new_value"]
 
     if category == "RETRY_COUNT":
-        if not (_is_strict_int(old_val) and _is_strict_int(new_val)):
-            return False, "INSUFFICIENT_OBSERVATION", {
-                "category": category,
-                "reason": "missing_retry_expected_values",
-            }
-        if old_run.get("server_events") is None or new_run.get("server_events") is None:
+        # A connect fault can be activated by agent events alone. A missing
+        # request log cannot certify a measured zero for either version.
+        if not old_sig["server_request_count"] or not new_sig["server_request_count"]:
             return False, "INSUFFICIENT_OBSERVATION", {
                 "category": category,
                 "reason": "missing_server_events",
             }
-        inj_attempt = int((goal.get("injection_point") or {}).get("attempt") or 1)
-        if unit == "additional_sends":
-            exp_old = inj_attempt + int(old_val)
-            exp_new = inj_attempt + int(new_val)
-        else:
-            exp_old = int(old_val)
-            exp_new = int(new_val)
+        offset = goal["injection_point"]["attempt"] if unit == "additional_sends" else 0
+        exp_old, exp_new = offset + old_val, offset + new_val
         act_old = int(old_sig["server_request_count"])
         act_new = int(new_sig["server_request_count"])
         detail = {
             "category": category,
-            "target": obs_diff.get("target") or "server_requests",
-            "unit": unit or "total_sends",
+            "target": obs_diff["target"],
+            "unit": unit,
             "expected": {"old": exp_old, "new": exp_new},
             "actual": {"old": act_old, "new": act_new},
         }
@@ -327,23 +306,25 @@ def _evaluate_predicted_difference(
         return False, "MODEL_MISMATCH", {**detail, "reason": "count_magnitude_mismatch"}
 
     if category == "AUTHENTICATOR_CHOICE":
-        exp_old_seq = _normalize_str_sequence(old_val)
-        exp_new_seq = _normalize_str_sequence(new_val)
-        if exp_old_seq is None or exp_new_seq is None:
-            return False, "INSUFFICIENT_OBSERVATION", {
-                "category": category,
-                "reason": "missing_authenticator_expected_values",
-            }
-        act_old_seq = [str(x).lower() for x in (old_sig.get("auth_called") or [])]
-        act_new_seq = [str(x).lower() for x in (new_sig.get("auth_called") or [])]
+        exp_old_seq = [x.lower() for x in old_val]
+        exp_new_seq = [x.lower() for x in new_val]
+        if any(not isinstance(x, str) or not x.strip()
+               for sig in (old_sig, new_sig) for x in sig["auth_called"]):
+            return False, "INSUFFICIENT_OBSERVATION", {"reason": "missing_auth_called_detail"}
+        act_old_seq = [x.lower() for x in old_sig["auth_called"]]
+        act_new_seq = [x.lower() for x in new_sig["auth_called"]]
         detail = {
             "category": category,
-            "target": obs_diff.get("target") or "authenticator",
-            "unit": unit or "authenticator_sequence",
+            "target": obs_diff["target"],
+            "unit": unit,
             "expected": {"old": exp_old_seq, "new": exp_new_seq},
             "actual": {"old": act_old_seq, "new": act_new_seq},
         }
-        if not act_old_seq and not act_new_seq:
+        if (
+            (not act_old_seq and not act_new_seq)
+            or (exp_old_seq and not act_old_seq)
+            or (exp_new_seq and not act_new_seq)
+        ):
             return False, "INSUFFICIENT_OBSERVATION", {
                 **detail,
                 "reason": "missing_auth_called_events",
@@ -359,13 +340,6 @@ def _evaluate_predicted_difference(
         return False, "MODEL_MISMATCH", {**detail, "reason": "auth_sequence_mismatch"}
 
     if category == "EXCEPTION_PROPAGATION":
-        exp_old_ex_list = _normalize_str_sequence(old_val)
-        exp_new_ex_list = _normalize_str_sequence(new_val)
-        if exp_old_ex_list is None or exp_new_ex_list is None:
-            return False, "INSUFFICIENT_OBSERVATION", {
-                "category": category,
-                "reason": "missing_exception_expected_values",
-            }
         act_old_ex = _side_escaped_exception(old_sig)
         act_new_ex = _side_escaped_exception(new_sig)
         if act_old_ex is None or act_new_ex is None:
@@ -373,12 +347,12 @@ def _evaluate_predicted_difference(
                 "category": category,
                 "reason": "indeterminate_client_exception",
             }
-        exp_old_ex = len(exp_old_ex_list) > 0
-        exp_new_ex = len(exp_new_ex_list) > 0
+        exp_old_ex = bool(old_val)
+        exp_new_ex = bool(new_val)
         detail = {
             "category": category,
-            "target": obs_diff.get("target") or "client_exception",
-            "unit": unit or "exception_types",
+            "target": obs_diff["target"],
+            "unit": unit,
             "expected_escaped": {"old": exp_old_ex, "new": exp_new_ex},
             "actual_escaped": {"old": act_old_ex, "new": act_new_ex},
         }
@@ -422,7 +396,7 @@ def evaluate_replay_verification(
     """Evaluate OLD and NEW replay outputs against a goal's fault_plan and observed_difference."""
     fault_plan = goal.get("fault_plan")
     inj = goal.get("injection_point")
-    if not fault_plan or not inj:
+    if not fault_plan or not valid_request_coordinate(inj):
         return {
             "executed": False,
             "injection_activated": False,
@@ -464,7 +438,7 @@ def evaluate_replay_verification(
     )
     activated = old_act and new_act
 
-    logical = str(inj.get("logical") or "L1")
+    logical = inj["logical"]
     old_sig = _extract_side_observable_signature(old_run, logical)
     new_sig = _extract_side_observable_signature(new_run, logical)
     no_observable_diff = _external_observable_view(old_sig) == _external_observable_view(new_sig)
@@ -478,13 +452,9 @@ def evaluate_replay_verification(
             "new_activated": new_act,
         }
     else:
-        diff_matched, failure_reason, comparison = _evaluate_predicted_difference(
-            goal,
-            old_sig,
-            new_sig,
-            old_run=old_run,
-            new_run=new_run,
-        )
+        diff_matched, failure_reason, comparison = _evaluate_predicted_difference(goal, old_sig, new_sig)
+        if failure_reason == "INSUFFICIENT_OBSERVATION":
+            no_observable_diff = None
 
     return {
         "executed": True,
@@ -579,7 +549,7 @@ def verify_goal_on_harness(
     """Execute one goal's fault_plan on OLD and NEW Harness versions and return verification dict."""
     fault_plan = goal.get("fault_plan")
     inj = goal.get("injection_point")
-    if not fault_plan or not inj:
+    if not fault_plan or not valid_request_coordinate(inj):
         return {
             "executed": False,
             "injection_activated": False,
@@ -763,7 +733,7 @@ def verify_goal_on_jars(
     """Execute one goal's fault_plan directly on explicit commit-level OLD and NEW JARs."""
     fault_plan = goal.get("fault_plan")
     inj = goal.get("injection_point")
-    if not fault_plan or not inj:
+    if not fault_plan or not valid_request_coordinate(inj):
         return {
             "executed": False,
             "injection_activated": False,

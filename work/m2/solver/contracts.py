@@ -40,15 +40,17 @@ FAULT_TYPES = {
     "reply_status",
     "truncate_response",
 }
-OBSERVED_DIFF_CATEGORIES = {
-    "RETRY_COUNT",
-    "AUTHENTICATOR_CHOICE",
-    "EXCEPTION_PROPAGATION",
-    "RESOURCE_RELEASE",
-    "RETURN_VALUE_DIFF",
-    "OBSERVED_EFFECT_DIFF",
-    "FALLBACK_SLICE_PROBE",
+# AB1: use the same category -> (target, allowed units) rules for files and live runs.
+OBSERVED_DIFF_RULES = {
+    "RETRY_COUNT": ("server_requests", ("total_sends", "additional_sends")),
+    "AUTHENTICATOR_CHOICE": ("authenticator", ("authenticator_sequence",)),
+    "EXCEPTION_PROPAGATION": ("client_exception", ("exception_types",)),
+    "RESOURCE_RELEASE": ("resource_op", ("resource_actions",)),
+    "RETURN_VALUE_DIFF": ("return_value", ("value",)),
+    "OBSERVED_EFFECT_DIFF": ("observed_effects", ("effect_count",)),
+    "FALLBACK_SLICE_PROBE": ("observable_behavior", ("unpredicted_probe",)),
 }
+OBSERVED_DIFF_CATEGORIES = set(OBSERVED_DIFF_RULES)
 VERIFICATION_FAILURE_REASONS = {
     "INJECTION_NOT_ACTIVATED",
     "DIRECTION_MISMATCH",
@@ -174,6 +176,68 @@ def validate_path_summaries(doc: dict[str, Any]) -> list[str]:
     return errors
 
 
+def valid_request_coordinate(point: Any) -> bool:
+    """An executable injection needs an explicit request and a one-based attempt."""
+    return (
+        isinstance(point, dict)
+        and isinstance(point.get("logical"), str) and bool(point["logical"].strip())
+        and type(point.get("attempt")) is int and point["attempt"] >= 1
+    )
+
+
+def validate_observed_difference(goal: dict[str, Any]) -> list[str]:
+    """Validate the prediction even for direct Harness calls without a goals document."""
+    od = goal.get("observed_difference")
+    if not isinstance(od, dict):
+        return ["observed_difference must be an object"]
+    category = od.get("category")
+    if not isinstance(category, str) or category not in OBSERVED_DIFF_RULES:
+        return [f"observed_difference.category invalid: {category!r}"]
+    target, units = OBSERVED_DIFF_RULES[category]
+    errors = []
+    if od.get("target") != target:
+        errors.append(f"observed_difference.target must be {target!r} for {category}")
+    if od.get("unit") not in units:
+        errors.append(f"observed_difference.unit must be one of {units} for {category}")
+
+    # Omission inherits the injection coordinate. Explicit nulls and conflicts do not.
+    point = goal.get("injection_point")
+    if "logical" in od:
+        logical = od["logical"]
+        if not isinstance(logical, str) or not logical.strip():
+            errors.append("observed_difference.logical must be a non-empty string")
+        elif isinstance(point, dict) and logical != point.get("logical"):
+            errors.append("observed_difference.logical conflicts with injection_point.logical")
+
+    for key in ("old_value", "new_value"):
+        if key not in od:
+            errors.append(f"observed_difference.{key} missing")
+            continue
+        value = od[key]
+        if category in ("RETRY_COUNT", "OBSERVED_EFFECT_DIFF"):
+            if type(value) is not int or value < 0:
+                errors.append(f"observed_difference.{key} must be a non-negative integer")
+        elif category in ("AUTHENTICATOR_CHOICE", "EXCEPTION_PROPAGATION", "RESOURCE_RELEASE"):
+            if not isinstance(value, list) or not all(isinstance(x, str) and x.strip() for x in value):
+                errors.append(f"observed_difference.{key} must be a list of non-empty strings")
+        elif category == "FALLBACK_SLICE_PROBE" and value is not None:
+            errors.append(f"observed_difference.{key} must be null for a fallback probe")
+
+    source = goal.get("generation_source")
+    if source is not None and (source == "FALLBACK_ENUM") != (category == "FALLBACK_SLICE_PROBE"):
+        errors.append("observed_difference.category conflicts with generation_source")
+    unaligned = goal.get("no_correspondence", False)
+    fallback = category == "FALLBACK_SLICE_PROBE"
+    if type(unaligned) is not bool:
+        errors.append("no_correspondence must be boolean")
+    elif unaligned and (fallback or point is not None or goal.get("fault_plan") is not None):
+        errors.append("no_correspondence requires JOINT_SMT without a point or plan")
+    # Hand-written replay controls have no solver status. Stored goals must have one.
+    if "solver_status" in goal and (goal["solver_status"] == "NOT_SOLVED") != (fallback or unaligned):
+        errors.append("solver_status must be NOT_SOLVED exactly for fallback or no_correspondence")
+    return errors
+
+
 def validate_test_goals(doc: dict[str, Any]) -> list[str]:
     """Validate a test_goals.json payload against M2-CONTRACT.md §3."""
     errors: list[str] = []
@@ -202,18 +266,10 @@ def validate_test_goals(doc: dict[str, Any]) -> list[str]:
                 errors.append(
                     f"goals[{idx}].fault_category invalid: {g.get('fault_category')}"
                 )
-            od = g.get("observed_difference")
-            if od is not None:
-                if not isinstance(od, dict):
-                    errors.append(f"goals[{idx}].observed_difference must be an object")
-                else:
-                    if od.get("category") not in OBSERVED_DIFF_CATEGORIES:
-                        errors.append(
-                            f"goals[{idx}].observed_difference.category invalid: {od.get('category')}"
-                        )
-                    for req_k in ("target", "unit", "old_value", "new_value"):
-                        if req_k not in od:
-                            errors.append(f"goals[{idx}].observed_difference.{req_k} missing")
+            errors.extend(f"goals[{idx}].{e}" for e in validate_observed_difference(g))
+            point = g.get("injection_point")
+            if (point is not None or g.get("fault_plan") is not None) and not valid_request_coordinate(point):
+                errors.append(f"goals[{idx}].injection_point requires logical and a positive attempt")
             verif = g.get("verification")
             if verif is not None:
                 if not isinstance(verif, dict):

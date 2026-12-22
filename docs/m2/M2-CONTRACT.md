@@ -1,6 +1,8 @@
-# M2 接口契约草案
+# M2 接口契约（AB1 联合复核稿）
 
-本草案供 A、B 联调评审，对应[M2 分工](M2-PLAN.md)与[算法方案 v4 §5](../ALGORITHM-IMPLEMENTATION-v4.md#5-m2符号执行约束求解和故障注入)。所有交换文件采用 UTF-8 JSON，初始 `schema_version` 为 `1`，路径字段均使用仓库相对路径或运行期参数名，不写入本机绝对路径。
+本稿供 A、B 联调评审，对应[M2 分工](M2-PLAN.md)与[算法方案 v4 §5](../ALGORITHM-IMPLEMENTATION-v4.md#5-m2符号执行约束求解和故障注入)。所有交换文件采用 UTF-8 JSON，`schema_version` 保持为 `1`。路径字段使用仓库相对路径或运行期参数名。
+
+2026-12-22 的 AB1 修订集中在第 3 节。双方可按[复跑命令](../../work/m2/README.md#ab1)核对[发布版实测记录](../evidence/m2/ab1-replay.json)，在同一提交上确认后定稿。
 
 M2 包含三份契约文件：
 
@@ -99,7 +101,7 @@ $$PC_0(u, s_0, z_0) \land PC_1(u, s_1, z_1) \land \text{DifferentObservedBehavio
 | 字段 | 内容 |
 |---|---|
 | `schema_version` | 整数 `1`。 |
-| `old_version`、`new_version` | 与上游一致，并附 `path_summaries_sha256`、`runtime_states_sha256`。 |
+| `old_version`、`new_version` | 与上游一致。`path_summaries_sha256` 和 `runtime_states_sha256` 是同级字段，按 [sha256_json](../../work/m2/solver/contracts.py) 对解析后的输入求摘要。 |
 | `bounds` | 联合求解界限（含 `smt_timeout_ms`）。 |
 | `goals[]` | 求解或受控降级枚举生成的测试目标列表，见下表。 |
 | `summary` | 汇总统计：总目标对数、`SAT` 数、`UNSAT` 数、`UNKNOWN`/`TIMEOUT` 数、`FALLBACK_ENUM` 数；按 `PROTOCOL_CHALLENGE`（407）与 `NETWORK_FAULT` 分项统计；以及已执行回放后的 `sat_execution_failed_count` 与 `sat_execution_failed_rate`（“求解成功但运行失败”比例）及失败归因计数。 |
@@ -111,8 +113,8 @@ $$PC_0(u, s_0, z_0) \land PC_1(u, s_1, z_1) \land \text{DifferentObservedBehavio
 |---|---|
 | `goal_id` | 唯一目标 ID。 |
 | `old_path_id`、`new_path_id` | 对应的旧/新路径 ID（新增/删除单侧目标允许对侧为 `null` 并注明原因）。 |
-| `observed_difference` | 预期可观察差异的结构化定义：含 `category`（如 `RETRY_COUNT`、`AUTHENTICATOR_CHOICE`、`EXCEPTION_PROPAGATION`、`RESOURCE_RELEASE`、`RETURN_VALUE_DIFF`、`FALLBACK_SLICE_PROBE`）、`target`（观察对象，如 `server_requests`、`authenticator`、`client_exception`、`resource_op`、`return_value`）、`unit`（计量单位，如 `additional_sends`、`total_sends`、`authenticator_sequence`、`exception_types`）、`old_value`、`new_value` 与可读 `description`。回放缺少该类别对应的观测证据时不得计为命中，须标 `INSUFFICIENT_OBSERVATION`。 |
-| `solver_status` | `"SAT"`、`"UNSAT"`、`"UNKNOWN"`、`"TIMEOUT"` 或 `"NOT_SOLVED"`。其中 `NOT_SOLVED` 用于两类未进入联合求解的目标：① `generation_source == "JOINT_SMT"` 且 `no_correspondence == true`（双侧无共同注入点，区别于约束冲突的 `UNSAT`）；② `generation_source == "FALLBACK_ENUM"`（切片级降级枚举）。 |
+| `observed_difference` | 每条目标必须给出 `category`、`target`、`unit`、`old_value` 和 `new_value`。`logical` 可省略，按下文确定。`description` 供人阅读，判定只使用结构化字段。 |
+| `solver_status` | 可取 `SAT`、`UNSAT`、`UNKNOWN`、`TIMEOUT` 或 `NOT_SOLVED`。后者仅适用于无共同注入点和降级枚举，见下表。 |
 | `generation_source` | `"JOINT_SMT"` 或 `"FALLBACK_ENUM"`。 |
 | `fault_category` | `"PROTOCOL_CHALLENGE"`（如 407）或 `"NETWORK_FAULT"`（如连接关闭、扣留响应、截断响应、408/503）。 |
 | `shared_inputs` | 求解出的可控输入参数赋值（如超时值、请求方法、代理开关等；仅限驱动可控参数）。 |
@@ -123,14 +125,36 @@ $$PC_0(u, s_0, z_0) \land PC_1(u, s_1, z_1) \land \text{DifferentObservedBehavio
 
 ### `observed_difference` 类别与回放判定口径
 
+同一目标的故障注入与观测使用同一个逻辑请求。可执行目标的 `injection_point.logical` 必须是非空字符串，`attempt` 是从 1 开始的整数。省略 `observed_difference.logical` 时沿用注入点编号，显式给出时必须完全相同。不得把预热请求 L0 或其他请求的记录计入 L1。没有共同注入点的候选可以保留预测，但无法执行回放。
+
+类别限定观察对象、单位和取值类型。计数只接受非负整数，布尔值和数字字符串均无效。认证器、异常和资源操作使用字符串数组，空数组表示预测该侧没有对应事件。降级探测必须明确提供两个 `null`。
+
 | `category` | `target` | `unit` | `old_value` / `new_value` 示例 | 回放判定与缺少观测证据处理 |
 |---|---|---|---|---|
 | `RETRY_COUNT` | `server_requests` | `additional_sends`（恢复路径新增发送数，总请求数按 `attempt + value` 换算）或 `total_sends`（整条逻辑请求总发送数） | `0` → `1`（换算总请求 `1 → 2`）或 `1` → `2` | 核对目标 `logical` 的服务端总请求数及变化方向；反向预测判 `DIRECTION_MISMATCH`，无差异判 `MODEL_MISMATCH`，缺服务端请求记录判 `INSUFFICIENT_OBSERVATION`。 |
-| `AUTHENTICATOR_CHOICE` | `authenticator` | `authenticator_sequence` | `["proxy"]` → `["origin"]` | 核对 `AUTH_CALLED` 序列及方向；仅请求次数不同不足以确认，两侧均无 `AUTH_CALLED` 记录判 `INSUFFICIENT_OBSERVATION`。 |
+| `AUTHENTICATOR_CHOICE` | `authenticator` | `authenticator_sequence` | `["proxy"]` → `["origin"]` | 按顺序核对 `AUTH_CALLED`。预期认证的一侧缺少调用记录或调用详情时，判 `INSUFFICIENT_OBSERVATION`。请求次数不能代替认证证据。 |
 | `EXCEPTION_PROPAGATION` | `client_exception` | `exception_types` | `["java.net.SocketTimeoutException"]` → `[]` | 核对客户端异常逃逸方向；缺少客户端结果或异常观测判 `INSUFFICIENT_OBSERVATION`。 |
 | `RESOURCE_RELEASE` | `resource_op` | `resource_actions` | `["close_socket"]` → `["return_to_pool"]` | Harness 尚未采集对应底层资源事件时不得以其他事件替代，一律判 `INSUFFICIENT_OBSERVATION`。 |
-| `RETURN_VALUE_DIFF` | `return_value` | `value` | `{"status": 408}` → `{"status": 200}` | 仅在回放观测到对应返回值/状态时判定；缺少对应观测判 `INSUFFICIENT_OBSERVATION`。 |
+| `RETURN_VALUE_DIFF` | `return_value` | `value` | `[{"status": 408}]` → `[{"status": 200}]` | 当前回放缺少与符号返回值对齐的观测，记 `INSUFFICIENT_OBSERVATION`。 |
+| `OBSERVED_EFFECT_DIFF` | `observed_effects` | `effect_count` | `1` → `2` | 自定义效果只供诊断。缺少对应实机事件时记 `INSUFFICIENT_OBSERVATION`。 |
 | `FALLBACK_SLICE_PROBE` | `observable_behavior` | `unpredicted_probe` | `null` → `null` | 降级枚举无预测方向，仅记录外部可观察行为（不含仅内部决策事件差异），且不计入 `SAT` 执行分母。 |
+
+### AB1 判定顺序与反例
+
+1. [文件校验](../../work/m2/solver/contracts.py)拒绝缺字段、类别与对象或单位不匹配、逻辑请求冲突的目标。无法确定注入坐标或缺少故障计划时，回放返回 `NO_EXECUTABLE_FAULT_PLAN`，`executed=false`。
+2. [发布版与历史 JAR 回放](../../work/m2/solver/harness_verifier.py)先检查环境和双侧激活。任一侧故障未激活时返回 `INJECTION_NOT_ACTIVATED`。两侧已激活后，即使直接调用回放接口，也要再次检查预测。预测字段错误记 `MODEL_MISMATCH`，`comparison.reason=invalid_observed_difference`，并列出 `comparison.errors`。
+3. 缺少必要观测时记 `INSUFFICIENT_OBSERVATION`，`observed_diff_matched=false`，`no_observable_diff=null`。例如仅有连接故障事件时，缺失的服务端请求记录无法证明发送数为零。
+4. 证据齐全时核对旧值、新值及方向。读超时发生在 L1/1，新增重发 `0 → 1` 对应总请求 `1 → 2`。反向记 `DIRECTION_MISMATCH`，同向但次数不符记 `MODEL_MISMATCH`。C2 双侧都切换至备用路由时，故障已激活且外部无差异，预测 `1 → 2` 的目标仍未命中。
+
+### 求解状态与回放统计
+
+| 情况 | `generation_source` | `solver_status` | 处理方式 |
+|---|---|---|---|
+| `NO_CORRESPONDENCE` | `JOINT_SMT` | `NOT_SOLVED` | `no_correspondence=true`，注入点和计划为空，保留路径对以便追查 |
+| 约束冲突或单侧已证不可行 | `JOINT_SMT` | `UNSAT` | 不生成可执行计划，不计为无共同注入点 |
+| 切片降级枚举 | `FALLBACK_ENUM` | `NOT_SOLVED` | 只允许 `FALLBACK_SLICE_PROBE`，可以有计划，不得设置 `no_correspondence=true` |
+
+按批次和 `goal_id` 回填。失败率的分母只包含实际执行的 SAT 目标，分母为零时返回 `null`。未执行的同计划目标、手工对照和降级探测均不进入该分母。对照见[AB1 实测记录](../evidence/m2/ab1-replay.json)的 `manual_controls`。
 
 ---
 

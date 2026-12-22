@@ -1,13 +1,13 @@
 # M2 后续研发分工与联合验收清单
 
-更新于 2026-12-21 · 基于 [`528f000`](https://github.com/LuZijie678/recovery-regression/commit/528f000) 推进 · 当前处于[原计划](M2-PLAN.md)的检查点 3，尚未冻结。
+更新于 2026-12-22 · 本次 AB1 修订基于 [`a5064d7`](https://github.com/LuZijie678/recovery-regression/commit/a5064d7) · 当前处于[原计划](M2-PLAN.md)的检查点 3，尚未冻结。
 
-**本轮目标是确认求解器预测的行为差异能否在真实版本上按预期复现。** 两组 OkHttp 历史提交已经跑通。B1–B4 与 A1–A3 已完成并复验（M1 53/53、M2 81/81），接下来完成 AB1 双方定稿并推进第二阶段。
+**第一阶段的实现与本地复验已完成，AB1 等待双方确认。** B1–B4 与 A1–A3 已合入。AB1 增加 14 项回归测试，本地复跑 M1 53/53、M2 95/95，无跳过。两组历史提交的代表目标分别复现了 1 → 2 和 2 → 1 次请求。
 
 | 谁先做 | 下一步 | 交给搭档的材料 |
 |---|---|---|
-| A + B | 先用一次重发和一次 407 代理认证对齐预期差异的定义（AB1） | [接口契约](M2-CONTRACT.md)修订稿及正反例 |
-| A | 完成回放判定、统计与快照传递（A1–A3） | 能关联到目标 ID 的回放记录及失败归因 |
+| A + B | 在同一提交上核对下列三例和错误字段对照，确认 AB1 | [接口契约](M2-CONTRACT.md)与[实测记录](../evidence/m2/ab1-replay.json) |
+| A | 复核回放记录后开始分析无共同注入点的候选对（A4） | 分类统计与配对样例 |
 | B | 并行排查未绑定参数、缺失字段和未知调用（B5） | 按方法和来源整理的缺口清单，标明需要 A 采集的字段 |
 
 **维护方式**　以下分工为本轮建议。任务完成后勾选对应条目，在行末附提交、测试或验收记录链接。双方在同一提交上复核后，再更新文末的联合验收记录。
@@ -21,20 +21,23 @@
 - [x] **B3 · B**　分开记录 M1 静态范围限制与 M2 局部可行性。锚点可为 `PARTIAL_BOUNDED`，其中一条路径仍可在当前模型内为 `FEASIBLE`。见 [路径提取器](../../work/m2/extract_paths.py)。
 - [x] **B4 · B**　新增 [23 项回归测试](../../work/m2/tests/test_b_path_semantics.py)，覆盖重发序号、响应身份、截断传播及联合求解。该版本地复验通过 M1 53/53、M2 66/66。
 
-### 待完成
-
-- [ ] **AB1 · A + B｜统一可观察差异的定义**　在 [M2-CONTRACT.md](M2-CONTRACT.md) 中约定 `observed_difference` 的差异类别、观察对象、计量单位、旧值、新值和缺少观测证据时的处理方式。同步明确 `NO_CORRESPONDENCE` 的 `NOT_SOLVED` 状态及其与 `UNSAT`、降级枚举的区别。A 侧已在 [M2-CONTRACT.md](M2-CONTRACT.md) 起草字段口径并在 [回放矩阵](../evidence/m2/checkpoint3-replay-matrix.json) 与 [历史提交回放记录](../evidence/m2/history-joint-smt-replay.json) 产出对应回放记录，待 B 侧核对后定稿。
 - [x] **A1 · A｜按预测方向验证回放**　已修改 [harness_verifier.py](../../work/m2/solver/harness_verifier.py) 的发布版和提交级 JAR 两个入口，统一复用 `evaluate_replay_verification` 核对双侧激活、观察对象、差异类别与变化方向；反向预测（`DIRECTION_MISMATCH`）、仅内部事件不同、缺少必要观测（`INSUFFICIENT_OBSERVATION`）、单侧未激活均不计为命中。见 [阶段一 A 侧回归测试](../../work/m2/tests/test_a_phase1_replay_and_snapshot.py)、[实机回放测试](../../work/m2/tests/test_live_harness_m2.py) 与 [回放矩阵](../evidence/m2/checkpoint3-replay-matrix.json)。
 - [x] **A2 · A｜关联求解目标与回放结果**　已在 [harness_verifier.py](../../work/m2/solver/harness_verifier.py) 实现 `backfill_verifications` / `select_representative_goal_ids` / `verify_test_goals_on_jars`，按 `goal_id` 回填并通过 [joint_solver.py](../../work/m2/solver/joint_solver.py) 重算汇总（含 `sat_unexecuted_count`、`executed_goal_ids`、`failure_attribution_goal_ids`）。两组历史提交重跑验证“4 条 SAT、仅执行 1 条代表目标（`G21678` / `G35838`）”，已执行数为 1、其余 3 条保持未执行。见 [历史提交回放记录](../evidence/m2/history-joint-smt-replay.json) 与 [阶段一 A 侧回归测试](../../work/m2/tests/test_a_phase1_replay_and_snapshot.py)。
 - [x] **A3 · A｜让提取器和求解器使用同一份快照**　已修正 [solve_paths.py](../../work/m2/solve_paths.py) 的快照解析与一致性校验，覆盖仅传 `--capture-case`（自动落盘 `runtime_states.captured.json`）、同时传 `--capture-out`、读取已有 `--runtime-states` 三种用法；拒绝同时指定 `--capture-case` 与 `--runtime-states`，并核对版本、JAR 哈希与快照摘要。见 [阶段一 A 侧回归测试](../../work/m2/tests/test_a_phase1_replay_and_snapshot.py)。本地复验通过 M1 53/53、M2 81/81。
 
-### 双方先对齐这三个例子
+### AB1 联合复核
+
+- [ ] **AB1 · A + B｜统一可观察差异的定义**　[契约第 3 节](M2-CONTRACT.md)已定义字段组合、请求身份、缺证处理，以及 `NO_CORRESPONDENCE`、`UNSAT` 和 `FALLBACK_ENUM` 的区别。[文件校验](../../work/m2/solver/contracts.py)与[真实回放](../../work/m2/solver/harness_verifier.py)共用规则。请在同一提交上核对下表和[新增反例](../../work/m2/tests/test_ab1_contract.py)，双方确认后勾选并附提交号。
 
 | 场景 | 预期 | 回放应如何判定 |
 |---|---|---|
 | 读超时后新增重发 | 同一逻辑请求已发送 1 次，恢复路径的新增发送数由 0 变为 1 | 服务端总请求数应由 1 变为 2。若预测反向，即使两版有差异也应判未命中 |
 | 407 代理认证 | 旧版调用代理认证器，新版调用普通认证器 | 对照 `proxy → origin`，仅请求次数不同不足以确认认证器选择 |
 | C2 备用路由对照 | 两版遇到连接故障后都切换到备用路由并成功 | 同时记录“故障已激活”和“两版无差异”。对照符合预期，若求解目标预测有差异则该目标未命中 |
+
+**2026-12-22 本地复验**　按[发布版复跑命令](../../work/m2/README.md#ab1)生成[实测记录](../evidence/m2/ab1-replay.json)。配套样例求出的 3 条目标全部命中，6 条手工对照符合预期。将重发的 `target`、`unit`、`logical` 逐项改错时，校验均拒绝，双侧激活的回放均记 `MODEL_MISMATCH`。手工对照不参与 SAT 统计。
+
+**历史提交复验**　[引入组与修复组](../evidence/m2/history-joint-smt-replay.json)各有 4 条 SAT，各执行 1 条代表目标，`G21678` 与 `G35838` 均命中，其余 6 条未执行。本地 JDK 17 与归档 JDK 21 的 JAR 哈希不同，使用与各自 JAR 匹配的分析文件和快照。两组源提交、源码树、求解统计及回放方向一致。
 
 **阶段完成条件**　AB1 有双方认可的样例，A1–A3 有可重复运行的正反例，任一已执行目标都能追溯到输入快照、路径对、故障计划和真实观测。
 

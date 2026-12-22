@@ -16,11 +16,11 @@
 | `work/m2/fixtures/` | 检查点 1 最小联调样例：`runtime_states_min.json`（`MOCK_FIXTURE`）与 `path_summaries_min.json`。 |
 | `work/m2/tests/` | 自动化单元测试与实机 Harness 集成测试。 |
 
-B 侧符号执行模块预留位置为 `work/m2/src/cn/wu/m2/sym/` 与 `work/m2/extract_paths.py`。当 `work/m2/extract_paths.py` 就绪后，`solve_paths.py --program-analysis ...` 会自动调用它生成 `path_summaries.json` 再执行联合求解。
+B 侧符号执行模块位于 `work/m2/src/cn/wu/m2/sym/`、`work/m2/symexec/` 与 `work/m2/extract_paths.py`。`solve_paths.py --program-analysis ...` 会调用提取器生成 `path_summaries.generated.json`，再执行联合求解。
 
 ## 常用命令（从仓库根目录执行）
 
-运行 M2 全部自动化测试（含 B 侧符号执行、A 侧方向回放/回填/快照一致性及实机 Harness 状态采集与回放，共 81 项）：
+运行 M2 全部自动化测试。AB1 修订后共 95 项，包含 14 项[新增契约测试](tests/test_ab1_contract.py)。先按项目说明准备 JDK、依赖和 Z3，并构建 Harness，避免实机用例被跳过。
 
 ```powershell
 python -m unittest discover -s work/m2/tests -p 'test_*.py' -v
@@ -35,21 +35,33 @@ python work/m2/solve_paths.py `
   --out work/m2/out/test_goals_fixture.json
 ```
 
-实机采集 `AGENT_CAPTURE` 运行态并执行 Harness 回放校准（例如 OkHttp 2.7.5 → 3.2.0 的 C1 案例）：
+## AB1
+
+在仓库根目录复跑 [AB1 契约](../../docs/m2/M2-CONTRACT.md)的发布版验收。已构建 Harness 时可跳过第一条命令。
 
 ```powershell
-python work/m2/solve_paths.py `
-  --path-summaries work/m2/fixtures/path_summaries_min.json `
-  --capture-case C1 --old-version 2.7.5 --new-version 3.2.0 `
-  --capture-out work/m2/out/runtime_states_c1.json `
-  --verify-case C1 `
-  --out work/m2/out/test_goals_c1_verified.json
+python work/harness/python/build.py
+python work/m2/tests/verify_ab1.py --out work/m2/out/ab1-replay.json
 ```
 
-直接消费 M1 冻结归档（B 侧 `extract_paths.py` 未接入时自动走切片级 `FALLBACK_ENUM` 并传播截断诊断）：
+预期退出码为 0，末行含 `3 fixture goals, 6 controls, passed=True`。脚本使用配套的模拟路径和模拟快照求解，随后用真实 OkHttp JAR 分别回放 C1 读超时、C3 状态码 408 和 C4 代理认证。手工对照单列，涵盖修复方向、反向预测、C2 无差异和三个错误字段。对照目标被正确拒绝也属于测试通过。
+
+[归档样例](../../docs/evidence/m2/ab1-replay.json)的 `inputs` 和 `test_goals` 给出输入路径、摘要、路径对、故障计划及真实观测。`release_jar_sha256` 记录实机 JAR，`manual_controls` 不参与求解统计。
+
+如需采集真实快照，需让路径提取和采集使用相同版本、相同 JAR。`path_summaries_min.json` 内的 `fixture-old-275` 等是占位值，直接与 `--capture-case` 组合会触发 `STATE_IDENTITY_MISMATCH`。单独复验真实状态采集可运行以下命令。
+
+```powershell
+python -m unittest discover -s work/m2/tests -p 'test_live_harness_m2.py' -v
+```
+
+## M1 历史输入
+
+使用与分析文件匹配的历史 JAR 和已采集快照。下例中的路径变量指向同一批次的实物，参考[历史提交回放记录](../../docs/evidence/m2/history-joint-smt-replay.json)核对版本与预算。
 
 ```powershell
 python work/m2/solve_paths.py `
-  --program-analysis docs/evidence/m1/b-history/introduce/program_analysis.json.gz `
-  --out work/m2/out/test_goals_introduce_fallback.json
+  --program-analysis $analysis --old-jar $oldJar --new-jar $newJar `
+  --runtime-states $snapshot --model work/m2/fixtures/okhttp_history_model.json `
+  --max-paths-per-anchor 8 --no-fallback-enum `
+  --out work/m2/out/history/test_goals.json
 ```

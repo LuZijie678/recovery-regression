@@ -1,0 +1,883 @@
+{
+  "passed": true,
+  "inputs": {
+    "source": "MOCK_FIXTURE",
+    "runtime_states": "work/m2/fixtures/runtime_states_min.json",
+    "path_summaries": "work/m2/fixtures/path_summaries_min.json"
+  },
+  "release_jar_sha256": {
+    "2.7.5": "88ac9fd1bb51f82bcc664cc1eb9c225c90dc4389d660231b4cc737bebfe7d0aa",
+    "3.2.0": "a41cdb7b024c56436a21e38f00b4d12e3b7e01451ffe6c4f545acba805bba03b",
+    "3.3.0": "31d2b24f05b0fcd89688c4e409c92d8aee75a092e76b87554a18330cacea6084"
+  },
+  "test_goals": {
+    "schema_version": 1,
+    "old_version": {
+      "commit_sha": "okhttp-2.7.5",
+      "jar_sha256": "fixture-old-275"
+    },
+    "new_version": {
+      "commit_sha": "okhttp-3.2.0",
+      "jar_sha256": "fixture-new-320"
+    },
+    "path_summaries_sha256": "ea69412f6c0df07a5673c02269532d1fbeec4d41b88cfe975e25a04233dc0c59",
+    "runtime_states_sha256": "7a555912bf95c90f1a9e0d90449e77f2e000a0b00c070e1e0898fcb684d34414",
+    "bounds": {
+      "max_sends": 3,
+      "max_call_depth": 4,
+      "max_paths_per_anchor": 200,
+      "smt_timeout_ms": 2000
+    },
+    "goals": [
+      {
+        "goal_id": "G0001",
+        "old_path_id": "old_c1_no_retry",
+        "new_path_id": "new_c1_retries_post",
+        "observed_difference": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "logical": "L1",
+          "unit": "total_sends",
+          "old_value": 1,
+          "new_value": 2,
+          "description": "SEND_REQUEST (total_sends) differs: old=1 vs new=2"
+        },
+        "solver_status": "SAT",
+        "generation_source": "JOINT_SMT",
+        "fault_category": "NETWORK_FAULT",
+        "shared_inputs": {
+          "u_read_timeout_ms": 250
+        },
+        "setup_hints": [
+          "seed_keepalive_connection_pool",
+          "u_read_timeout_ms=250",
+          "retry_on_connection_failure=True"
+        ],
+        "injection_point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        },
+        "fault_plan": {
+          "fault_type": "withhold_response",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "delay_ms": 1000
+        },
+        "cutoffs": [],
+        "verification": {
+          "executed": true,
+          "injection_activated": true,
+          "old_injection_activated": true,
+          "new_injection_activated": true,
+          "observed_diff_matched": true,
+          "no_observable_diff": false,
+          "failure_reason": null,
+          "comparison": {
+            "category": "RETRY_COUNT",
+            "target": "server_requests",
+            "unit": "total_sends",
+            "expected": {
+              "old": 1,
+              "new": 2
+            },
+            "actual": {
+              "old": 1,
+              "new": 2
+            },
+            "reason": "exact_match"
+          },
+          "replay_case": "C1",
+          "versions": {
+            "old": "2.7.5",
+            "new": "3.2.0"
+          },
+          "old_observable": {
+            "server_request_count": 1,
+            "client_outcome": "PASS",
+            "client_reason": "read_timeout_surfaced_no_resend",
+            "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+            "recover_decisions": [
+              "null"
+            ],
+            "followup_decisions": [],
+            "auth_called": []
+          },
+          "new_observable": {
+            "server_request_count": 2,
+            "client_outcome": "FAIL",
+            "client_reason": "request_resent_after_read_timeout",
+            "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+            "recover_decisions": [
+              "non-null"
+            ],
+            "followup_decisions": [
+              "null"
+            ],
+            "auth_called": []
+          }
+        }
+      },
+      {
+        "goal_id": "G0002",
+        "old_path_id": "old_407_proxy_auth",
+        "new_path_id": "new_407_origin_auth",
+        "observed_difference": {
+          "category": "AUTHENTICATOR_CHOICE",
+          "target": "authenticator",
+          "unit": "authenticator_sequence",
+          "old_value": [
+            "proxy"
+          ],
+          "new_value": [
+            "origin"
+          ],
+          "description": "CALL_AUTHENTICATOR differs: old=['proxy'] vs new=['origin']"
+        },
+        "solver_status": "SAT",
+        "generation_source": "JOINT_SMT",
+        "fault_category": "PROTOCOL_CHALLENGE",
+        "shared_inputs": {
+          "u_use_proxy": true
+        },
+        "setup_hints": [
+          "configure_http_proxy",
+          "configure_proxy_authenticator"
+        ],
+        "injection_point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "request_received"
+        },
+        "fault_plan": {
+          "fault_type": "reply_status",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "status": 407,
+          "headers": {
+            "Proxy-Authenticate": "Basic realm=\"harness\""
+          }
+        },
+        "cutoffs": [],
+        "verification": {
+          "executed": true,
+          "injection_activated": true,
+          "old_injection_activated": true,
+          "new_injection_activated": true,
+          "observed_diff_matched": true,
+          "no_observable_diff": false,
+          "failure_reason": null,
+          "comparison": {
+            "category": "AUTHENTICATOR_CHOICE",
+            "target": "authenticator",
+            "unit": "authenticator_sequence",
+            "expected": {
+              "old": [
+                "proxy"
+              ],
+              "new": [
+                "origin"
+              ]
+            },
+            "actual": {
+              "old": [
+                "proxy"
+              ],
+              "new": [
+                "origin"
+              ]
+            },
+            "reason": "exact_match"
+          },
+          "replay_case": "C4",
+          "versions": {
+            "old": "2.7.5",
+            "new": "3.2.0"
+          },
+          "old_observable": {
+            "server_request_count": 2,
+            "client_outcome": "PASS",
+            "client_reason": "proxy_authenticator_invoked_on_407",
+            "client_detail": "mode=fault|code=200|body=subsequent|proxyAuth=1|originAuth=0|ex=none",
+            "recover_decisions": [],
+            "followup_decisions": [
+              "non-null",
+              "null"
+            ],
+            "auth_called": [
+              "proxy"
+            ]
+          },
+          "new_observable": {
+            "server_request_count": 1,
+            "client_outcome": "FAIL",
+            "client_reason": "origin_authenticator_called_instead_of_proxy",
+            "client_detail": "mode=fault|code=407|body=fault-407|proxyAuth=0|originAuth=1|ex=none",
+            "recover_decisions": [],
+            "followup_decisions": [
+              "null"
+            ],
+            "auth_called": [
+              "origin"
+            ]
+          }
+        }
+      },
+      {
+        "goal_id": "G0003",
+        "old_path_id": "old_408_no_retry",
+        "new_path_id": "new_408_retries_post",
+        "observed_difference": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "logical": "L1",
+          "unit": "total_sends",
+          "old_value": 1,
+          "new_value": 2,
+          "description": "SEND_REQUEST (total_sends) differs: old=1 vs new=2"
+        },
+        "solver_status": "SAT",
+        "generation_source": "JOINT_SMT",
+        "fault_category": "NETWORK_FAULT",
+        "shared_inputs": {},
+        "setup_hints": [],
+        "injection_point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        },
+        "fault_plan": {
+          "fault_type": "reply_status",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "status": 408,
+          "headers": {}
+        },
+        "cutoffs": [],
+        "verification": {
+          "executed": true,
+          "injection_activated": true,
+          "old_injection_activated": true,
+          "new_injection_activated": true,
+          "observed_diff_matched": true,
+          "no_observable_diff": false,
+          "failure_reason": null,
+          "comparison": {
+            "category": "RETRY_COUNT",
+            "target": "server_requests",
+            "unit": "total_sends",
+            "expected": {
+              "old": 1,
+              "new": 2
+            },
+            "actual": {
+              "old": 1,
+              "new": 2
+            },
+            "reason": "exact_match"
+          },
+          "replay_case": "C3",
+          "versions": {
+            "old": "2.7.5",
+            "new": "3.2.0"
+          },
+          "old_observable": {
+            "server_request_count": 1,
+            "client_outcome": "PASS",
+            "client_reason": "408_returned_to_caller",
+            "client_detail": "mode=fault|code=408|body=fault-408|ex=none",
+            "recover_decisions": [],
+            "followup_decisions": [
+              "null"
+            ],
+            "auth_called": []
+          },
+          "new_observable": {
+            "server_request_count": 2,
+            "client_outcome": "FAIL",
+            "client_reason": "post_resent_after_408",
+            "client_detail": "mode=fault|code=200|body=subsequent|ex=none",
+            "recover_decisions": [],
+            "followup_decisions": [
+              "non-null",
+              "null"
+            ],
+            "auth_called": []
+          }
+        }
+      },
+      {
+        "goal_id": "G0004",
+        "old_path_id": "old_with_unknown",
+        "new_path_id": "new_pool_return",
+        "observed_difference": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "old_value": [
+            "close_socket"
+          ],
+          "new_value": [
+            "return_to_pool"
+          ],
+          "description": "RESOURCE_OP differs: old=['close_socket'] vs new=['return_to_pool']"
+        },
+        "solver_status": "UNKNOWN",
+        "generation_source": "JOINT_SMT",
+        "fault_category": "NETWORK_FAULT",
+        "shared_inputs": {},
+        "setup_hints": [],
+        "injection_point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        },
+        "fault_plan": null,
+        "cutoffs": [
+          "UNINTERPRETED_CALL"
+        ]
+      },
+      {
+        "goal_id": "G0005",
+        "old_path_id": "old_connect_only",
+        "new_path_id": "new_body_only",
+        "observed_difference": {
+          "category": "EXCEPTION_PROPAGATION",
+          "target": "client_exception",
+          "unit": "exception_types",
+          "old_value": [
+            "java.io.IOException"
+          ],
+          "new_value": [],
+          "description": "THROW_ESCAPE differs: old=['java.io.IOException'] vs new=[]"
+        },
+        "solver_status": "NOT_SOLVED",
+        "no_correspondence": true,
+        "generation_source": "JOINT_SMT",
+        "fault_category": null,
+        "shared_inputs": {},
+        "setup_hints": [],
+        "injection_point": null,
+        "fault_plan": null,
+        "cutoffs": []
+      }
+    ],
+    "summary": {
+      "total_goal_pairs": 5,
+      "sat_count": 3,
+      "unsat_count": 0,
+      "unknown_count": 1,
+      "timeout_count": 0,
+      "not_solved_count": 1,
+      "no_correspondence_count": 1,
+      "joint_smt_count": 5,
+      "fallback_enum_count": 0,
+      "by_fault_category": {
+        "PROTOCOL_CHALLENGE": {
+          "total": 1,
+          "sat": 1,
+          "fallback_enum": 0
+        },
+        "NETWORK_FAULT": {
+          "total": 3,
+          "sat": 2,
+          "fallback_enum": 0
+        }
+      },
+      "sat_executed_count": 3,
+      "sat_unexecuted_count": 0,
+      "sat_execution_failed_count": 0,
+      "sat_execution_failed_rate": 0.0,
+      "executed_goal_ids": [
+        "G0001",
+        "G0002",
+        "G0003"
+      ],
+      "failure_attribution_counts": {},
+      "failure_attribution_goal_ids": {}
+    },
+    "diagnostics": [
+      {
+        "code": "CONSERVATIVE_UNKNOWN_EXPR",
+        "message": "Path pair (old_with_unknown, new_pool_return) contains unknown/unsupported AST nodes; SAT will be downgraded conservatively to UNKNOWN.",
+        "unknown_nodes": [
+          {
+            "reason": "UNINTERPRETED_CALL",
+            "site": "StreamAllocation#findHealthyConnection"
+          }
+        ],
+        "unsupported_ops": []
+      },
+      {
+        "code": "NO_CORRESPONDENCE",
+        "message": "No common (logical, attempt, boundary) injection point between old_connect_only and new_body_only",
+        "old_path_id": "old_connect_only",
+        "new_path_id": "new_body_only"
+      }
+    ]
+  },
+  "manual_controls": [
+    {
+      "goal": {
+        "goal_id": "C1_fix",
+        "observed_difference": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "logical": "L1",
+          "unit": "total_sends",
+          "old_value": 2,
+          "new_value": 1,
+          "description": "C1_fix"
+        },
+        "injection_point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        },
+        "fault_plan": {
+          "fault_type": "withhold_response",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "delay_ms": 1000
+        }
+      },
+      "expected_failure_reason": null,
+      "validation_errors": [],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "old_injection_activated": true,
+        "new_injection_activated": true,
+        "observed_diff_matched": true,
+        "no_observable_diff": false,
+        "failure_reason": null,
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "total_sends",
+          "expected": {
+            "old": 2,
+            "new": 1
+          },
+          "actual": {
+            "old": 2,
+            "new": 1
+          },
+          "reason": "exact_match"
+        },
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ],
+          "auth_called": []
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "PASS",
+          "client_reason": "read_timeout_surfaced_no_resend",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+          "recover_decisions": [
+            "null"
+          ],
+          "followup_decisions": [],
+          "auth_called": []
+        }
+      },
+      "passed": true
+    },
+    {
+      "goal": {
+        "goal_id": "C1_reverse",
+        "observed_difference": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "logical": "L1",
+          "unit": "total_sends",
+          "old_value": 1,
+          "new_value": 2,
+          "description": "C1_reverse"
+        },
+        "injection_point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        },
+        "fault_plan": {
+          "fault_type": "withhold_response",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "delay_ms": 1000
+        }
+      },
+      "expected_failure_reason": "DIRECTION_MISMATCH",
+      "validation_errors": [],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "old_injection_activated": true,
+        "new_injection_activated": true,
+        "observed_diff_matched": false,
+        "no_observable_diff": false,
+        "failure_reason": "DIRECTION_MISMATCH",
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "total_sends",
+          "expected": {
+            "old": 1,
+            "new": 2
+          },
+          "actual": {
+            "old": 2,
+            "new": 1
+          },
+          "reason": "reversed_direction"
+        },
+        "replay_case": "C1",
+        "versions": {
+          "old": "3.2.0",
+          "new": "3.3.0"
+        },
+        "old_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ],
+          "auth_called": []
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "PASS",
+          "client_reason": "read_timeout_surfaced_no_resend",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+          "recover_decisions": [
+            "null"
+          ],
+          "followup_decisions": [],
+          "auth_called": []
+        }
+      },
+      "passed": true
+    },
+    {
+      "goal": {
+        "goal_id": "C2_no_difference",
+        "observed_difference": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "logical": "L1",
+          "unit": "total_sends",
+          "old_value": 1,
+          "new_value": 2,
+          "description": "C2_no_difference"
+        },
+        "injection_point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "during_connect"
+        },
+        "fault_plan": {
+          "fault_type": "close_connection",
+          "max_activations": 1
+        }
+      },
+      "expected_failure_reason": "MODEL_MISMATCH",
+      "validation_errors": [],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "old_injection_activated": true,
+        "new_injection_activated": true,
+        "observed_diff_matched": false,
+        "no_observable_diff": true,
+        "failure_reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "total_sends",
+          "expected": {
+            "old": 1,
+            "new": 2
+          },
+          "actual": {
+            "old": 1,
+            "new": 1
+          },
+          "reason": "no_retry_count_diff"
+        },
+        "replay_case": "C2",
+        "versions": {
+          "old": "2.7.5",
+          "new": "3.2.0"
+        },
+        "old_observable": {
+          "server_request_count": 1,
+          "client_outcome": "PASS",
+          "client_reason": "alternate_route_used_and_succeeded",
+          "client_detail": "mode=fault|code=200|body=pong|ex=none",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ],
+          "auth_called": []
+        },
+        "new_observable": {
+          "server_request_count": 1,
+          "client_outcome": "PASS",
+          "client_reason": "alternate_route_used_and_succeeded",
+          "client_detail": "mode=fault|code=200|body=pong|ex=none",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ],
+          "auth_called": []
+        }
+      },
+      "passed": true
+    },
+    {
+      "goal": {
+        "goal_id": "C1_wrong_target",
+        "observed_difference": {
+          "category": "RETRY_COUNT",
+          "target": "authenticator",
+          "logical": "L1",
+          "unit": "total_sends",
+          "old_value": 1,
+          "new_value": 2,
+          "description": "C1_wrong_target"
+        },
+        "injection_point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        },
+        "fault_plan": {
+          "fault_type": "withhold_response",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "delay_ms": 1000
+        }
+      },
+      "expected_failure_reason": "MODEL_MISMATCH",
+      "validation_errors": [
+        "observed_difference.target must be 'server_requests' for RETRY_COUNT"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "old_injection_activated": true,
+        "new_injection_activated": true,
+        "observed_diff_matched": false,
+        "no_observable_diff": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "comparison": {
+          "reason": "invalid_observed_difference",
+          "errors": [
+            "observed_difference.target must be 'server_requests' for RETRY_COUNT"
+          ]
+        },
+        "replay_case": "C1",
+        "versions": {
+          "old": "2.7.5",
+          "new": "3.2.0"
+        },
+        "old_observable": {
+          "server_request_count": 1,
+          "client_outcome": "PASS",
+          "client_reason": "read_timeout_surfaced_no_resend",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+          "recover_decisions": [
+            "null"
+          ],
+          "followup_decisions": [],
+          "auth_called": []
+        },
+        "new_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ],
+          "auth_called": []
+        }
+      },
+      "passed": true
+    },
+    {
+      "goal": {
+        "goal_id": "C1_wrong_unit",
+        "observed_difference": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "logical": "L1",
+          "unit": "authenticator_sequence",
+          "old_value": 1,
+          "new_value": 2,
+          "description": "C1_wrong_unit"
+        },
+        "injection_point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        },
+        "fault_plan": {
+          "fault_type": "withhold_response",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "delay_ms": 1000
+        }
+      },
+      "expected_failure_reason": "MODEL_MISMATCH",
+      "validation_errors": [
+        "observed_difference.unit must be one of ('total_sends', 'additional_sends') for RETRY_COUNT"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "old_injection_activated": true,
+        "new_injection_activated": true,
+        "observed_diff_matched": false,
+        "no_observable_diff": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "comparison": {
+          "reason": "invalid_observed_difference",
+          "errors": [
+            "observed_difference.unit must be one of ('total_sends', 'additional_sends') for RETRY_COUNT"
+          ]
+        },
+        "replay_case": "C1",
+        "versions": {
+          "old": "2.7.5",
+          "new": "3.2.0"
+        },
+        "old_observable": {
+          "server_request_count": 1,
+          "client_outcome": "PASS",
+          "client_reason": "read_timeout_surfaced_no_resend",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+          "recover_decisions": [
+            "null"
+          ],
+          "followup_decisions": [],
+          "auth_called": []
+        },
+        "new_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ],
+          "auth_called": []
+        }
+      },
+      "passed": true
+    },
+    {
+      "goal": {
+        "goal_id": "C1_wrong_logical",
+        "observed_difference": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "logical": "L2",
+          "unit": "total_sends",
+          "old_value": 1,
+          "new_value": 2,
+          "description": "C1_wrong_logical"
+        },
+        "injection_point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        },
+        "fault_plan": {
+          "fault_type": "withhold_response",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "delay_ms": 1000
+        }
+      },
+      "expected_failure_reason": "MODEL_MISMATCH",
+      "validation_errors": [
+        "observed_difference.logical conflicts with injection_point.logical"
+      ],
+      "verification": {
+        "executed": true,
+        "injection_activated": true,
+        "old_injection_activated": true,
+        "new_injection_activated": true,
+        "observed_diff_matched": false,
+        "no_observable_diff": false,
+        "failure_reason": "MODEL_MISMATCH",
+        "comparison": {
+          "reason": "invalid_observed_difference",
+          "errors": [
+            "observed_difference.logical conflicts with injection_point.logical"
+          ]
+        },
+        "replay_case": "C1",
+        "versions": {
+          "old": "2.7.5",
+          "new": "3.2.0"
+        },
+        "old_observable": {
+          "server_request_count": 1,
+          "client_outcome": "PASS",
+          "client_reason": "read_timeout_surfaced_no_resend",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+          "recover_decisions": [
+            "null"
+          ],
+          "followup_decisions": [],
+          "auth_called": []
+        },
+        "new_observable": {
+          "server_request_count": 2,
+          "client_outcome": "FAIL",
+          "client_reason": "request_resent_after_read_timeout",
+          "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+          "recover_decisions": [
+            "non-null"
+          ],
+          "followup_decisions": [
+            "null"
+          ],
+          "auth_called": []
+        }
+      },
+      "passed": true
+    }
+  ]
+}

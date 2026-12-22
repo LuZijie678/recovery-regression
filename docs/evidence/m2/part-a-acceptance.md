@@ -21,6 +21,8 @@
 
 ## 3. 实机 Harness 状态采集与回放校准统计
 
+> 本节保留 2026-12-15 的原始结果。表内 5 份 `test_goals_*.json` 使用早期格式，缺少 `target`、`unit`、`old_value`、`new_value`，无法直接通过 AB1 校验。当前复核请使用 [AB1 发布版记录](ab1-replay.json)与[历史提交回放记录](history-joint-smt-replay.json)。早期的失败率只描述对应批次。
+
 所有回放均通过 `work/m2/solve_paths.py` 在真实 OkHttp 2.7.5 / 3.2.0 / 3.3.0 JAR 与 `FixedHttpServer` 上执行。
 
 | 批次 | 版本对 | 采集状态产物 | 目标产物 | 总目标 | SAT | UNSAT | UNKNOWN | FALLBACK_ENUM | 407 / 网络故障 | 已回放 SAT | 求解成功但运行失败 | 失败比例 | 主要失败归因 |
