@@ -90,12 +90,81 @@ class AlignedInjectionPoint:
         }
 
 
-def _hook_boundaries(hook: dict[str, Any]) -> list[str]:
-    cands = hook.get("boundary_candidates")
-    if isinstance(cands, list) and cands:
-        return [str(b) for b in cands]
-    stage = str(hook.get("stage", ""))
-    return list(STAGE_DEFAULT_BOUNDARIES.get(stage, ()))
+def _hook_boundaries(hook: dict[str, Any]) -> tuple[str, ...]:
+    if "boundary_candidates" not in hook:
+        return STAGE_DEFAULT_BOUNDARIES.get(str(hook.get("stage")), ())
+    bounds = hook["boundary_candidates"]
+    if not isinstance(bounds, list):
+        return ()
+    return tuple(b for b in bounds if isinstance(b, str) and b.strip())
+
+
+def classify_injection_points(
+    old_hooks: list[dict[str, Any]],
+    new_hooks: list[dict[str, Any]],
+    *,
+    max_sends: int = 3,
+    default_logical: str = "L1",
+) -> tuple[list[AlignedInjectionPoint], str | None]:
+    """Return all shared points or the deepest matching step reached by any hook pair."""
+    if not old_hooks and not new_hooks:
+        return [], "BOTH_NO_HOOK"
+    if not old_hooks or not new_hooks:
+        return [], "OLD_NO_HOOK" if not old_hooks else "NEW_NO_HOOK"
+
+    def eligible(hooks):
+        valid = []
+        reason = "INVALID_COORDINATE"
+        for hook in hooks:
+            if not isinstance(hook, dict):
+                continue
+            logical, attempt = hook.get("logical", default_logical), hook.get("attempt", 1)
+            if not isinstance(logical, str) or not logical.strip() or type(attempt) is not int:
+                continue
+            if not 1 <= attempt <= max_sends:
+                reason = "ATTEMPT_OUT_OF_BOUNDS"
+                continue
+            valid.append((logical, attempt, _hook_boundaries(hook), hook))
+        return valid, reason
+
+    old, old_reason = eligible(old_hooks)
+    new, new_reason = eligible(new_hooks)
+    if not old or not new:
+        return [], old_reason if not old else new_reason
+
+    aligned = []
+    seen = set()
+    same_logical = same_attempt = have_boundaries = False
+    for logical, attempt, old_bounds, oh in old:
+        for new_logical, new_attempt, new_bounds, nh in new:
+            if logical != new_logical:
+                continue
+            same_logical = True
+            if attempt != new_attempt:
+                continue
+            same_attempt = True
+            if not old_bounds or not new_bounds:
+                continue
+            have_boundaries = True
+            old_stage = str(oh.get("stage") or "READ_RESP")
+            stage = old_stage if old_stage == nh.get("stage") else f"{old_stage}/{nh.get('stage')}"
+            old_sym, new_sym = oh.get("fault_outcome_symbol"), nh.get("fault_outcome_symbol")
+            for boundary in old_bounds:
+                key = (logical, attempt, boundary, old_sym, new_sym)
+                if boundary not in new_bounds or key in seen:
+                    continue
+                seen.add(key)
+                aligned.append(AlignedInjectionPoint(
+                    logical, attempt, stage, boundary,
+                    str(old_sym) if old_sym else None, str(new_sym) if new_sym else None,
+                ))
+    if aligned:
+        return aligned, None
+    if not same_logical:
+        return [], "LOGICAL_MISMATCH"
+    if not same_attempt:
+        return [], "ATTEMPT_MISMATCH"
+    return [], "BOUNDARY_MISMATCH" if have_boundaries else "NO_BOUNDARY"
 
 
 def align_injection_points(
@@ -105,50 +174,10 @@ def align_injection_points(
     max_sends: int = 3,
     default_logical: str = "L1",
 ) -> list[AlignedInjectionPoint]:
-    """Compute SameInjectionPoint candidates across old and new paths.
-
-    Two hooks align if they share the same (logical, attempt) within max_sends and have
-    at least one common injection boundary. Method/class names may differ across versions.
-    """
-    aligned: list[AlignedInjectionPoint] = []
-    seen: set[tuple[str, int, str, str | None, str | None]] = set()
-
-    for oh in old_hooks:
-        o_logical = str(oh.get("logical") or default_logical)
-        o_attempt = int(oh.get("attempt") or 1)
-        if o_attempt < 1 or o_attempt > max_sends:
-            continue
-        o_bounds = _hook_boundaries(oh)
-        o_stage = str(oh.get("stage") or "READ_RESP")
-        o_sym = oh.get("fault_outcome_symbol")
-
-        for nh in new_hooks:
-            n_logical = str(nh.get("logical") or default_logical)
-            n_attempt = int(nh.get("attempt") or 1)
-            if n_attempt != o_attempt or n_logical != o_logical:
-                continue
-            n_bounds = _hook_boundaries(nh)
-            n_sym = nh.get("fault_outcome_symbol")
-            common_bounds = [b for b in o_bounds if b in n_bounds]
-            if not common_bounds:
-                continue
-            stage = o_stage if o_stage == nh.get("stage") else f"{o_stage}/{nh.get('stage')}"
-            for boundary in common_bounds:
-                key = (o_logical, o_attempt, boundary, o_sym, n_sym)
-                if key in seen:
-                    continue
-                seen.add(key)
-                aligned.append(
-                    AlignedInjectionPoint(
-                        logical=o_logical,
-                        attempt=o_attempt,
-                        stage=stage,
-                        boundary=boundary,
-                        old_fault_symbol=str(o_sym) if o_sym else None,
-                        new_fault_symbol=str(n_sym) if n_sym else None,
-                    )
-                )
-    return aligned
+    """List shared (logical, attempt, boundary) points in original hook order."""
+    return classify_injection_points(
+        old_hooks, new_hooks, max_sends=max_sends, default_logical=default_logical,
+    )[0]
 
 
 @dataclass

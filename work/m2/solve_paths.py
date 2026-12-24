@@ -323,6 +323,19 @@ def main(argv: list[str] | None = None) -> int:
         f"407={summary['by_fault_category']['PROTOCOL_CHALLENGE']['total']} "
         f"net={summary['by_fault_category']['NETWORK_FAULT']['total']}"
     )
+    if "pairing" in test_goals:
+        pairs = test_goals["pairing"]
+        print(
+            f"[solve_paths] path_pairs={pairs['path_pairs']} "
+            f"effect_comparisons={pairs['effect_comparisons']} "
+            f"alignment_checks={pairs['alignment_checks']} "
+            f"aligned_pairs={pairs['aligned_pairs']} solver_runs={pairs['solver_runs']} "
+            f"solver_cache_hits={pairs['solver_cache_hits']}"
+        )
+        if summary["no_correspondence_count"]:
+            print("[solve_paths] NO_CORRESPONDENCE", {
+                k: v for k, v in summary["no_correspondence_by_reason"].items() if v
+            })
     if summary["sat_executed_count"] > 0:
         print(
             f"[solve_paths] harness replay: executed_sat={summary['sat_executed_count']} "

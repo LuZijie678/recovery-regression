@@ -104,6 +104,7 @@ $$PC_0(u, s_0, z_0) \land PC_1(u, s_1, z_1) \land \text{DifferentObservedBehavio
 | `old_version`、`new_version` | 与上游一致。`path_summaries_sha256` 和 `runtime_states_sha256` 是同级字段，按 [sha256_json](../../work/m2/solver/contracts.py) 对解析后的输入求摘要。 |
 | `bounds` | 联合求解界限（含 `smt_timeout_ms`）。 |
 | `goals[]` | 求解或受控降级枚举生成的测试目标列表，见下表。 |
+| `pairing` | A4 路径求解批次新增。记录候选路径对、实际动作比较、注入点对齐检查和求解复用次数。旧版结果和纯 M1 降级批次可省略。 |
 | `summary` | 汇总统计：总目标对数、`SAT` 数、`UNSAT` 数、`UNKNOWN`/`TIMEOUT` 数、`FALLBACK_ENUM` 数；按 `PROTOCOL_CHALLENGE`（407）与 `NETWORK_FAULT` 分项统计；以及已执行回放后的 `sat_execution_failed_count` 与 `sat_execution_failed_rate`（“求解成功但运行失败”比例）及失败归因计数。 |
 | `diagnostics[]` | `NO_CORRESPONDENCE`、故障模型缺失、求解超时、回放注入未激活等诊断。 |
 
@@ -113,6 +114,7 @@ $$PC_0(u, s_0, z_0) \land PC_1(u, s_1, z_1) \land \text{DifferentObservedBehavio
 |---|---|
 | `goal_id` | 唯一目标 ID。 |
 | `old_path_id`、`new_path_id` | 对应的旧/新路径 ID（新增/删除单侧目标允许对侧为 `null` 并注明原因）。 |
+| `no_correspondence_reason` | A4 生成的未对齐目标使用，值与该路径对的 `NO_CORRESPONDENCE` 诊断中 `reason` 一致。已对齐目标与降级探测不填写。 |
 | `observed_difference` | 每条目标必须给出 `category`、`target`、`unit`、`old_value` 和 `new_value`。`logical` 可省略，按下文确定。`description` 供人阅读，判定只使用结构化字段。 |
 | `solver_status` | 可取 `SAT`、`UNSAT`、`UNKNOWN`、`TIMEOUT` 或 `NOT_SOLVED`。后者仅适用于无共同注入点和降级枚举，见下表。 |
 | `generation_source` | `"JOINT_SMT"` 或 `"FALLBACK_ENUM"`。 |
@@ -155,6 +157,21 @@ $$PC_0(u, s_0, z_0) \land PC_1(u, s_1, z_1) \land \text{DifferentObservedBehavio
 | 切片降级枚举 | `FALLBACK_ENUM` | `NOT_SOLVED` | 只允许 `FALLBACK_SLICE_PROBE`，可以有计划，不得设置 `no_correspondence=true` |
 
 按批次和 `goal_id` 回填。失败率的分母只包含实际执行的 SAT 目标，分母为零时返回 `null`。未执行的同计划目标、手工对照和降级探测均不进入该分母。对照见[AB1 实测记录](../evidence/m2/ab1-replay.json)的 `manual_controls`。
+
+### A4 配对与未对齐原因
+
+先排除动作相同的候选。若任一侧已证不可行，沿用 UNSAT。其他候选在发送预算内寻找相同的逻辑请求、尝试序号及物理边界。多 hook 时只要存在有效组合，就保留全部匹配点。否则按能匹配到的最深一步记录一个原因。
+
+| `no_correspondence_reason` | 含义 |
+|---|---|
+| `BOTH_NO_HOOK` / `OLD_NO_HOOK` / `NEW_NO_HOOK` | 双侧都缺、仅旧侧缺、仅新侧缺注入点 |
+| `INVALID_COORDINATE` / `ATTEMPT_OUT_OF_BOUNDS` | 缺少合法坐标或尝试序号超出 1 至 `max_sends` |
+| `LOGICAL_MISMATCH` / `ATTEMPT_MISMATCH` | 没有共同逻辑请求，或有共同请求但尝试序号不同 |
+| `NO_BOUNDARY` / `BOUNDARY_MISMATCH` | 已对齐请求与序号，但缺少可用边界，或双方边界均存在且没有交集 |
+
+兼容旧数据时，省略 `logical` 或 `attempt` 分别沿用 L1 和 1，显式空白请求、布尔序号和越界值不能用默认值补齐。省略 `boundary_candidates` 时使用阶段默认值，显式空列表表示无可用边界。
+
+`summary.no_correspondence_by_reason` 按原始未对齐目标计数，各项总和等于 `no_correspondence_count`。重算旧版目标时，缺少原因的记录单列为 `UNSPECIFIED`。批次级 `pairing.aligned_pairs = pairing.solver_runs + pairing.solver_cache_hits`，其中一次求解任务可能尝试多种故障并产生多条目标。复用后每条目标仍保留各自的路径 ID、目标 ID 和回放状态。具体口径与样例见 [A4 报告](../evidence/m2/a4-pairing.md)。
 
 ---
 

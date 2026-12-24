@@ -20,7 +20,7 @@ B 侧符号执行模块位于 `work/m2/src/cn/wu/m2/sym/`、`work/m2/symexec/` �
 
 ## 常用命令（从仓库根目录执行）
 
-运行 M2 全部自动化测试。AB1 的 95 项测试包含 14 项[契约测试](tests/test_ab1_contract.py)，B5–B8 增加 16 项[路径与异常测试](tests/test_b_phase2.py)，共 111 项。先按项目说明准备 JDK、依赖和 Z3，并构建 Harness，避免实机用例被跳过。两组历史提交的独立回放见 [B 侧复验说明](B-GUIDE.md#phase2)。
+运行 M2 全部自动化测试。AB1 的 95 项测试包含 14 项[契约测试](tests/test_ab1_contract.py)，B5–B8 增加 16 项[路径与异常测试](tests/test_b_phase2.py)，A4 增加 14 项[配对测试](tests/test_a4_pairing.py)，共 125 项。先按项目说明准备 JDK、依赖和 Z3，并构建 Harness，避免实机用例被跳过。两组历史提交的独立回放见 [B 侧复验说明](B-GUIDE.md#phase2)。
 
 ```powershell
 python -m unittest discover -s work/m2/tests -p 'test_*.py' -v
@@ -34,6 +34,10 @@ python work/m2/solve_paths.py `
   --runtime-states work/m2/fixtures/runtime_states_min.json `
   --out work/m2/out/test_goals_fixture.json
 ```
+
+## A4 路径配对
+
+`solve_paths.py` 默认在同批输入内复用相同的动作比较、注入点对齐和确定的求解结果。查看 `test_goals.json` 顶层 `pairing` 了解实际计算量。查看 `summary.no_correspondence_by_reason` 区分缺少注入点和边界冲突，再按目标的 `old_path_id` 与 `new_path_id` 回查原始路径。[A4 复验记录](../../docs/evidence/m2/a4-pairing.md)列出两组样本、配对实例及[对照脚本](tests/verify_a4.py)的运行方法。
 
 ## AB1
 

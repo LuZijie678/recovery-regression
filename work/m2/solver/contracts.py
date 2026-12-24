@@ -33,6 +33,11 @@ SYMBOL_ROLES = {"INPUT", "STATE", "FAULT_OUTCOME", "INTERNAL"}
 SYMBOL_SORTS = {"BOOL", "BV32", "BV64", "REF_NULLABLE", "TYPE", "FINITE_STRING"}
 SOLVER_STATUSES = {"SAT", "UNSAT", "UNKNOWN", "TIMEOUT", "NOT_SOLVED"}
 GENERATION_SOURCES = {"JOINT_SMT", "FALLBACK_ENUM"}
+NO_CORRESPONDENCE_REASONS = (
+    "BOTH_NO_HOOK", "OLD_NO_HOOK", "NEW_NO_HOOK", "INVALID_COORDINATE",
+    "ATTEMPT_OUT_OF_BOUNDS", "LOGICAL_MISMATCH", "ATTEMPT_MISMATCH",
+    "NO_BOUNDARY", "BOUNDARY_MISMATCH",
+)
 FAULT_CATEGORIES = {"PROTOCOL_CHALLENGE", "NETWORK_FAULT"}
 FAULT_TYPES = {
     "close_connection",
@@ -232,6 +237,11 @@ def validate_observed_difference(goal: dict[str, Any]) -> list[str]:
         errors.append("no_correspondence must be boolean")
     elif unaligned and (fallback or point is not None or goal.get("fault_plan") is not None):
         errors.append("no_correspondence requires JOINT_SMT without a point or plan")
+    # Archived v1 goals may not have a reason. Never attach one to a solved pair or probe.
+    if "no_correspondence_reason" in goal and (
+        not unaligned or goal["no_correspondence_reason"] not in NO_CORRESPONDENCE_REASONS
+    ):
+        errors.append("invalid no_correspondence_reason")
     # Hand-written replay controls have no solver status. Stored goals must have one.
     if "solver_status" in goal and (goal["solver_status"] == "NOT_SOLVED") != (fallback or unaligned):
         errors.append("solver_status must be NOT_SOLVED exactly for fallback or no_correspondence")

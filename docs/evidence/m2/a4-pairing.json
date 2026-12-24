@@ -1,0 +1,616 @@
+{
+  "introduce": {
+    "inputs": {
+      "versions": {
+        "old": "00c9db7859ed4edac380b25c3be61afd9ece0e5d",
+        "new": "3b44fa37675c1d68298283ae4b8b45cd5771888d"
+      },
+      "bounds": {
+        "max_sends": 3,
+        "max_call_depth": 4,
+        "max_paths_per_anchor": 8,
+        "smt_timeout_ms": 2000,
+        "max_visits": 4,
+        "max_path_steps": 160,
+        "max_steps_per_method": 3000,
+        "max_terminal_paths": 200
+      },
+      "model_sha256": "6f98160363522fe919087d9c8c7f0fc1125ff90c5ec9dff4a21bcace1fc0db0f",
+      "runtime_states_sha256": "d982bc51f4956a2746eb032fc21b1ba2e53bd48788f11cd6151423e94464bb15",
+      "m1_analysis_sha256": "a4e5a13a58d2184143c10113ab0e75c075320020c0b805fc7a7c3f6ef62d441a",
+      "paths_sha256": "529bfe462133082f5fc9e55af751d5ae9a387be50a28f53d9537a9ae04974eae"
+    },
+    "pairing": {
+      "anchor_pairs": 64696,
+      "path_pairs": 44076,
+      "effect_comparisons": 152,
+      "same_effect_pairs": 10366,
+      "single_side_infeasible_pairs": 0,
+      "alignment_checks": 4,
+      "aligned_pairs": 40,
+      "solver_runs": 10,
+      "solver_cache_hits": 30
+    },
+    "summary": {
+      "total_goal_pairs": 33710,
+      "sat_count": 4,
+      "unsat_count": 36,
+      "unknown_count": 0,
+      "timeout_count": 0,
+      "not_solved_count": 33670,
+      "no_correspondence_count": 33670,
+      "no_correspondence_by_reason": {
+        "BOTH_NO_HOOK": 29790,
+        "OLD_NO_HOOK": 2898,
+        "NEW_NO_HOOK": 982,
+        "INVALID_COORDINATE": 0,
+        "ATTEMPT_OUT_OF_BOUNDS": 0,
+        "LOGICAL_MISMATCH": 0,
+        "ATTEMPT_MISMATCH": 0,
+        "NO_BOUNDARY": 0,
+        "BOUNDARY_MISMATCH": 0
+      },
+      "joint_smt_count": 33710,
+      "fallback_enum_count": 0,
+      "by_fault_category": {
+        "PROTOCOL_CHALLENGE": {
+          "total": 0,
+          "sat": 0,
+          "fallback_enum": 0
+        },
+        "NETWORK_FAULT": {
+          "total": 40,
+          "sat": 4,
+          "fallback_enum": 0
+        }
+      },
+      "sat_executed_count": 1,
+      "sat_unexecuted_count": 3,
+      "sat_execution_failed_count": 0,
+      "sat_execution_failed_rate": 0.0,
+      "executed_goal_ids": [
+        "G20102"
+      ],
+      "failure_attribution_counts": {},
+      "failure_attribution_goal_ids": {}
+    },
+    "verified_goal_count": 33710,
+    "common_goals_sha256": "e1639325c7182db90c2b525a72bc3a1d22b1e694290003a1ced8411392f6d6c4",
+    "examples": {
+      "BOTH_NO_HOOK": {
+        "goal_id": "G0001",
+        "old_path_id": "old-480-1",
+        "new_path_id": "new-486-1"
+      },
+      "OLD_NO_HOOK": {
+        "goal_id": "G0329",
+        "old_path_id": "old-480-1",
+        "new_path_id": "new-5625-1"
+      },
+      "NEW_NO_HOOK": {
+        "goal_id": "G19758",
+        "old_path_id": "old-5640-1",
+        "new_path_id": "new-480-1"
+      }
+    },
+    "sat_paths": [
+      {
+        "goal_id": "G20102",
+        "old_path_id": "old-5640-2",
+        "new_path_id": "new-5625-6"
+      },
+      {
+        "goal_id": "G20108",
+        "old_path_id": "old-5640-2",
+        "new_path_id": "new-5629-3"
+      },
+      {
+        "goal_id": "G20114",
+        "old_path_id": "old-5640-2",
+        "new_path_id": "new-5632-3"
+      },
+      {
+        "goal_id": "G20120",
+        "old_path_id": "old-5640-2",
+        "new_path_id": "new-5641-3"
+      }
+    ],
+    "plans": [
+      {
+        "key": "f1f255cb04f565aaae260818764548669e3d4a0c5798c952e1cf25d682320f2e",
+        "goals": [
+          "G20102",
+          "G20108",
+          "G20114",
+          "G20120"
+        ],
+        "executed": "G20102",
+        "point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        },
+        "fault_plan": {
+          "fault_type": "withhold_response",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "delay_ms": 1000
+        },
+        "before": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 1,
+            "new": 2
+          },
+          "actual": {
+            "old": 1,
+            "new": 2
+          },
+          "reason": "exact_match"
+        },
+        "after": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 1,
+            "new": 2
+          },
+          "actual": {
+            "old": 1,
+            "new": 2
+          },
+          "reason": "exact_match"
+        },
+        "trace": {
+          "old": {
+            "jar_sha256": "3030b41161fa1d6e0dce4c716d48c9522da5903d0929eef0bf857b6c62dd2a19",
+            "fault_begin": {
+              "conn": 1,
+              "seq": 2,
+              "fault": "withhold",
+              "ms": 1000
+            },
+            "agent_events": [
+              {
+                "src": "agent",
+                "run": "m2jarver-00c9db7859-fault",
+                "ver": "00c9db7859",
+                "ev": "SEND_REQ",
+                "logical": "L1",
+                "attempt": 1
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-00c9db7859-fault",
+                "ver": "00c9db7859",
+                "ev": "READ_RESP",
+                "logical": "L1",
+                "attempt": 1
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-00c9db7859-fault",
+                "ver": "00c9db7859",
+                "ev": "RECOVER_EXCEPTION",
+                "logical": "L1",
+                "attempt": 1,
+                "detail": "java.net.SocketTimeoutException"
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-00c9db7859-fault",
+                "ver": "00c9db7859",
+                "ev": "RECOVER_RESULT",
+                "logical": "L1",
+                "attempt": 1,
+                "detail": "null"
+              }
+            ],
+            "requests": [
+              {
+                "conn": 1,
+                "seq": 2,
+                "logical": "L1",
+                "attempt": 1,
+                "method": "POST",
+                "request_body_read": true,
+                "plan_action": "withhold(1000ms)"
+              }
+            ]
+          },
+          "new": {
+            "jar_sha256": "ededde630619cca7f00225f0efcd7130e8a3935c7aaed6ca2fed32d7aae3a174",
+            "fault_begin": {
+              "conn": 1,
+              "seq": 2,
+              "fault": "withhold",
+              "ms": 1000
+            },
+            "agent_events": [
+              {
+                "src": "agent",
+                "run": "m2jarver-3b44fa3767-fault",
+                "ver": "3b44fa3767",
+                "ev": "SEND_REQ",
+                "logical": "L1",
+                "attempt": 1
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-3b44fa3767-fault",
+                "ver": "3b44fa3767",
+                "ev": "READ_RESP",
+                "logical": "L1",
+                "attempt": 1
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-3b44fa3767-fault",
+                "ver": "3b44fa3767",
+                "ev": "RECOVER_EXCEPTION",
+                "logical": "L1",
+                "attempt": 1,
+                "detail": "java.net.SocketTimeoutException"
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-3b44fa3767-fault",
+                "ver": "3b44fa3767",
+                "ev": "RECOVER_RESULT",
+                "logical": "L1",
+                "attempt": 1,
+                "detail": "non-null"
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-3b44fa3767-fault",
+                "ver": "3b44fa3767",
+                "ev": "SEND_REQ",
+                "logical": "L1",
+                "attempt": 2
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-3b44fa3767-fault",
+                "ver": "3b44fa3767",
+                "ev": "READ_RESP",
+                "logical": "L1",
+                "attempt": 2
+              }
+            ],
+            "requests": [
+              {
+                "conn": 1,
+                "seq": 2,
+                "logical": "L1",
+                "attempt": 1,
+                "method": "POST",
+                "request_body_read": true,
+                "plan_action": "withhold(1000ms)"
+              },
+              {
+                "conn": 2,
+                "seq": 3,
+                "logical": "L1",
+                "attempt": 2,
+                "method": "POST",
+                "request_body_read": true,
+                "plan_action": "normal(200)"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "fix": {
+    "inputs": {
+      "versions": {
+        "old": "c9ad163e92fe252f23b743d694f68967a29eae7c",
+        "new": "51e4e39842596ece3d0d2c327911a7702607cb3e"
+      },
+      "bounds": {
+        "max_sends": 3,
+        "max_call_depth": 4,
+        "max_paths_per_anchor": 8,
+        "smt_timeout_ms": 2000,
+        "max_visits": 4,
+        "max_path_steps": 160,
+        "max_steps_per_method": 3000,
+        "max_terminal_paths": 200
+      },
+      "model_sha256": "6f98160363522fe919087d9c8c7f0fc1125ff90c5ec9dff4a21bcace1fc0db0f",
+      "runtime_states_sha256": "6ba2a692ea2ab7e3c1098e8d118104d9328e3329b2e4f087062ce06e00c04fa8",
+      "m1_analysis_sha256": "205fef4bd2ac7a484e92fded458f79ab8750af10258439ec301242791b0cd65f",
+      "paths_sha256": "15775f0de17955dba8c472962e46c0e7185786c73265e9d435218ddcc3a121b8"
+    },
+    "pairing": {
+      "anchor_pairs": 49532,
+      "path_pairs": 58157,
+      "effect_comparisons": 244,
+      "same_effect_pairs": 6954,
+      "single_side_infeasible_pairs": 0,
+      "alignment_checks": 4,
+      "aligned_pairs": 92,
+      "solver_runs": 23,
+      "solver_cache_hits": 69
+    },
+    "summary": {
+      "total_goal_pairs": 51203,
+      "sat_count": 4,
+      "unsat_count": 88,
+      "unknown_count": 0,
+      "timeout_count": 0,
+      "not_solved_count": 51111,
+      "no_correspondence_count": 51111,
+      "no_correspondence_by_reason": {
+        "BOTH_NO_HOOK": 44376,
+        "OLD_NO_HOOK": 2995,
+        "NEW_NO_HOOK": 3740,
+        "INVALID_COORDINATE": 0,
+        "ATTEMPT_OUT_OF_BOUNDS": 0,
+        "LOGICAL_MISMATCH": 0,
+        "ATTEMPT_MISMATCH": 0,
+        "NO_BOUNDARY": 0,
+        "BOUNDARY_MISMATCH": 0
+      },
+      "joint_smt_count": 51203,
+      "fallback_enum_count": 0,
+      "by_fault_category": {
+        "PROTOCOL_CHALLENGE": {
+          "total": 0,
+          "sat": 0,
+          "fallback_enum": 0
+        },
+        "NETWORK_FAULT": {
+          "total": 92,
+          "sat": 4,
+          "fallback_enum": 0
+        }
+      },
+      "sat_executed_count": 1,
+      "sat_unexecuted_count": 3,
+      "sat_execution_failed_count": 0,
+      "sat_execution_failed_rate": 0.0,
+      "executed_goal_ids": [
+        "G35292"
+      ],
+      "failure_attribution_counts": {},
+      "failure_attribution_goal_ids": {}
+    },
+    "verified_goal_count": 51203,
+    "common_goals_sha256": "75c2947d87596045d1b9f91d76e1d12dcaf07cc521e363f65af5bf585f075859",
+    "examples": {
+      "BOTH_NO_HOOK": {
+        "goal_id": "G0001",
+        "old_path_id": "old-2710-1",
+        "new_path_id": "new-2716-1"
+      },
+      "OLD_NO_HOOK": {
+        "goal_id": "G0367",
+        "old_path_id": "old-2710-1",
+        "new_path_id": "new-4427-1"
+      },
+      "NEW_NO_HOOK": {
+        "goal_id": "G34211",
+        "old_path_id": "old-4425-1",
+        "new_path_id": "new-2710-1"
+      }
+    },
+    "sat_paths": [
+      {
+        "goal_id": "G35292",
+        "old_path_id": "old-4425-6",
+        "new_path_id": "new-4427-6"
+      },
+      {
+        "goal_id": "G36349",
+        "old_path_id": "old-4429-3",
+        "new_path_id": "new-4427-6"
+      },
+      {
+        "goal_id": "G37084",
+        "old_path_id": "old-4432-3",
+        "new_path_id": "new-4427-6"
+      },
+      {
+        "goal_id": "G37819",
+        "old_path_id": "old-4441-3",
+        "new_path_id": "new-4427-6"
+      }
+    ],
+    "plans": [
+      {
+        "key": "72fea4f157a246f4e73f97095737866963e256e7e2e8e9cca3e33c2774b085b6",
+        "goals": [
+          "G35292",
+          "G36349",
+          "G37084",
+          "G37819"
+        ],
+        "executed": "G35292",
+        "point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        },
+        "fault_plan": {
+          "fault_type": "withhold_response",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "delay_ms": 1000
+        },
+        "before": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 2,
+            "new": 1
+          },
+          "actual": {
+            "old": 2,
+            "new": 1
+          },
+          "reason": "exact_match"
+        },
+        "after": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 2,
+            "new": 1
+          },
+          "actual": {
+            "old": 2,
+            "new": 1
+          },
+          "reason": "exact_match"
+        },
+        "trace": {
+          "old": {
+            "jar_sha256": "37740e711d6b6a13300f9168619c2c5c39a774eb5c8ac57d3c5c6dde43565ed5",
+            "fault_begin": {
+              "conn": 1,
+              "seq": 2,
+              "fault": "withhold",
+              "ms": 1000
+            },
+            "agent_events": [
+              {
+                "src": "agent",
+                "run": "m2jarver-c9ad163e92-fault",
+                "ver": "c9ad163e92",
+                "ev": "SEND_REQ",
+                "logical": "L1",
+                "attempt": 1
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-c9ad163e92-fault",
+                "ver": "c9ad163e92",
+                "ev": "READ_RESP",
+                "logical": "L1",
+                "attempt": 1
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-c9ad163e92-fault",
+                "ver": "c9ad163e92",
+                "ev": "RECOVER_EXCEPTION",
+                "logical": "L1",
+                "attempt": 1,
+                "detail": "java.net.SocketTimeoutException"
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-c9ad163e92-fault",
+                "ver": "c9ad163e92",
+                "ev": "RECOVER_RESULT",
+                "logical": "L1",
+                "attempt": 1,
+                "detail": "non-null"
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-c9ad163e92-fault",
+                "ver": "c9ad163e92",
+                "ev": "SEND_REQ",
+                "logical": "L1",
+                "attempt": 2
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-c9ad163e92-fault",
+                "ver": "c9ad163e92",
+                "ev": "READ_RESP",
+                "logical": "L1",
+                "attempt": 2
+              }
+            ],
+            "requests": [
+              {
+                "conn": 1,
+                "seq": 2,
+                "logical": "L1",
+                "attempt": 1,
+                "method": "POST",
+                "request_body_read": true,
+                "plan_action": "withhold(1000ms)"
+              },
+              {
+                "conn": 2,
+                "seq": 3,
+                "logical": "L1",
+                "attempt": 2,
+                "method": "POST",
+                "request_body_read": true,
+                "plan_action": "normal(200)"
+              }
+            ]
+          },
+          "new": {
+            "jar_sha256": "5a56eaee9ddbaebfdbd057c1d12616522212992bce5d8bb9571ba496c32b76ea",
+            "fault_begin": {
+              "conn": 1,
+              "seq": 2,
+              "fault": "withhold",
+              "ms": 1000
+            },
+            "agent_events": [
+              {
+                "src": "agent",
+                "run": "m2jarver-51e4e39842-fault",
+                "ver": "51e4e39842",
+                "ev": "SEND_REQ",
+                "logical": "L1",
+                "attempt": 1
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-51e4e39842-fault",
+                "ver": "51e4e39842",
+                "ev": "READ_RESP",
+                "logical": "L1",
+                "attempt": 1
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-51e4e39842-fault",
+                "ver": "51e4e39842",
+                "ev": "RECOVER_EXCEPTION",
+                "logical": "L1",
+                "attempt": 1,
+                "detail": "java.net.SocketTimeoutException"
+              },
+              {
+                "src": "agent",
+                "run": "m2jarver-51e4e39842-fault",
+                "ver": "51e4e39842",
+                "ev": "RECOVER_RESULT",
+                "logical": "L1",
+                "attempt": 1,
+                "detail": "null"
+              }
+            ],
+            "requests": [
+              {
+                "conn": 1,
+                "seq": 2,
+                "logical": "L1",
+                "attempt": 1,
+                "method": "POST",
+                "request_body_read": true,
+                "plan_action": "withhold(1000ms)"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

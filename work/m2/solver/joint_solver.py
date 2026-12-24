@@ -7,11 +7,15 @@ Solves:
 
 from __future__ import annotations
 
+from collections import Counter, defaultdict
+from copy import deepcopy
+from functools import cached_property
 from typing import Any
 
 import z3
 
 from .contracts import (
+    NO_CORRESPONDENCE_REASONS,
     SCHEMA_VERSION,
     normalize_bounds,
     sha256_json,
@@ -21,7 +25,7 @@ from .fault_model import (
     AlignedInjectionPoint,
     FaultCandidateVars,
     STAGE_DEFAULT_BOUNDARIES,
-    align_injection_points,
+    classify_injection_points,
     build_fault_relation_z3,
     candidate_faults_for_boundary,
     fault_category_for,
@@ -347,16 +351,24 @@ def _pair_anchors(
     matched_old: set[int] = set()
     matched_new: set[int] = set()
 
+    by_change = defaultdict(set)
+    by_id = defaultdict(set)
+    for ni, na in enumerate(new_anchors):
+        for cid in na.get("related_change_ids") or ():
+            by_change[cid].add(ni)
+        if na.get("anchor_id"):
+            by_id[na["anchor_id"]].add(ni)
+
     for oi, oa in enumerate(old_anchors):
-        o_cids = set(oa.get("related_change_ids") or [])
-        o_aid = oa.get("anchor_id")
-        for ni, na in enumerate(new_anchors):
-            n_cids = set(na.get("related_change_ids") or [])
-            n_aid = na.get("anchor_id")
-            if (o_cids and n_cids and (o_cids & n_cids)) or (o_aid and o_aid == n_aid):
-                pairs.append((oa, na))
-                matched_old.add(oi)
-                matched_new.add(ni)
+        matches = set(by_id.get(oa.get("anchor_id"), ()))
+        for cid in oa.get("related_change_ids") or ():
+            matches.update(by_change.get(cid, ()))
+        if matches:
+            matched_old.add(oi)
+            matched_new.update(matches)
+            # Each index appears once even when several changes and the ID match.
+            # NEW input order keeps goal IDs and the fallback budget stable.
+            pairs.extend((oa, new_anchors[ni]) for ni in sorted(matches))
 
     unmatched: list[tuple[str, dict[str, Any]]] = []
     for oi, oa in enumerate(old_anchors):
@@ -438,83 +450,20 @@ def _refine_compact_withhold_model(
     return fallback_model
 
 
-def _solve_path_pair(
+def _solve_aligned_pair(
     old_path: dict[str, Any],
     new_path: dict[str, Any],
-    diff: dict[str, Any],
+    aligned_points: list[AlignedInjectionPoint],
     state_index: dict[tuple[str, str], list[dict[str, Any]]],
     bounds: dict[str, int],
-    goal_counter: list[int],
     diagnostics: list[dict[str, Any]],
     *,
     include_reserved_faults: bool = False,
 ) -> list[dict[str, Any]]:
-    """Run Z3 joint solving for one (old_path, new_path) pair across aligned injection points."""
+    """Solve aligned paths. The caller assigns each original pair its own goal IDs."""
     results: list[dict[str, Any]] = []
     old_pid = str(old_path.get("path_id", "old_unknown"))
     new_pid = str(new_path.get("path_id", "new_unknown"))
-
-    old_cutoffs = list(old_path.get("cutoffs") or [])
-    new_cutoffs = list(new_path.get("cutoffs") or [])
-
-    # Check single-side feasibility pre-checks first
-    if old_path.get("feasibility") == "INFEASIBLE" or new_path.get("feasibility") == "INFEASIBLE":
-        goal_counter[0] += 1
-        results.append(
-            {
-                "goal_id": f"G{goal_counter[0]:04d}",
-                "old_path_id": old_pid,
-                "new_path_id": new_pid,
-                "observed_difference": diff,
-                "solver_status": "UNSAT",
-                "generation_source": "JOINT_SMT",
-                "fault_category": None,
-                "shared_inputs": {},
-                "setup_hints": [],
-                "injection_point": None,
-                "fault_plan": None,
-                "cutoffs": old_cutoffs + new_cutoffs,
-            }
-        )
-        return results
-
-    # Align injection points (SameInjectionPoint)
-    aligned_points = align_injection_points(
-        list(old_path.get("injection_hooks") or []),
-        list(new_path.get("injection_hooks") or []),
-        max_sends=bounds["max_sends"],
-    )
-    if not aligned_points:
-        goal_counter[0] += 1
-        diagnostics.append(
-            {
-                "code": "NO_CORRESPONDENCE",
-                "message": (
-                    f"No common (logical, attempt, boundary) injection point between "
-                    f"{old_pid} and {new_pid}"
-                ),
-                "old_path_id": old_pid,
-                "new_path_id": new_pid,
-            }
-        )
-        results.append(
-            {
-                "goal_id": f"G{goal_counter[0]:04d}",
-                "old_path_id": old_pid,
-                "new_path_id": new_pid,
-                "observed_difference": diff,
-                "solver_status": "NOT_SOLVED",
-                "no_correspondence": True,
-                "generation_source": "JOINT_SMT",
-                "fault_category": None,
-                "shared_inputs": {},
-                "setup_hints": [],
-                "injection_point": None,
-                "fault_plan": None,
-                "cutoffs": old_cutoffs + new_cutoffs,
-            }
-        )
-        return results
 
     # Build Z3 environment and translate PC_0 and PC_1 once for this path pair
     env = Z3ContextEnv()
@@ -608,6 +557,8 @@ def _solve_path_pair(
         diagnostics.append(
             {
                 "code": "CONSERVATIVE_UNKNOWN_EXPR",
+                "old_path_id": old_pid,
+                "new_path_id": new_pid,
                 "message": (
                     f"Path pair ({old_pid}, {new_pid}) contains unknown/unsupported AST nodes; "
                     "SAT will be downgraded conservatively to UNKNOWN."
@@ -686,15 +637,9 @@ def _solve_path_pair(
                 setup_hints = _extract_setup_hints(
                     shared_inputs, used_old_bindings, used_new_bindings, fault_plan
                 )
-                goal_counter[0] += 1
                 results.append(
                     {
-                        "goal_id": f"G{goal_counter[0]:04d}",
-                        "old_path_id": old_pid,
-                        "new_path_id": new_pid,
-                        "observed_difference": diff,
                         "solver_status": "SAT",
-                        "generation_source": "JOINT_SMT",
                         "fault_category": fault_category_for(
                             fault.fault_type, fault.status_code
                         ),
@@ -702,7 +647,6 @@ def _solve_path_pair(
                         "setup_hints": setup_hints,
                         "injection_point": point.to_contract_dict(),
                         "fault_plan": fault_plan,
-                        "cutoffs": old_cutoffs + new_cutoffs,
                     }
                 )
                 found_sat = True
@@ -731,7 +675,6 @@ def _solve_path_pair(
                     best_non_sat_fault = fault
 
     if not found_sat:
-        goal_counter[0] += 1
         final_status = best_non_sat_status or "UNSAT"
         f_cat = (
             fault_category_for(best_non_sat_fault.fault_type, best_non_sat_fault.status_code)
@@ -740,12 +683,7 @@ def _solve_path_pair(
         )
         results.append(
             {
-                "goal_id": f"G{goal_counter[0]:04d}",
-                "old_path_id": old_pid,
-                "new_path_id": new_pid,
-                "observed_difference": diff,
                 "solver_status": final_status,
-                "generation_source": "JOINT_SMT",
                 "fault_category": f_cat,
                 "shared_inputs": {},
                 "setup_hints": [],
@@ -753,7 +691,6 @@ def _solve_path_pair(
                 if best_non_sat_point
                 else None,
                 "fault_plan": None,
-                "cutoffs": old_cutoffs + new_cutoffs,
             }
         )
 
@@ -771,6 +708,109 @@ def _filter_fault_entries(
     exact = [e for e in entries if e.name == target or e.name == hook_symbol]
     # Keep all side fault entries if the hook symbol is one of multiple correlated outcomes
     return exact if exact and len(entries) == 1 else entries
+
+
+class _Path:
+    """Keep raw IDs for output. Only content keys may be shared across anchors."""
+
+    def __init__(self, path):
+        self.raw = path
+        self.effects = path.get("observed_effects") or []
+        self.hooks = path.get("injection_hooks") or []
+        self.effect_key = sha256_json(self.effects)
+        self.hook_key = sha256_json(self.hooks)
+
+    @cached_property
+    def solve_key(self):
+        # Includes symbols, constraints, feasibility, ordered hooks/effects and
+        # trace provenance. Only compute this for paths that reach the solver.
+        return sha256_json({k: v for k, v in self.raw.items() if k != "path_id"})
+
+
+class _Pairing:
+    """Share work only within a batch with one snapshot, fault catalog and budget."""
+
+    def __init__(self, state_index, bounds, diagnostics, include_reserved_faults):
+        self.state_index = state_index
+        self.bounds = bounds
+        self.diagnostics = diagnostics
+        self.include_reserved = include_reserved_faults
+        self.diffs = {}
+        self.alignments = {}
+        self.solutions = {}
+        self.stats = Counter(path_pairs=0, effect_comparisons=0, same_effect_pairs=0,
+                             single_side_infeasible_pairs=0, alignment_checks=0,
+                             aligned_pairs=0, solver_runs=0, solver_cache_hits=0)
+
+    @staticmethod
+    def _remember(cache, key, value):
+        # Bound auxiliary memory even when every pair has a different signature.
+        if len(cache) >= 4096:
+            cache.clear()
+        cache[key] = value
+
+    def _solve(self, old, new, points):
+        self.stats["aligned_pairs"] += 1
+        key = (old.solve_key, new.solve_key)
+        if key in self.solutions:
+            self.stats["solver_cache_hits"] += 1
+            return deepcopy(self.solutions[key])
+        self.stats["solver_runs"] += 1
+        before = len(self.diagnostics)
+        results = _solve_aligned_pair(
+            old.raw, new.raw, points, self.state_index, self.bounds, self.diagnostics,
+            include_reserved_faults=self.include_reserved,
+        )
+        # Diagnostics can name particular paths. Never replay a timeout, an
+        # incomplete result or another path's diagnostic from a cache.
+        if len(self.diagnostics) == before and all(
+            g["solver_status"] in ("SAT", "UNSAT") for g in results
+        ):
+            self._remember(self.solutions, key, deepcopy(results))
+        return results
+
+    def evaluate(self, old: _Path, new: _Path, goal_counter: list[int]):
+        self.stats["path_pairs"] += 1
+        key = (old.effect_key, new.effect_key)
+        if key not in self.diffs:
+            self.stats["effect_comparisons"] += 1
+            self._remember(self.diffs, key, compare_observed_effects(old.effects, new.effects))
+        diff = self.diffs[key]
+        if diff is None:
+            self.stats["same_effect_pairs"] += 1
+            return []
+
+        old_pid = str(old.raw.get("path_id", "old_unknown"))
+        new_pid = str(new.raw.get("path_id", "new_unknown"))
+        if old.raw.get("feasibility") == "INFEASIBLE" or new.raw.get("feasibility") == "INFEASIBLE":
+            self.stats["single_side_infeasible_pairs"] += 1
+            results = [dict(solver_status="UNSAT", fault_category=None, shared_inputs={},
+                            setup_hints=[], injection_point=None, fault_plan=None)]
+        else:
+            key = (old.hook_key, new.hook_key)
+            if key not in self.alignments:
+                self.stats["alignment_checks"] += 1
+                self._remember(self.alignments, key, classify_injection_points(
+                    old.hooks, new.hooks, max_sends=self.bounds["max_sends"],
+                ))
+            points, reason = self.alignments[key]
+            if points:
+                results = self._solve(old, new, points)
+            else:
+                self.diagnostics.append(dict(
+                    code="NO_CORRESPONDENCE", reason=reason, old_path_id=old_pid, new_path_id=new_pid,
+                    message=f"No common injection point for {old_pid} and {new_pid} ({reason})",
+                ))
+                results = [dict(solver_status="NOT_SOLVED", no_correspondence=True,
+                                no_correspondence_reason=reason, fault_category=None,
+                                shared_inputs={}, setup_hints=[], injection_point=None, fault_plan=None)]
+
+        for row in results:
+            goal_counter[0] += 1
+            row.update(goal_id=f"G{goal_counter[0]:04d}", old_path_id=old_pid, new_path_id=new_pid,
+                       generation_source="JOINT_SMT", observed_difference=deepcopy(diff),
+                       cutoffs=list(old.raw.get("cutoffs") or []) + list(new.raw.get("cutoffs") or []))
+        return results
 
 
 def generate_fallback_enum_goals(
@@ -861,14 +901,14 @@ def compute_summary(goals: list[dict[str, Any]]) -> dict[str, Any]:
 
     sat_executed = 0
     sat_exec_failed = 0
-    no_correspondence_count = 0
+    no_correspondence_reasons = Counter(dict.fromkeys(NO_CORRESPONDENCE_REASONS, 0))
     failure_attributions: dict[str, int] = {}
     failure_attribution_goal_ids: dict[str, list[str]] = {}
     executed_goal_ids: list[str] = []
 
     for g in goals:
         if g.get("no_correspondence"):
-            no_correspondence_count += 1
+            no_correspondence_reasons[g.get("no_correspondence_reason") or "UNSPECIFIED"] += 1
         st = g.get("solver_status", "UNKNOWN")
         if st in by_status:
             by_status[st] += 1
@@ -910,7 +950,8 @@ def compute_summary(goals: list[dict[str, Any]]) -> dict[str, Any]:
         "unknown_count": by_status["UNKNOWN"],
         "timeout_count": by_status["TIMEOUT"],
         "not_solved_count": by_status["NOT_SOLVED"],
-        "no_correspondence_count": no_correspondence_count,
+        "no_correspondence_count": sum(no_correspondence_reasons.values()),
+        "no_correspondence_by_reason": dict(no_correspondence_reasons),
         "joint_smt_count": by_source["JOINT_SMT"],
         "fallback_enum_count": by_source["FALLBACK_ENUM"],
         "by_fault_category": by_category,
@@ -954,48 +995,42 @@ def solve_path_summaries(
     new_anchors = list((sides.get("new") or {}).get("anchors") or [])
 
     anchor_pairs, unmatched_anchors = _pair_anchors(old_anchors, new_anchors)
+    pairing = _Pairing(state_index, bounds, diagnostics, include_reserved_faults)
+    # The same anchor object may participate in many matches. Its external
+    # anchor_id is not a unique dictionary key across versions.
+    prepared = {
+        id(a): [_Path(p) for p in (a.get("paths") or [])[:bounds["max_paths_per_anchor"]]]
+        for a in old_anchors + new_anchors
+    }
     fallback_seen: set[tuple[str, int, str, str, int | None]] = set()
 
     for old_anchor, new_anchor in anchor_pairs:
-        old_paths = list(old_anchor.get("paths") or [])[: bounds["max_paths_per_anchor"]]
-        new_paths = list(new_anchor.get("paths") or [])[: bounds["max_paths_per_anchor"]]
+        old_paths, new_paths = prepared[id(old_anchor)], prepared[id(new_anchor)]
+        if not enable_fallback_enum and (not old_paths or not new_paths):
+            continue
         pair_goals_before = len(goals)
 
         for op in old_paths:
             for np in new_paths:
-                diff = compare_observed_effects(
-                    list(op.get("observed_effects") or []),
-                    list(np.get("observed_effects") or []),
-                )
-                if diff is None:
-                    continue
-                pair_goals = _solve_path_pair(
-                    op,
-                    np,
-                    diff,
-                    state_index,
-                    bounds,
-                    goal_counter,
-                    diagnostics,
-                    include_reserved_faults=include_reserved_faults,
-                )
-                goals.extend(pair_goals)
+                goals.extend(pairing.evaluate(op, np, goal_counter))
 
         # Check if we need controlled slice-level fallback enumeration
+        if not enable_fallback_enum:
+            continue
         pair_goals_slice = goals[pair_goals_before:]
         has_sat = any(g.get("solver_status") == "SAT" for g in pair_goals_slice)
         statuses = {
             str(old_anchor.get("exploration_status", "")),
             str(new_anchor.get("exploration_status", "")),
         }
-        if enable_fallback_enum and not has_sat and (statuses & {"UNSUPPORTED", "FAILED", "PARTIAL_BOUNDED"}):
+        if not has_sat and (statuses & {"UNSUPPORTED", "FAILED", "PARTIAL_BOUNDED"}):
             stage_cands = list(old_anchor.get("stage_candidates") or []) + list(
                 new_anchor.get("stage_candidates") or []
             )
             fb_goals = generate_fallback_enum_goals(
                 stage_cands,
-                old_path_id=old_paths[0].get("path_id") if old_paths else None,
-                new_path_id=new_paths[0].get("path_id") if new_paths else None,
+                old_path_id=old_paths[0].raw.get("path_id") if old_paths else None,
+                new_path_id=new_paths[0].raw.get("path_id") if new_paths else None,
                 reason=f"ANCHOR_STATUS:{','.join(sorted(statuses))}",
                 goal_counter=goal_counter,
                 global_seen=fallback_seen,
@@ -1034,6 +1069,7 @@ def solve_path_summaries(
         "old_version": path_summaries.get("old_version", {}),
         "new_version": path_summaries.get("new_version", {}),
         "path_summaries_sha256": sha256_json(path_summaries),
+        "pairing": {"anchor_pairs": len(anchor_pairs), **pairing.stats},
         "runtime_states_sha256": sha256_json(runtime_states) if runtime_states else None,
         "bounds": bounds,
         "goals": goals,
