@@ -20,7 +20,7 @@ B 侧符号执行模块位于 `work/m2/src/cn/wu/m2/sym/`、`work/m2/symexec/` �
 
 ## 常用命令（从仓库根目录执行）
 
-运行 M2 全部自动化测试。AB1 的 95 项测试包含 14 项[契约测试](tests/test_ab1_contract.py)，B5–B8 增加 16 项[路径与异常测试](tests/test_b_phase2.py)，A4 增加 14 项[配对测试](tests/test_a4_pairing.py)，共 125 项。先按项目说明准备 JDK、依赖和 Z3，并构建 Harness，避免实机用例被跳过。两组历史提交的独立回放见 [B 侧复验说明](B-GUIDE.md#phase2)。
+运行 M2 全部自动化测试。AB1 的 95 项测试包含 14 项[契约测试](tests/test_ab1_contract.py)，B5–B8 增加 16 项[路径与异常测试](tests/test_b_phase2.py)，A4 增加 14 项[配对测试](tests/test_a4_pairing.py)，A5 增加 15 项[采样与状态绑定测试](tests/test_a5_capture.py)，共 140 项。先按项目说明准备 JDK、依赖和 Z3，并构建 Harness，避免实机用例被跳过。两组历史提交的独立回放见 [B 侧复验说明](B-GUIDE.md#phase2)。
 
 ```powershell
 python -m unittest discover -s work/m2/tests -p 'test_*.py' -v
@@ -34,6 +34,10 @@ python work/m2/solve_paths.py `
   --runtime-states work/m2/fixtures/runtime_states_min.json `
   --out work/m2/out/test_goals_fixture.json
 ```
+
+## A5 运行态采样
+
+改动 [Agent](../harness/instrumentation/src/cn/wu/agent/StageAgent.java) 后先在仓库根目录执行 `python work/harness/python/build.py`。历史 C1 使用[采样白名单](../harness/hooks/okhttp-history.states)和[分方法的采样上下文](fixtures/okhttp_history_model.json)。正常 200 和单独 408 对照分别保存。[复验报告](../../docs/evidence/m2/a5-capture.md)提供命令和计数口径，[核对脚本](tests/verify_a5.py)检查旧、新快照、两条 B5 路径、计划键及代表目标回放。
 
 ## A4 路径配对
 

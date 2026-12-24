@@ -66,11 +66,15 @@ def verify_versions(analysis, runtime, jars):
 def capture_bindings(runtime, side, context):
     if not runtime or not context:
         return []
-    return [dict(b, coordinate=f'{row["logical"]}/{row["attempt"]}/{row["stage"]}')
+    return [dict(b, coordinate=f'{row["logical"]}/{row["attempt"]}/{row["stage"]}',
+                 capture_location=row.get("capture_location"))
             for row in runtime["states"] if row["side"] == side.upper()
+            and type(row.get("attempt")) is int and type(context.get("attempt")) is int
             and all(row[k] == context[k] for k in ("logical", "attempt", "stage"))
-            and ("capture_location" not in context or context["capture_location"] == row["capture_location"])
-            for b in row["bindings"]]
+            and ("capture_location" not in context or context["capture_location"] == row.get("capture_location"))
+            for b in row["bindings"]
+            if not context.get("capture_location") or b.get("origin") == (
+                "ARG_FIELD" if b["field_name"].startswith("@parameter") else "THIS_FIELD")]
 
 
 def jdk(tool):

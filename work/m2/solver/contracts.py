@@ -144,11 +144,14 @@ def validate_runtime_states(doc: dict[str, Any]) -> list[str]:
             for k in ("logical", "stage"):
                 if not isinstance(rec.get(k), str) or not rec[k]:
                     errors.append(f"states[{idx}].{k} must be a non-empty string")
-            if not isinstance(rec.get("attempt"), int):
-                errors.append(f"states[{idx}].attempt must be an int")
+            if type(rec.get("attempt")) is not int or rec["attempt"] < 0:
+                errors.append(f"states[{idx}].attempt must be a non-negative int")
             loc = rec.get("capture_location")
             if not isinstance(loc, dict):
                 errors.append(f"states[{idx}].capture_location must be an object")
+            elif doc.get("source") == "AGENT_CAPTURE" and not all(
+                    isinstance(loc.get(k), str) and loc[k] for k in ("class_name", "method_name", "descriptor")):
+                errors.append(f"states[{idx}].capture_location must include class, method and descriptor")
             bindings = rec.get("bindings")
             if not isinstance(bindings, list):
                 errors.append(f"states[{idx}].bindings must be a list")

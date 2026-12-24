@@ -202,56 +202,41 @@ def compare_observed_effects(
     return None
 
 
-def _index_runtime_states(
-    runtime_states: dict[str, Any] | None,
-) -> dict[tuple[str, str], list[dict[str, Any]]]:
-    """Index runtime_states bindings by (side, stage) and (side, '*')."""
-    index: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    if not runtime_states:
-        return index
-    for rec in runtime_states.get("states", []):
-        side = str(rec.get("side", "")).upper()
-        stage = str(rec.get("stage", ""))
-        bindings = rec.get("bindings", [])
-        if not side or not isinstance(bindings, list):
+StateIndex = dict[tuple[str, str, int, str], list[dict[str, Any]]]
+
+
+def _index_runtime_states(runtime_states: dict[str, Any] | None) -> StateIndex:
+    """Never pool different logical requests, retries, stages, or sides."""
+    index: StateIndex = {}
+    for row in (runtime_states or {}).get("states", []):
+        if type(row.get("attempt")) is not int or row["attempt"] < 0:
             continue
-        index.setdefault((side, stage), []).extend(bindings)
-        index.setdefault((side, "*"), []).extend(bindings)
+        key = (row["side"], row["logical"], row["attempt"], row["stage"])
+        index.setdefault(key, []).extend(
+            dict(b, capture_location=row.get("capture_location")) for b in row["bindings"]
+        )
     return index
 
 
-def _find_matching_binding(
-    sym_entry: SymbolEntry,
-    side: str,
-    stage: str | None,
-    state_index: dict[tuple[str, str], list[dict[str, Any]]],
-) -> dict[str, Any] | None:
-    """Match a STATE symbol to a captured runtime binding on the same version side."""
-    candidates: list[dict[str, Any]] = []
-    if stage:
-        candidates.extend(state_index.get((side, stage), []))
-    candidates.extend(state_index.get((side, "*"), []))
-    if not candidates:
-        return None
-
-    origin_text = sym_entry.origin or ""
-    raw_name = sym_entry.name.split("__", 1)[-1]
-    for b in candidates:
-        fname = str(b.get("field_name", ""))
-        if not fname:
+def _send_bindings(index: StateIndex, side: str, point: AlignedInjectionPoint, field: str):
+    # Legacy C1 fixtures declare bare fields relative to sendRequest. New B
+    # summaries already carry coordinate-qualified STATE predicates in the PC.
+    key = (side, point.logical, point.attempt, "SEND_REQ")
+    hits = []
+    for b in index.get(key, ()):
+        site = b.get("capture_location") or {}
+        if (site.get("method_name") != "sendRequest" or site.get("descriptor") != "()V"
+                or b.get("field_name") != field or b.get("origin") != "THIS_FIELD"
+                or b.get("observation_only")):
             continue
-        if (
-            fname == origin_text
-            or origin_text.endswith("." + fname)
-            or fname.endswith("." + raw_name)
-            or fname == raw_name
-            or (
-                raw_name.lower().replace("_", "")
-                == fname.rsplit(".", 1)[-1].lower().replace("_", "")
-            )
-        ):
-            return b
-    return None
+        if field in ("client.retryOnConnectionFailure", "client.readTimeout", "userRequest.method"):
+            owner = "Request" if field == "userRequest.method" else "OkHttpClient"
+            if not any(site.get("class_name") == pkg + ".internal.http.HttpEngine"
+                       and b.get("owner_class") == pkg + "." + owner
+                       for pkg in ("com.squareup.okhttp", "okhttp3")):
+                continue
+        hits.append(b)
+    return hits
 
 
 def _ground_state_symbol_z3(
@@ -385,19 +370,18 @@ def _is_timeout_symbol(entry: SymbolEntry) -> bool:
     return entry.sort in ("BV32", "BV64") and ("read_timeout" in low or "readtimeout" in low)
 
 
-def _captured_read_timeout_ms(
-    state_index: dict[tuple[str, str], list[dict[str, Any]]],
-) -> int | None:
-    """Return max positive captured client.readTimeout (ms) across sides if available."""
-    vals: list[int] = []
+def _captured_read_timeout_ms(state_index: StateIndex, point: AlignedInjectionPoint) -> int | None:
+    """Use a common bound only with one valid, positive observation per side."""
+    vals = []
     for side in ("OLD", "NEW"):
-        for b in state_index.get((side, "*"), []):
-            fname = str(b.get("field_name", "")).lower()
-            if ("readtimeout" in fname or "read_timeout" in fname) and b.get("value_kind") in ("INT", "LONG"):
-                v = b.get("value")
-                if isinstance(v, int) and v > 0:
-                    vals.append(v)
-    return max(vals) if vals else None
+        hits = _send_bindings(state_index, side, point, "client.readTimeout")
+        if len(hits) != 1 or hits[0].get("value_kind") not in ("INT", "LONG"):
+            return None
+        value = hits[0].get("value")
+        if type(value) is not int or value <= 0:
+            return None
+        vals.append(value)
+    return max(vals)
 
 
 def _refine_compact_withhold_model(
@@ -454,7 +438,7 @@ def _solve_aligned_pair(
     old_path: dict[str, Any],
     new_path: dict[str, Any],
     aligned_points: list[AlignedInjectionPoint],
-    state_index: dict[tuple[str, str], list[dict[str, Any]]],
+    state_index: StateIndex,
     bounds: dict[str, int],
     diagnostics: list[dict[str, Any]],
     *,
@@ -503,7 +487,9 @@ def _solve_aligned_pair(
             elif role == "FAULT_OUTCOME":
                 f_list.append(entry)
             elif role == "STATE":
-                s_list.append(entry)
+                field = sym.get("field_path")
+                if not (field and origin.startswith(field + "@")):
+                    s_list.append(entry)
                 if _is_timeout_symbol(entry):
                     t_list.append(entry)
 
@@ -520,33 +506,7 @@ def _solve_aligned_pair(
             unknown_nodes.extend(tr.unknown_nodes)
             unsupported_ops.extend(tr.unsupported_ops)
 
-    # Ground STATE symbols from runtime_states.json (strictly per-side)
-    stage_hint = aligned_points[0].stage.split("/")[0] if aligned_points else None
-    used_old_bindings: list[dict[str, Any]] = []
-    used_new_bindings: list[dict[str, Any]] = []
-
-    for side_label, s_entries, used_bindings in (
-        ("OLD", old_state_entries, used_old_bindings),
-        ("NEW", new_state_entries, used_new_bindings),
-    ):
-        for s_entry in s_entries:
-            binding = _find_matching_binding(s_entry, side_label, stage_hint, state_index)
-            if binding is not None:
-                used_bindings.append(binding)
-                g_cons, warn = _ground_state_symbol_z3(env, s_entry, binding)
-                base_constraints.extend(g_cons)
-                if warn:
-                    diagnostics.append(
-                        {
-                            "code": "RUNTIME_STATE_UNKNOWN",
-                            "message": warn,
-                            "side": side_label,
-                            "old_path_id": old_pid,
-                            "new_path_id": new_pid,
-                        }
-                    )
-
-    has_conservative_unknown = bool(
+    path_unknown = bool(
         unknown_nodes
         or unsupported_ops
         or old_path.get("feasibility") == "UNKNOWN"
@@ -598,13 +558,44 @@ def _solve_aligned_pair(
         # Scope fault entries to the hook's declared symbol if specified, else all side FAULT_OUTCOME symbols
         o_f_entries = _filter_fault_entries(old_fault_entries, point.old_fault_symbol, "old__")
         n_f_entries = _filter_fault_entries(new_fault_entries, point.new_fault_symbol, "new__")
-        captured_rt = _captured_read_timeout_ms(state_index)
+        has_conservative_unknown = path_unknown
+        used_old_bindings, used_new_bindings = [], []
+        point_constraints = []
+        for side, entries, used in (("OLD", old_state_entries, used_old_bindings),
+                                    ("NEW", new_state_entries, used_new_bindings)):
+            for entry in entries:
+                hits = _send_bindings(state_index, side, point, entry.origin)
+                if len(hits) == 1:
+                    constraints, warning = _ground_state_symbol_z3(env, entry, hits[0])
+                    if constraints and not warning:
+                        used.append(hits[0])
+                        point_constraints.extend(constraints)
+                        continue
+                    code = "RUNTIME_STATE_UNKNOWN"
+                else:
+                    code = "STATE_AMBIGUOUS" if hits else "STATE_MISSING"
+                has_conservative_unknown = True
+                diagnostics.append(dict(code=code, side=side, logical=point.logical,
+                                        attempt=point.attempt, stage="SEND_REQ",
+                                        field_name=entry.origin, old_path_id=old_pid, new_path_id=new_pid,
+                                        message=f"No unique usable sendRequest binding for {entry.origin}"))
+        captured_rt = _captured_read_timeout_ms(state_index, point)
         all_timeout_entries = list(
             {e.name: e for e in (old_timeout_entries + new_timeout_entries)}.values()
         )
 
         for fault in fault_cands:
+            uncertain = has_conservative_unknown
+            if (fault.fault_type == "withhold_response" and captured_rt is None
+                    and not (old_timeout_entries and new_timeout_entries)
+                    and any(key[3] == "SEND_REQ" for key in state_index)):
+                uncertain = True
+                diagnostics.append(dict(code="STATE_TIMEOUT_UNRESOLVED", logical=point.logical,
+                                        attempt=point.attempt, stage="SEND_REQ", field_name="client.readTimeout",
+                                        old_path_id=old_pid, new_path_id=new_pid,
+                                        message="Expected one positive send timeout on each side"))
             solver.push()
+            solver.add(*point_constraints)
             r0 = build_fault_relation_z3(
                 env, fault, o_f_entries, old_timeout_entries, captured_read_timeout_ms=captured_rt
             )
@@ -617,12 +608,12 @@ def _solve_aligned_pair(
             check_res = solver.check()
             if check_res == z3.sat:
                 model = solver.model()
-                if not has_conservative_unknown:
+                if not uncertain:
                     model = _refine_compact_withhold_model(
                         solver, fault, all_timeout_entries, captured_rt, model
                     )
                 solver.pop()
-                if has_conservative_unknown:
+                if uncertain:
                     if best_non_sat_status != "TIMEOUT":
                         best_non_sat_status = "UNKNOWN"
                         best_non_sat_point = point

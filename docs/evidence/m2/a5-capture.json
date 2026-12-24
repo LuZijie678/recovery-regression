@@ -1,0 +1,420 @@
+{
+  "before": {
+    "histories": {
+      "introduce": {
+        "model_sha256": "6f98160363522fe919087d9c8c7f0fc1125ff90c5ec9dff4a21bcace1fc0db0f",
+        "snapshot_sha256": "eb19d7b5b994c62af9c3f0a39fd92f971e663ee3d9d7525158a018a615d0b793",
+        "snapshots": 4,
+        "plan_key": "f1f255cb04f565aaae260818764548669e3d4a0c5798c952e1cf25d682320f2e",
+        "counts": {
+          "sat_count": 4,
+          "unsat_count": 36,
+          "no_correspondence_count": 33670,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3
+        },
+        "executed": "G20102",
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 1,
+            "new": 2
+          },
+          "actual": {
+            "old": 1,
+            "new": 2
+          },
+          "reason": "exact_match"
+        },
+        "feasible_traces_sha256": "4cf43d85586609432418c9e6cb62ea62f5ea6649a9ec949aa0ab7d39eab69b34"
+      },
+      "fix": {
+        "model_sha256": "6f98160363522fe919087d9c8c7f0fc1125ff90c5ec9dff4a21bcace1fc0db0f",
+        "snapshot_sha256": "faa45ef1307d2311bff2cfa3c77ea9327dc5802318c4f89fa8ef9878ed2e66dd",
+        "snapshots": 4,
+        "plan_key": "72fea4f157a246f4e73f97095737866963e256e7e2e8e9cca3e33c2774b085b6",
+        "counts": {
+          "sat_count": 4,
+          "unsat_count": 88,
+          "no_correspondence_count": 51111,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3
+        },
+        "executed": "G35292",
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 2,
+            "new": 1
+          },
+          "actual": {
+            "old": 2,
+            "new": 1
+          },
+          "reason": "exact_match"
+        },
+        "feasible_traces_sha256": "9ad950c9eb72e1a51c5112104b73cf2e9bb44611fbd9c014b07b90a56cfb333e"
+      }
+    },
+    "audit": {
+      "path_counts": {
+        "introduce": {
+          "UNKNOWN": 776,
+          "FEASIBLE": 22
+        },
+        "fix": {
+          "UNKNOWN": 510,
+          "FEASIBLE": 29
+        }
+      },
+      "primary": {
+        "UNBOUND_PARAMETER": 855,
+        "STATE_MISSING": 431
+      },
+      "unique_gaps": 417,
+      "unique_by_code": {
+        "STATE_MISSING": 155,
+        "UNBOUND_PARAMETER": 68,
+        "UNKNOWN_CALL": 194
+      },
+      "driver_inputs": [],
+      "hooks": {
+        "without_hook": 1286,
+        "sends_without_hook": 312,
+        "with_hook": 51,
+        "possible_retry_without_hook": 34,
+        "MISSING_GUARD_OR_TRACE": 34
+      },
+      "hook_errors": []
+    }
+  },
+  "control": {
+    "histories": {
+      "introduce": {
+        "model_sha256": "b6dbd5a72a323dc1309903b487d940900a31add2e31565e7db17a33a474bd22d",
+        "snapshot_sha256": "eb19d7b5b994c62af9c3f0a39fd92f971e663ee3d9d7525158a018a615d0b793",
+        "snapshots": 4,
+        "plan_key": "f1f255cb04f565aaae260818764548669e3d4a0c5798c952e1cf25d682320f2e",
+        "counts": {
+          "sat_count": 4,
+          "unsat_count": 36,
+          "no_correspondence_count": 36955,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3
+        },
+        "executed": "G22769",
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 1,
+            "new": 2
+          },
+          "actual": {
+            "old": 1,
+            "new": 2
+          },
+          "reason": "exact_match"
+        },
+        "feasible_traces_sha256": "4cf43d85586609432418c9e6cb62ea62f5ea6649a9ec949aa0ab7d39eab69b34"
+      },
+      "fix": {
+        "model_sha256": "b6dbd5a72a323dc1309903b487d940900a31add2e31565e7db17a33a474bd22d",
+        "snapshot_sha256": "faa45ef1307d2311bff2cfa3c77ea9327dc5802318c4f89fa8ef9878ed2e66dd",
+        "snapshots": 4,
+        "plan_key": "72fea4f157a246f4e73f97095737866963e256e7e2e8e9cca3e33c2774b085b6",
+        "counts": {
+          "sat_count": 4,
+          "unsat_count": 88,
+          "no_correspondence_count": 55066,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3
+        },
+        "executed": "G38690",
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 2,
+            "new": 1
+          },
+          "actual": {
+            "old": 2,
+            "new": 1
+          },
+          "reason": "exact_match"
+        },
+        "feasible_traces_sha256": "9ad950c9eb72e1a51c5112104b73cf2e9bb44611fbd9c014b07b90a56cfb333e"
+      }
+    },
+    "audit": {
+      "path_counts": {
+        "introduce": {
+          "UNKNOWN": 798,
+          "FEASIBLE": 22
+        },
+        "fix": {
+          "UNKNOWN": 532,
+          "FEASIBLE": 29
+        }
+      },
+      "primary": {
+        "UNBOUND_PARAMETER": 855,
+        "STATE_MISSING": 475
+      },
+      "unique_gaps": 426,
+      "unique_by_code": {
+        "STATE_MISSING": 162,
+        "UNBOUND_PARAMETER": 68,
+        "UNKNOWN_CALL": 196
+      },
+      "driver_inputs": [],
+      "hooks": {
+        "without_hook": 1330,
+        "sends_without_hook": 312,
+        "with_hook": 51,
+        "possible_retry_without_hook": 34,
+        "MISSING_GUARD_OR_TRACE": 34
+      },
+      "hook_errors": []
+    }
+  },
+  "after": {
+    "histories": {
+      "introduce": {
+        "model_sha256": "b6dbd5a72a323dc1309903b487d940900a31add2e31565e7db17a33a474bd22d",
+        "snapshot_sha256": "70f918bc60c5781d89edef668a0f192cf8929254a9baa5f62350cf9539689a4e",
+        "snapshots": 16,
+        "plan_key": "f1f255cb04f565aaae260818764548669e3d4a0c5798c952e1cf25d682320f2e",
+        "counts": {
+          "sat_count": 4,
+          "unsat_count": 36,
+          "no_correspondence_count": 33520,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3
+        },
+        "executed": "G20032",
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 1,
+            "new": 2
+          },
+          "actual": {
+            "old": 1,
+            "new": 2
+          },
+          "reason": "exact_match"
+        },
+        "feasible_traces_sha256": "4cf43d85586609432418c9e6cb62ea62f5ea6649a9ec949aa0ab7d39eab69b34",
+        "bindings": 148,
+        "diagnostics": {
+          "FIELD_CAPTURE_UNKNOWN": 4,
+          "STATE_LOCATION_UNOBSERVED": 4,
+          "STATE_SOURCE_CHANGED": 6
+        },
+        "checks_per_side": {
+          "old": {
+            "caller": "okhttp3.Call",
+            "endOfInput": "()V",
+            "post": true,
+            "forWebSocket": false,
+            "response_observed": 200,
+            "stream_state": 5,
+            "read_timeout_ms": 250
+          },
+          "new": {
+            "caller": "okhttp3.Call",
+            "endOfInput": "(Z)V",
+            "post": true,
+            "forWebSocket": false,
+            "response_observed": 200,
+            "stream_state": 5,
+            "read_timeout_ms": 250
+          }
+        },
+        "versions": {
+          "old": "00c9db7859ed4edac380b25c3be61afd9ece0e5d",
+          "new": "3b44fa37675c1d68298283ae4b8b45cd5771888d"
+        },
+        "m1_sha256": "a4e5a13a58d2184143c10113ab0e75c075320020c0b805fc7a7c3f6ef62d441a",
+        "bounds": {
+          "max_sends": 3,
+          "max_call_depth": 4,
+          "max_paths_per_anchor": 8,
+          "smt_timeout_ms": 2000,
+          "max_visits": 4,
+          "max_path_steps": 160,
+          "max_steps_per_method": 3000,
+          "max_terminal_paths": 200
+        },
+        "fault_plan": {
+          "fault_type": "withhold_response",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "delay_ms": 1000
+        },
+        "point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        }
+      },
+      "fix": {
+        "model_sha256": "b6dbd5a72a323dc1309903b487d940900a31add2e31565e7db17a33a474bd22d",
+        "snapshot_sha256": "c6753b58b81058190264928f57bbf68d7545edf8ec1838fd88ceec96af49bb2f",
+        "snapshots": 16,
+        "plan_key": "72fea4f157a246f4e73f97095737866963e256e7e2e8e9cca3e33c2774b085b6",
+        "counts": {
+          "sat_count": 4,
+          "unsat_count": 88,
+          "no_correspondence_count": 50842,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3
+        },
+        "executed": "G35147",
+        "comparison": {
+          "category": "RETRY_COUNT",
+          "target": "server_requests",
+          "unit": "additional_sends",
+          "expected": {
+            "old": 2,
+            "new": 1
+          },
+          "actual": {
+            "old": 2,
+            "new": 1
+          },
+          "reason": "exact_match"
+        },
+        "feasible_traces_sha256": "9ad950c9eb72e1a51c5112104b73cf2e9bb44611fbd9c014b07b90a56cfb333e",
+        "bindings": 148,
+        "diagnostics": {
+          "FIELD_CAPTURE_UNKNOWN": 4,
+          "STATE_LOCATION_UNOBSERVED": 4
+        },
+        "checks_per_side": {
+          "old": {
+            "caller": "okhttp3.RealCall",
+            "endOfInput": "(Z)V",
+            "post": true,
+            "forWebSocket": false,
+            "response_observed": 200,
+            "stream_state": 5,
+            "read_timeout_ms": 250
+          },
+          "new": {
+            "caller": "okhttp3.RealCall",
+            "endOfInput": "(Z)V",
+            "post": true,
+            "forWebSocket": false,
+            "response_observed": 200,
+            "stream_state": 5,
+            "read_timeout_ms": 250
+          }
+        },
+        "versions": {
+          "old": "c9ad163e92fe252f23b743d694f68967a29eae7c",
+          "new": "51e4e39842596ece3d0d2c327911a7702607cb3e"
+        },
+        "m1_sha256": "205fef4bd2ac7a484e92fded458f79ab8750af10258439ec301242791b0cd65f",
+        "bounds": {
+          "max_sends": 3,
+          "max_call_depth": 4,
+          "max_paths_per_anchor": 8,
+          "smt_timeout_ms": 2000,
+          "max_visits": 4,
+          "max_path_steps": 160,
+          "max_steps_per_method": 3000,
+          "max_terminal_paths": 200
+        },
+        "fault_plan": {
+          "fault_type": "withhold_response",
+          "max_activations": 1,
+          "subsequent_response": 200,
+          "delay_ms": 1000
+        },
+        "point": {
+          "logical": "L1",
+          "attempt": 1,
+          "boundary": "after_request_body_read"
+        }
+      }
+    },
+    "audit": {
+      "path_counts": {
+        "introduce": {
+          "UNKNOWN": 770,
+          "FEASIBLE": 22
+        },
+        "fix": {
+          "UNKNOWN": 512,
+          "FEASIBLE": 29
+        }
+      },
+      "primary": {
+        "UNKNOWN_CALL": 272,
+        "UNBOUND_PARAMETER": 580,
+        "STATE_MISSING": 218,
+        "STATE_OBSERVATION_ONLY": 212
+      },
+      "unique_gaps": 359,
+      "unique_by_code": {
+        "UNKNOWN_CALL": 191,
+        "STATE_MISSING": 104,
+        "UNBOUND_PARAMETER": 64
+      },
+      "driver_inputs": [],
+      "hooks": {
+        "without_hook": 1282,
+        "sends_without_hook": 312,
+        "with_hook": 51
+      },
+      "hook_errors": []
+    }
+  },
+  "independent_408": {
+    "old": {
+      "sends": [
+        1,
+        2
+      ],
+      "response_codes": [
+        408,
+        200
+      ],
+      "same_connection_attempt": 1,
+      "compared": [
+        "host",
+        "port",
+        "scheme"
+      ],
+      "equal_values": true
+    },
+    "new": {
+      "sends": [
+        1,
+        2
+      ],
+      "response_codes": [
+        408,
+        200
+      ],
+      "same_connection_attempt": 1,
+      "compared": [
+        "host",
+        "port",
+        "scheme"
+      ],
+      "equal_values": true
+    }
+  }
+}

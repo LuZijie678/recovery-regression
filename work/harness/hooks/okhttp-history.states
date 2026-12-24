@@ -12,3 +12,41 @@ SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|bufferReque
 SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|callerWritesRequestBody
 SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|forWebSocket
 SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|priorResponse
+# A5: original request at send, before a response exists.
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|userRequest.url
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|userRequest.url.host
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|userRequest.url.port
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|userRequest.url.scheme
+SEND_REQ|okhttp3/internal/http/HttpEngine|sendRequest|()V|THIS_FIELD|bufferedRequestBody
+# Resolve the actual Call/RealCall owner from the version-specific LIB_CALL hook.
+LIB_CALL|@LIB_CALL|getResponse|(Lokhttp3/Request;Z)Lokhttp3/Response;|THIS_FIELD|client
+LIB_CALL|@LIB_CALL|getResponse|(Lokhttp3/Request;Z)Lokhttp3/Response;|THIS_FIELD|canceled
+LIB_CALL|@LIB_CALL|getResponse|(Lokhttp3/Request;Z)Lokhttp3/Response;|THIS_FIELD|originalRequest
+LIB_CALL|@LIB_CALL|getResponse|(Lokhttp3/Request;Z)Lokhttp3/Response;|ARG0_FIELD|@parameter0
+LIB_CALL|@LIB_CALL|getResponse|(Lokhttp3/Request;Z)Lokhttp3/Response;|ARG0_FIELD|@parameter0.body
+LIB_CALL|@LIB_CALL|getResponse|(Lokhttp3/Request;Z)Lokhttp3/Response;|ARG0_FIELD|@parameter0.method
+LIB_CALL|@LIB_CALL|getResponse|(Lokhttp3/Request;Z)Lokhttp3/Response;|ARG0_FIELD|@parameter0.url
+LIB_CALL|@LIB_CALL|getResponse|(Lokhttp3/Request;Z)Lokhttp3/Response;|ARG1_BOOL|@parameter1
+# Normal response evidence. Never substitute the normal code for a fault outcome.
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|userResponse
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|userResponse.code
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|userRequest
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|userRequest.method
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|client
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|streamAllocation
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|streamAllocation.connection
+FOLLOWUP|okhttp3/internal/http/HttpEngine|followUpRequest|()Lokhttp3/Request;|THIS_FIELD|streamAllocation.connection.route
+# Only reached with a follow-up. Keep the candidate URL separate from the original.
+FOLLOWUP|okhttp3/internal/http/HttpEngine|sameConnection|(Lokhttp3/HttpUrl;)Z|THIS_FIELD|userRequest
+FOLLOWUP|okhttp3/internal/http/HttpEngine|sameConnection|(Lokhttp3/HttpUrl;)Z|THIS_FIELD|userRequest.url
+FOLLOWUP|okhttp3/internal/http/HttpEngine|sameConnection|(Lokhttp3/HttpUrl;)Z|THIS_FIELD|userRequest.url.host
+FOLLOWUP|okhttp3/internal/http/HttpEngine|sameConnection|(Lokhttp3/HttpUrl;)Z|THIS_FIELD|userRequest.url.port
+FOLLOWUP|okhttp3/internal/http/HttpEngine|sameConnection|(Lokhttp3/HttpUrl;)Z|THIS_FIELD|userRequest.url.scheme
+FOLLOWUP|okhttp3/internal/http/HttpEngine|sameConnection|(Lokhttp3/HttpUrl;)Z|ARG0_FIELD|@parameter0
+FOLLOWUP|okhttp3/internal/http/HttpEngine|sameConnection|(Lokhttp3/HttpUrl;)Z|ARG0_FIELD|@parameter0.host
+FOLLOWUP|okhttp3/internal/http/HttpEngine|sameConnection|(Lokhttp3/HttpUrl;)Z|ARG0_FIELD|@parameter0.port
+FOLLOWUP|okhttp3/internal/http/HttpEngine|sameConnection|(Lokhttp3/HttpUrl;)Z|ARG0_FIELD|@parameter0.scheme
+# ()V in early Call, (Z)V in later versions. The agent records the actual descriptor.
+READ_RESP|okhttp3/internal/http/Http1xStream$AbstractSource|endOfInput|*|THIS_FIELD|this$0
+READ_RESP|okhttp3/internal/http/Http1xStream$AbstractSource|endOfInput|*|THIS_FIELD|this$0.state
+READ_RESP|okhttp3/internal/http/Http1xStream$AbstractSource|endOfInput|*|THIS_FIELD|timeout

@@ -110,10 +110,19 @@ class Machine:
             self.problem(s, "STATE_AMBIGUOUS" if hits else "STATE_MISSING", origin)
         else:
             b = hits[0]
+            if b.get("capture_location"):
+                s.symbols[name]["capture_location"] = b["capture_location"]
+                s.symbols[name]["owner_class"] = b.get("owner_class")
+                s.symbols[name]["binding_origin"] = b.get("origin")
             kind, v = b["value_kind"], b.get("value")
-            if kind == "NULL" and sort == "REF_NULLABLE":
+            if b.get("observation_only") or (origin == "userResponse.code"
+                                             and b["coordinate"].endswith("/FOLLOWUP")):
+                self.problem(s, "STATE_OBSERVATION_ONLY", origin)
+            elif kind == "NULL" and sort == "REF_NULLABLE":
                 s.constrain(dict(op="is_null", arg=sym))
             elif kind in ("NON_NULL_REF", "RUNTIME_TYPE") and sort == "REF_NULLABLE":
+                if b.get("capture_location") and v:
+                    s.symbols[name]["runtime_class"] = v
                 s.constrain(neg(dict(op="is_null", arg=sym)))
                 if kind == "RUNTIME_TYPE" and v in PARENT:
                     s.constrain(instance(sym, v))
@@ -135,6 +144,9 @@ class Machine:
         origin = spec.get("origin", f"{s.method}@parameter{i}")
         if not spec and i == 0 and "RECOVER_EXCEPTION" in self.stages.get(s.method, ()):
             role, origin = "FAULT_OUTCOME", "recover.arg0"
+        if role == "STATE" and origin.startswith("@parameter") and not self.captures:
+            # An unvisited method (e.g. sameConnection on 200) has no argument evidence.
+            role, origin = "INTERNAL", s.method + origin
         if role == "STATE":
             return self.state_field(s, origin, t, spec.get("owner_class"))
         if role not in ("INPUT", "INTERNAL", "FAULT_OUTCOME") or not sort_of(t):
@@ -412,6 +424,12 @@ class Machine:
             base = entry.get("field_path", entry["origin"])
             field = ("" if base == "this" else base + ".") + model["receiver_field"]
             owner = target.split("#")[0]
+            if "requires_receiver" in model:
+                # Interface getter verified for exactly one concrete implementation.
+                owner = model["requires_receiver"]
+                if (s.invalidated or entry.get("runtime_class") != owner
+                        or s.heap.get(base) != receiver):
+                    return None
         elif (target == "java.io.IOException#getCause()Ljava/lang/Throwable;"
               and model.get("summary") == "ssl_handshake_cause" and not s.invalidated
               and entry["role"] == "FAULT_OUTCOME"

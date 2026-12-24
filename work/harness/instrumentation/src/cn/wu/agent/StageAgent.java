@@ -19,6 +19,7 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 
 /**
  * 记录 agent：在方法入口/出口插静态调用，不改控制流、不加局部变量。
@@ -76,8 +77,21 @@ public final class StageAgent {
           if (s.isEmpty() || s.startsWith("#")) continue;
           String[] p = s.split("\\|");
           if (p.length < 6) continue;
+          // An alias such as @LIB_CALL resolves to one enter-hook owner in this JAR.
+          String owner = p[1].trim();
+          if (owner.startsWith("@")) {
+            Set<String> owners = new HashSet<>();
+            for (Hook h : hooks) {
+              if (h.mode.equals("enter") && h.stage.equals(owner.substring(1))) owners.add(h.owner);
+            }
+            if (owners.size() != 1) {
+              Recorder.internal("STATE_HOOK_MISSING", "unresolved owner " + owner + " for " + s);
+              continue;
+            }
+            owner = owners.iterator().next();
+          }
           stateSpecs.add(new StateSpec(
-              p[0].trim(), p[1].trim(), p[2].trim(), p[3].trim(), p[4].trim(), p[5].trim()));
+              p[0].trim(), owner, p[2].trim(), p[3].trim(), p[4].trim(), p[5].trim()));
         }
         Recorder.internal("STATE_SPEC_LOADED", "entries=" + stateSpecs.size());
       }
@@ -159,6 +173,7 @@ public final class StageAgent {
     private final String specs;
     private final boolean isStatic;
     private final boolean hasRefArg0;
+    private final boolean readArg1Bool;
 
     StateSnapshotAdapter(MethodVisitor mv, String stage, String ownerInternal,
                          String methodName, String desc, String specs, boolean isStatic) {
@@ -170,6 +185,9 @@ public final class StageAgent {
       this.specs = specs;
       this.isStatic = isStatic;
       this.hasRefArg0 = firstArgIsRef(desc);
+      Type[] args = Type.getArgumentTypes(desc);
+      this.readArg1Bool = specs.contains("ARG1_BOOL:@parameter1") && hasRefArg0
+          && args.length >= 2 && args[1].getSort() == Type.BOOLEAN;
     }
 
     private static boolean firstArgIsRef(String d) {
@@ -196,9 +214,16 @@ public final class StageAgent {
       } else {
         super.visitInsn(Opcodes.ACONST_NULL);
       }
+      // Only a reference followed by a boolean is supported. Never read a
+      // guessed local slot for another descriptor. -1 means unavailable.
+      if (readArg1Bool) {
+        super.visitVarInsn(Opcodes.ILOAD, isStatic ? 1 : 2);
+      } else {
+        super.visitInsn(Opcodes.ICONST_M1);
+      }
       super.visitMethodInsn(Opcodes.INVOKESTATIC, RECORDER, "snapshot",
           "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
-              + "Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V",
+              + "Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;I)V",
           false);
     }
   }

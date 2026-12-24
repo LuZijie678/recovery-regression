@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -104,13 +105,33 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]]:
 def parse_agent_snapshots(
     agent_events: list[dict[str, Any]],
     side: str,
+    *,
+    run: str | None = None,
+    version: str | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Extract contract states[] records and diagnostics[] from raw agent JSONL events."""
     states: list[dict[str, Any]] = []
     diagnostics: list[dict[str, Any]] = []
 
+    seen = Counter()
+    applied = {}
     for ev in agent_events:
         kind = ev.get("ev")
+        if ((run is not None and (ev.get("src") != "agent" or ev.get("run") != run))
+                or (version is not None and ev.get("ver") != version)):
+            diagnostics.append(dict(code="STATE_RUN_MISMATCH", side=side,
+                                    message="Ignored event from another run or version"))
+            continue
+        if kind == "STATE_HOOK_APPLIED":
+            # A transformed method need not execute in a particular seed run.
+            spec, _, target = ev.get("detail", "").partition(" <- ")
+            owner, _, method = target.partition("#")
+            stage, _, binding = spec.partition("/")
+            origin, _, field = binding.partition(":")
+            if method and field:
+                if origin in ("ARG0_FIELD", "ARG1_BOOL"):
+                    origin = "ARG_FIELD"
+                applied.setdefault((stage, owner.replace("/", "."), method), set()).add((origin, field))
         if kind == "STATE_HOOK_MISSING":
             diagnostics.append(
                 {
@@ -130,8 +151,37 @@ def parse_agent_snapshots(
                 }
             )
         elif kind == "STATE_SNAPSHOT":
-            bindings = ev.get("bindings") or []
-            for b in bindings:
+            logical, attempt, stage = ev.get("logical"), ev.get("attempt"), ev.get("stage")
+            loc = ev.get("capture_location") or {}
+            if (not isinstance(logical, str) or logical.strip() in ("", "-")
+                    or type(attempt) is not int or attempt < 0
+                    or not isinstance(stage, str) or not stage.strip()
+                    or not isinstance(loc, dict) or not all(isinstance(loc.get(k), str) and loc[k]
+                        for k in ("class_name", "method_name", "descriptor"))):
+                diagnostics.append(dict(code="STATE_INVALID_COORDINATE", side=side, stage=stage,
+                                        logical=logical, attempt=attempt, capture_location=loc,
+                                        message="Snapshot lacks a request or a valid capture site"))
+                continue
+            point = dict(side=side, logical=logical, attempt=attempt, stage=stage, capture_location=loc)
+            bindings = []
+            for raw in ev.get("bindings") or []:
+                if not isinstance(raw, dict) or not all(isinstance(raw.get(k), str) and raw[k]
+                        for k in ("field_name", "origin", "owner_class", "jvm_type", "value_kind")):
+                    diagnostics.append(dict(code="STATE_INVALID_BINDING", **point,
+                                            message="Binding without a usable source or type"))
+                    continue
+                b = dict(raw)
+                bindings.append(b)
+                source = {k: b.get(k) for k in ("field_name", "origin", "owner_class")}
+                key = (logical, attempt, stage, loc["class_name"], loc["method_name"],
+                       loc["descriptor"], *source.values())
+                seen[key] += 1
+                if seen[key] == 2:
+                    diagnostics.append(dict(code="STATE_AMBIGUOUS", **point, **source,
+                                            message="Multiple bindings at the same capture site"))
+                if stage == "FOLLOWUP" and b.get("field_name") == "userResponse.code":
+                    # The seed response cannot determine a hypothetical injected status.
+                    b["observation_only"] = True
                 if b.get("value_kind") == "UNKNOWN":
                     diagnostics.append(
                         {
@@ -139,23 +189,66 @@ def parse_agent_snapshots(
                             "message": (
                                 f"Field {b.get('field_name')} captured as UNKNOWN: {b.get('value')}"
                             ),
-                            "side": side,
-                            "stage": ev.get("stage"),
-                            "logical": ev.get("logical"),
-                            "attempt": ev.get("attempt"),
+                            **point, **source,
                         }
                     )
-            states.append(
-                {
-                    "side": side,
-                    "logical": str(ev.get("logical", "-")),
-                    "attempt": int(ev.get("attempt", 0)),
-                    "stage": str(ev.get("stage", "UNKNOWN")),
-                    "capture_location": ev.get("capture_location", {}),
-                    "bindings": bindings,
-                }
-            )
+            if not bindings:
+                diagnostics.append(dict(code="STATE_MISSING", **point, message="Empty snapshot"))
+            states.append(dict(**point, bindings=bindings))
+    if not states:
+        diagnostics.append(dict(code="STATE_CAPTURE_EMPTY", side=side, message="No usable snapshots"))
+    for logical in sorted({s["logical"] for s in states}):
+        for stage, owner, method in sorted(applied):
+            rows = [s for s in states if s["logical"] == logical and s["stage"] == stage
+                    and s["capture_location"]["class_name"] == owner
+                    and method in (s["capture_location"]["method_name"] + "*",
+                                   s["capture_location"]["method_name"] + s["capture_location"]["descriptor"])]
+            if not rows:
+                diagnostics.append(dict(code="STATE_LOCATION_UNOBSERVED", side=side,
+                                        logical=logical, attempt=None, stage=stage,
+                                        message=f"No snapshot at {owner}#{method} for this request"))
+            for row in rows:
+                present = {(b["origin"], b["field_name"]) for b in row["bindings"]}
+                for origin, field in sorted(applied[stage, owner, method] - present):
+                    diagnostics.append(dict(code="STATE_MISSING", side=side, logical=logical,
+                                            attempt=row["attempt"], stage=stage, origin=origin,
+                                            capture_location=row["capture_location"], field_name=field,
+                                            message=f"No binding for {origin} {field}"))
     return states, diagnostics
+
+
+def compare_capture_sites(old, new):
+    """Compare presence, never object IDs or field values, across versions."""
+    def sources(states):
+        result = {}
+        for s in states:
+            loc = s["capture_location"]
+            # A method can move from Call to RealCall or change its descriptor.
+            for b in s["bindings"]:
+                key = (s["logical"], s["attempt"], s["stage"], loc["method_name"],
+                       b["origin"], b["field_name"])
+                result.setdefault(key, set()).add((loc["class_name"], loc["descriptor"],
+                                                  b["owner_class"], b["jvm_type"]))
+        return result
+
+    before, after = sources(old), sources(new)
+    diagnostics = []
+    for key in sorted(before.keys() ^ after.keys()):
+        logical, attempt, stage, method, origin, field = key
+        diagnostics.append(dict(
+            code="STATE_SIDE_MISSING", side="NEW" if key in before else "OLD",
+            logical=logical, attempt=attempt, stage=stage, origin=origin, field_name=field,
+            peer_sources=sorted(before.get(key) or after[key]),
+            message=f"No corresponding {origin} {field} at {method}",
+        ))
+    for key in sorted(before.keys() & after.keys()):
+        if before[key] != after[key]:
+            logical, attempt, stage, method, origin, field = key
+            diagnostics.append(dict(
+                code="STATE_SOURCE_CHANGED", logical=logical, attempt=attempt, stage=stage,
+                origin=origin, field_name=field, old_sources=sorted(before[key]), new_sources=sorted(after[key]),
+                message=f"Check method signature and declaring type for {method} / {field}"))
+    return diagnostics
 
 
 def run_side_capture(
@@ -271,7 +364,7 @@ def run_side_capture(
                 server.communicate(timeout=5)
 
         agent_events = _read_jsonl(agent_log)
-        states, diags = parse_agent_snapshots(agent_events, side)
+        states, diags = parse_agent_snapshots(agent_events, side, run=run_id, version=version)
         if exit_code != 0:
             diags.append(
                 {
@@ -307,7 +400,7 @@ def capture_runtime_states(
         "new_version": new_meta,
         "seed_test_id": f"harness:{case}:{mode}",
         "states": old_states + new_states,
-        "diagnostics": old_diags + new_diags,
+        "diagnostics": old_diags + new_diags + compare_capture_sites(old_states, new_states),
     }
 
 
@@ -422,7 +515,7 @@ def run_side_capture_jar(
                 server.communicate(timeout=5)
 
         agent_events = _read_jsonl(agent_log)
-        states, diags = parse_agent_snapshots(agent_events, side)
+        states, diags = parse_agent_snapshots(agent_events, side, run=run_id, version=commit_sha[:10])
         if exit_code != 0:
             diags.append(
                 {
@@ -476,5 +569,5 @@ def capture_runtime_states_from_jars(
         "new_version": n_meta,
         "seed_test_id": seed_test_id,
         "states": o_st + n_st,
-        "diagnostics": o_dg + n_dg,
+        "diagnostics": o_dg + n_dg + compare_capture_sites(o_st, n_st),
     }

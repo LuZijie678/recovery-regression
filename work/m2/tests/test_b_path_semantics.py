@@ -53,7 +53,7 @@ class SendTests(unittest.TestCase):
 
     def recover(self, returned=True, attempt=1, maximum=3, unrelated=False):
         model = fixture("okhttp_history_model.json")
-        root = next(iter(model["parameters"]))
+        root = next(iter(model["retry_on_return"]))
         model["parameters"][root]["0"]["hook"]["attempt"] = attempt
         if unrelated:
             root = "other"

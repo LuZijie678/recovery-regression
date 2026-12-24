@@ -38,6 +38,14 @@ M2 包含三份契约文件：
 - 对象仅保留单次运行内 `object_id`，跨版本通过 `(logical, attempt, stage)` 与数据来源对应，不得比较对象内存地址或假定不同版本同名字段语义等价。
 - 异常发生后的字段更新由 B 的符号执行继续推演，不得把故障前快照直接当作 `catch` 入口状态。
 
+### A5 采样来源与使用范围
+
+- `AGENT_CAPTURE` 只接收对应运行和版本的 Agent 事件。实际采集位置包含 `class_name`、`method_name` 和 `descriptor`。按版本侧、逻辑请求、尝试序号、阶段和采集位置选取快照，再核对字段来源及所属类。两个版本分别读取各自的值。
+- 采样序号是非负整数。历史 C1 中 `getResponse` 入口在首次发送前，记录为 `LIB_CALL / 0`。可执行注入点仍从 1 开始。不得在 L0 与 L1 之间、不同尝试之间或相同阶段的两个方法之间借用同名字段。
+- `ARG_FIELD` 以 `@parameter0`、`@parameter1` 等保留参数位置，`THIS_FIELD` 相对当前接收者解析。参数及其字段按本次观测的 `STATE` 处理。B 的 `field_path` 表示字段路径，带坐标的 `origin` 对应已写入路径条件的状态，不再由 A 二次匹配。
+- 正常运行的 `FOLLOWUP / userResponse.code` 带可选标记 `observation_only: true`。B 保留 `STATE_OBSERVATION_ONLY`，不将 200 写入假设故障的路径条件。独立 408 对照单独存放。
+- 字段本身为空用 `NULL`，经空父对象读取子字段用 `UNKNOWN` 并记录 `FIELD_CAPTURE_UNKNOWN`。未经过方法用 `STATE_LOCATION_UNOBSERVED`，字段缺失或重复用 `STATE_MISSING` 或 `STATE_AMBIGUOUS`。跨侧缺失和来源变化分别记录为 `STATE_SIDE_MISSING`、`STATE_SOURCE_CHANGED`。详见[采样实例](../evidence/m2/a5-capture.md)。
+
 ---
 
 ## 2. B 交给 A 的 `path_summaries.json`

@@ -73,20 +73,25 @@ class GapTests(unittest.TestCase):
 
 
 class SummaryTests(unittest.TestCase):
-    def test_four_getters_use_only_matching_receiver_and_owner(self):
+    def test_getters_use_only_matching_receiver_and_owner(self):
         for target, cfg in MODEL["calls"].items():
             if "receiver_field" not in cfg:
                 continue
             field = cfg["receiver_field"]
             t, kind, val = (("int", "INT", 407) if field in ("code", "port")
                             else ("java.lang.String", "STRING_CONST", "https"))
+            if field == "route":
+                t, kind, val = "okhttp3.Route", "NON_NULL_REF", "okhttp3.Route"
             binding = dict(coordinate="L1/1/SEND_REQ", field_name="obj."+field,
-                           value_kind=kind, value=val, owner_class=target.split("#")[0])
+                           value_kind=kind, value=val, owner_class=cfg.get("requires_receiver", target.split("#")[0]))
             for correct in (True, False):
                 with self.subTest(target=target, correct=correct):
                     m = machine(captures=[binding if correct else dict(binding, owner_class="Other")])
                     s = State("root")
                     s.locals["obj"] = s.symbol("o", "STATE", "REF_NULLABLE", "obj")
+                    if "requires_receiver" in cfg:
+                        s.symbols["o"]["runtime_class"] = cfg["requires_receiver"]
+                        s.heap["obj"] = s.locals["obj"]
                     s.constrain(neg(dict(op="is_null", arg=s.locals["obj"])))
                     s.heap["keep"] = boolean(True)
                     read(m, s, target, t)
@@ -94,7 +99,9 @@ class SummaryTests(unittest.TestCase):
                     self.assertEqual(s.locals["v"], s.heap["obj."+field])
                     self.assertIn("keep", s.heap)
                     self.assertFalse(s.invalidated or s.hooks)
-                    if correct:
+                    if correct and field == "route":
+                        self.assertIn(neg(dict(op="is_null", arg=s.locals["v"])), s.conditions)
+                    elif correct:
                         self.assertEqual(s.conditions[-1]["right"]["value"], val)
 
     def test_getter_null_takes_exception_without_read(self):

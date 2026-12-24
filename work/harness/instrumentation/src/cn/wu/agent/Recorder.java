@@ -119,7 +119,7 @@ public final class Recorder {
    * 仅采集有限白名单字段，不序列化堆，不修改被测对象状态。
    */
   public static void snapshot(String stage, String ownerClass, String methodName, String desc,
-                              String specs, Object selfObj, Object arg0Obj) {
+                              String specs, Object selfObj, Object arg0Obj, int arg1Bool) {
     if (out == null || specs == null || specs.isEmpty()) return;
     String logical = LOGICAL.get();
     int attempt = currentAttempt(logical);
@@ -136,14 +136,14 @@ public final class Recorder {
       String fieldPath = trimmed.substring(colon + 1).trim();
       if (!first) bindings.append(',');
       first = false;
-      appendBinding(bindings, origin, ownerClass, fieldPath, selfObj, arg0Obj);
+      appendBinding(bindings, origin, ownerClass, fieldPath, selfObj, arg0Obj, arg1Bool);
     }
     bindings.append(']');
     snapshotEvent(stage, logical, attempt, ownerClass, methodName, desc, bindings.toString());
   }
 
   private static void appendBinding(StringBuilder sb, String origin, String ownerClass,
-                                    String fieldPath, Object selfObj, Object arg0Obj) {
+                                    String fieldPath, Object selfObj, Object arg0Obj, int arg1Bool) {
     String resolvedOwner = ownerClass;
     String jvmType = "Ljava/lang/Object;";
     String valueKind = "UNKNOWN";
@@ -165,7 +165,21 @@ public final class Recorder {
         staticOwner = Class.forName(ownerClass, false, cl);
       }
 
-      if ("@class".equals(fieldPath) || "@self".equals(fieldPath)) {
+      // Parameter names stay distinct from fields of the method receiver.
+      String lookup = fieldPath;
+      if ("ARG0_FIELD".equals(origin) && lookup.startsWith("@parameter0.")) {
+        lookup = lookup.substring("@parameter0.".length());
+      }
+      if ("ARG1_BOOL".equals(origin)) {
+        jvmType = "Z";
+        if ("@parameter1".equals(fieldPath) && (arg1Bool == 0 || arg1Bool == 1)) {
+          valueKind = "BOOL";
+          valueJson = arg1Bool == 1 ? "true" : "false";
+        } else {
+          valueJson = quote("ARGUMENT_UNAVAILABLE:" + fieldPath);
+        }
+      } else if ("@class".equals(fieldPath) || "@self".equals(fieldPath)
+          || ("ARG0_FIELD".equals(origin) && "@parameter0".equals(fieldPath))) {
         if (root == null) {
           valueKind = "NULL";
           valueJson = "null";
@@ -176,7 +190,7 @@ public final class Recorder {
           objectId = objectIdOf(root);
         }
       } else {
-        String[] segments = fieldPath.split("\\.");
+        String[] segments = lookup.split("\\.");
         Object cur = root;
         Class<?> curClass = staticOwner;
         Field lastField = null;
@@ -195,6 +209,13 @@ public final class Recorder {
           } else {
             if (cur == null) { hitNull = true; break; }
             curClass = cur.getClass();
+            // A subclass may hide a field (e.g. FixedLengthSource.this$0).
+            // For "this", begin at the class declaring the intercepted method.
+            if (i == 0 && "THIS_FIELD".equals(origin)) {
+              while (curClass != null && !curClass.getName().equals(ownerClass)) {
+                curClass = curClass.getSuperclass();
+              }
+            }
             lastField = findField(curClass, seg);
             if (lastField == null) { missing = true; break; }
             resolvedOwner = lastField.getDeclaringClass().getName();
@@ -203,12 +224,15 @@ public final class Recorder {
           }
         }
 
-        if (missing) {
+        if (segments.length > 4) {
+          valueKind = "UNKNOWN";
+          valueJson = quote("FIELD_DEPTH_LIMIT:" + fieldPath);
+        } else if (missing) {
           valueKind = "UNKNOWN";
           valueJson = quote("FIELD_NOT_FOUND:" + fieldPath);
         } else if (hitNull) {
-          valueKind = "NULL";
-          valueJson = "null";
+          valueKind = "UNKNOWN";
+          valueJson = quote("NULL_PARENT:" + fieldPath);
         } else if (cur == null) {
           valueKind = "NULL";
           valueJson = "null";
@@ -223,9 +247,13 @@ public final class Recorder {
           valueJson = String.valueOf(((Long) cur).longValue());
         } else if (cur instanceof String) {
           String s = (String) cur;
-          if (s.length() > MAX_STRING_LEN) s = s.substring(0, MAX_STRING_LEN);
-          valueKind = "STRING_CONST";
-          valueJson = quote(s);
+          if (s.length() > MAX_STRING_LEN) {
+            valueKind = "UNKNOWN";
+            valueJson = quote("STRING_LIMIT:" + fieldPath);
+          } else {
+            valueKind = "STRING_CONST";
+            valueJson = quote(s);
+          }
         } else if (cur instanceof Enum<?>) {
           valueKind = "STRING_CONST";
           valueJson = quote(((Enum<?>) cur).name());
@@ -243,7 +271,8 @@ public final class Recorder {
       valueJson = quote("CAPTURE_ERROR:" + t.getClass().getSimpleName());
     }
 
-    sb.append("{\"origin\":").append(quote("ARG0_FIELD".equals(origin) ? "ARG_FIELD" : origin));
+    boolean argument = "ARG0_FIELD".equals(origin) || "ARG1_BOOL".equals(origin);
+    sb.append("{\"origin\":").append(quote(argument ? "ARG_FIELD" : origin));
     sb.append(",\"owner_class\":").append(quote(resolvedOwner));
     sb.append(",\"field_name\":").append(quote(fieldPath));
     sb.append(",\"jvm_type\":").append(quote(jvmType));

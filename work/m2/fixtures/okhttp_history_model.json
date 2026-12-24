@@ -2,9 +2,107 @@
   "context": {
     "logical": "L1",
     "attempt": 1,
-    "stage": "SEND_REQ"
+    "stage": "SEND_REQ",
+    "capture_location": {
+      "class_name": "okhttp3.internal.http.HttpEngine",
+      "method_name": "sendRequest",
+      "descriptor": "()V"
+    }
+  },
+  "contexts": {
+    "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;": {
+      "logical": "L1",
+      "attempt": 0,
+      "stage": "LIB_CALL",
+      "capture_location": {
+        "class_name": "okhttp3.Call",
+        "method_name": "getResponse",
+        "descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;"
+      }
+    },
+    "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;": {
+      "logical": "L1",
+      "attempt": 0,
+      "stage": "LIB_CALL",
+      "capture_location": {
+        "class_name": "okhttp3.RealCall",
+        "method_name": "getResponse",
+        "descriptor": "(Lokhttp3/Request;Z)Lokhttp3/Response;"
+      }
+    },
+    "okhttp3.internal.http.HttpEngine#followUpRequest()Lokhttp3/Request;": {
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "FOLLOWUP",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.HttpEngine",
+        "method_name": "followUpRequest",
+        "descriptor": "()Lokhttp3/Request;"
+      }
+    },
+    "okhttp3.internal.http.HttpEngine#sameConnection(Lokhttp3/HttpUrl;)Z": {
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "FOLLOWUP",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.HttpEngine",
+        "method_name": "sameConnection",
+        "descriptor": "(Lokhttp3/HttpUrl;)Z"
+      }
+    },
+    "okhttp3.internal.http.Http1xStream$AbstractSource#endOfInput()V": {
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "READ_RESP",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.Http1xStream$AbstractSource",
+        "method_name": "endOfInput",
+        "descriptor": "()V"
+      }
+    },
+    "okhttp3.internal.http.Http1xStream$AbstractSource#endOfInput(Z)V": {
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "READ_RESP",
+      "capture_location": {
+        "class_name": "okhttp3.internal.http.Http1xStream$AbstractSource",
+        "method_name": "endOfInput",
+        "descriptor": "(Z)V"
+      }
+    }
   },
   "parameters": {
+    "okhttp3.Call#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;": {
+      "0": {
+        "role": "STATE",
+        "origin": "@parameter0",
+        "owner_class": "okhttp3.Request"
+      },
+      "1": {
+        "role": "STATE",
+        "origin": "@parameter1",
+        "owner_class": "okhttp3.Call"
+      }
+    },
+    "okhttp3.RealCall#getResponse(Lokhttp3/Request;Z)Lokhttp3/Response;": {
+      "0": {
+        "role": "STATE",
+        "origin": "@parameter0",
+        "owner_class": "okhttp3.Request"
+      },
+      "1": {
+        "role": "STATE",
+        "origin": "@parameter1",
+        "owner_class": "okhttp3.RealCall"
+      }
+    },
+    "okhttp3.internal.http.HttpEngine#sameConnection(Lokhttp3/HttpUrl;)Z": {
+      "0": {
+        "role": "STATE",
+        "origin": "@parameter0",
+        "owner_class": "okhttp3.HttpUrl"
+      }
+    },
     "okhttp3.internal.http.HttpEngine#recover(Ljava/io/IOException;Lokio/Sink;)Lokhttp3/internal/http/HttpEngine;": {
       "0": {
         "role": "FAULT_OUTCOME",
@@ -56,6 +154,14 @@
     }
   },
   "calls": {
+    "okhttp3.Connection#getRoute()Lokhttp3/Route;": {
+      "receiver_field": "route",
+      "requires_receiver": "okhttp3.internal.io.RealConnection"
+    },
+    "okhttp3.Connection#route()Lokhttp3/Route;": {
+      "receiver_field": "route",
+      "requires_receiver": "okhttp3.internal.io.RealConnection"
+    },
     "okhttp3.Response#code()I": {
       "receiver_field": "code"
     },
