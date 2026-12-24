@@ -56,6 +56,21 @@
     }
   },
   "calls": {
+    "okhttp3.Response#code()I": {
+      "receiver_field": "code"
+    },
+    "okhttp3.HttpUrl#host()Ljava/lang/String;": {
+      "receiver_field": "host"
+    },
+    "okhttp3.HttpUrl#port()I": {
+      "receiver_field": "port"
+    },
+    "okhttp3.HttpUrl#scheme()Ljava/lang/String;": {
+      "receiver_field": "scheme"
+    },
+    "java.io.IOException#getCause()Ljava/lang/Throwable;": {
+      "summary": "ssl_handshake_cause"
+    },
     "okhttp3.OkHttpClient#getRetryOnConnectionFailure()Z": {
       "state": "client.retryOnConnectionFailure"
     },

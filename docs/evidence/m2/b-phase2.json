@@ -1,0 +1,1020 @@
+{
+  "base_commit": "1548c0da8956c6c2e6d7c6535002e6ad5e9d895d",
+  "gaps_csv_sha256": "84e357b3e962b29dfdb9edc81a4c3f0e87d00976493c5ce32ff5baff58a87600",
+  "comparison": {
+    "B5": {
+      "model_sha256": "be9ff56b336a9ef986da953f926a9ef8631319dff0900653249e693dd740985e",
+      "unique_primary_sources": 54,
+      "path_counts": {
+        "introduce": {
+          "UNKNOWN": 788,
+          "FEASIBLE": 17
+        },
+        "fix": {
+          "UNKNOWN": 522,
+          "FEASIBLE": 19
+        }
+      },
+      "primary": {
+        "UNBOUND_PARAMETER": 821,
+        "STATE_MISSING": 471,
+        "UNKNOWN_CALL": 18
+      },
+      "unique_gaps": 411,
+      "unique_by_code": {
+        "STATE_MISSING": 138,
+        "UNKNOWN_CALL": 205,
+        "UNBOUND_PARAMETER": 68
+      },
+      "driver_inputs": [],
+      "hooks": {
+        "without_hook": 1292,
+        "sends_without_hook": 308,
+        "with_hook": 54
+      },
+      "hook_errors": [],
+      "pairs": {
+        "introduce": {
+          "paths_sha256": "6d4f303884980fc97e281342f0cdd2ea852e2d3eaa63bcfa22eb788055fb40be",
+          "total_goal_pairs": 34158,
+          "sat_count": 4,
+          "unsat_count": 54,
+          "unknown_count": 0,
+          "timeout_count": 0,
+          "no_correspondence_count": 34100,
+          "fallback_enum_count": 0,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3,
+          "plan_count": 1,
+          "plan_key": "f1f255cb04f565aaae260818764548669e3d4a0c5798c952e1cf25d682320f2e",
+          "representative": "G21678",
+          "activated": true,
+          "matched": true,
+          "observed": {
+            "old": 1,
+            "new": 2
+          }
+        },
+        "fix": {
+          "paths_sha256": "41d13723d472b5585f7bef251243ddf45c4cec83f3ce58e3fb664b72bdc4968a",
+          "total_goal_pairs": 50252,
+          "sat_count": 4,
+          "unsat_count": 151,
+          "unknown_count": 0,
+          "timeout_count": 0,
+          "no_correspondence_count": 50097,
+          "fallback_enum_count": 0,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3,
+          "plan_count": 1,
+          "plan_key": "72fea4f157a246f4e73f97095737866963e256e7e2e8e9cca3e33c2774b085b6",
+          "representative": "G35838",
+          "activated": true,
+          "matched": true,
+          "observed": {
+            "old": 2,
+            "new": 1
+          }
+        }
+      }
+    },
+    "B6": {
+      "model_sha256": "6f98160363522fe919087d9c8c7f0fc1125ff90c5ec9dff4a21bcace1fc0db0f",
+      "unique_primary_sources": 52,
+      "path_counts": {
+        "introduce": {
+          "UNKNOWN": 776,
+          "FEASIBLE": 22
+        },
+        "fix": {
+          "UNKNOWN": 510,
+          "FEASIBLE": 29
+        }
+      },
+      "primary": {
+        "UNBOUND_PARAMETER": 855,
+        "STATE_MISSING": 431
+      },
+      "unique_gaps": 417,
+      "unique_by_code": {
+        "STATE_MISSING": 155,
+        "UNBOUND_PARAMETER": 68,
+        "UNKNOWN_CALL": 194
+      },
+      "driver_inputs": [],
+      "hooks": {
+        "without_hook": 1286,
+        "sends_without_hook": 312,
+        "with_hook": 51,
+        "possible_retry_without_hook": 34,
+        "NOT_CHECKED": 34
+      },
+      "hook_errors": [],
+      "pairs": {
+        "introduce": {
+          "paths_sha256": "a7b069f3077fb16a6524a13f84048f26413a3b9a2986a634095ee5070b7897f4",
+          "total_goal_pairs": 33710,
+          "sat_count": 4,
+          "unsat_count": 36,
+          "unknown_count": 0,
+          "timeout_count": 0,
+          "no_correspondence_count": 33670,
+          "fallback_enum_count": 0,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3,
+          "plan_count": 1,
+          "plan_key": "f1f255cb04f565aaae260818764548669e3d4a0c5798c952e1cf25d682320f2e",
+          "representative": "G20102",
+          "activated": true,
+          "matched": true,
+          "observed": {
+            "old": 1,
+            "new": 2
+          }
+        },
+        "fix": {
+          "paths_sha256": "52689c7aefe1577c73f618991792c36b6d7457767ed58b2eebf60e6ae94912c5",
+          "total_goal_pairs": 51203,
+          "sat_count": 4,
+          "unsat_count": 88,
+          "unknown_count": 0,
+          "timeout_count": 0,
+          "no_correspondence_count": 51111,
+          "fallback_enum_count": 0,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3,
+          "plan_count": 1,
+          "plan_key": "72fea4f157a246f4e73f97095737866963e256e7e2e8e9cca3e33c2774b085b6",
+          "representative": "G35292",
+          "activated": true,
+          "matched": true,
+          "observed": {
+            "old": 2,
+            "new": 1
+          }
+        }
+      }
+    },
+    "B7": {
+      "model_sha256": "6f98160363522fe919087d9c8c7f0fc1125ff90c5ec9dff4a21bcace1fc0db0f",
+      "unique_primary_sources": 52,
+      "path_counts": {
+        "introduce": {
+          "UNKNOWN": 776,
+          "FEASIBLE": 22
+        },
+        "fix": {
+          "UNKNOWN": 510,
+          "FEASIBLE": 29
+        }
+      },
+      "primary": {
+        "UNBOUND_PARAMETER": 855,
+        "STATE_MISSING": 431
+      },
+      "unique_gaps": 417,
+      "unique_by_code": {
+        "STATE_MISSING": 155,
+        "UNBOUND_PARAMETER": 68,
+        "UNKNOWN_CALL": 194
+      },
+      "driver_inputs": [],
+      "hooks": {
+        "without_hook": 1286,
+        "sends_without_hook": 312,
+        "with_hook": 51,
+        "possible_retry_without_hook": 34,
+        "MISSING_GUARD_OR_TRACE": 34
+      },
+      "hook_errors": [],
+      "pairs": {
+        "introduce": {
+          "paths_sha256": "0b021a278107191a457af2bb5342adc0e938dbd42d580aeffc143b14a89a63df",
+          "total_goal_pairs": 33710,
+          "sat_count": 4,
+          "unsat_count": 36,
+          "unknown_count": 0,
+          "timeout_count": 0,
+          "no_correspondence_count": 33670,
+          "fallback_enum_count": 0,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3,
+          "plan_count": 1,
+          "plan_key": "f1f255cb04f565aaae260818764548669e3d4a0c5798c952e1cf25d682320f2e",
+          "representative": "G20102",
+          "activated": true,
+          "matched": true,
+          "observed": {
+            "old": 1,
+            "new": 2
+          }
+        },
+        "fix": {
+          "paths_sha256": "fed5ea7095af46fb1c72c26cf72704e913a42290c0024ad14bd9a90295fe4a49",
+          "total_goal_pairs": 51203,
+          "sat_count": 4,
+          "unsat_count": 88,
+          "unknown_count": 0,
+          "timeout_count": 0,
+          "no_correspondence_count": 51111,
+          "fallback_enum_count": 0,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3,
+          "plan_count": 1,
+          "plan_key": "72fea4f157a246f4e73f97095737866963e256e7e2e8e9cca3e33c2774b085b6",
+          "representative": "G35292",
+          "activated": true,
+          "matched": true,
+          "observed": {
+            "old": 2,
+            "new": 1
+          }
+        }
+      }
+    },
+    "B8": {
+      "model_sha256": "6f98160363522fe919087d9c8c7f0fc1125ff90c5ec9dff4a21bcace1fc0db0f",
+      "unique_primary_sources": 52,
+      "path_counts": {
+        "introduce": {
+          "UNKNOWN": 776,
+          "FEASIBLE": 22
+        },
+        "fix": {
+          "UNKNOWN": 510,
+          "FEASIBLE": 29
+        }
+      },
+      "primary": {
+        "UNBOUND_PARAMETER": 855,
+        "STATE_MISSING": 431
+      },
+      "unique_gaps": 417,
+      "unique_by_code": {
+        "STATE_MISSING": 155,
+        "UNBOUND_PARAMETER": 68,
+        "UNKNOWN_CALL": 194
+      },
+      "driver_inputs": [],
+      "hooks": {
+        "without_hook": 1286,
+        "sends_without_hook": 312,
+        "with_hook": 51,
+        "possible_retry_without_hook": 34,
+        "MISSING_GUARD_OR_TRACE": 34
+      },
+      "hook_errors": [],
+      "pairs": {
+        "introduce": {
+          "paths_sha256": "529bfe462133082f5fc9e55af751d5ae9a387be50a28f53d9537a9ae04974eae",
+          "total_goal_pairs": 33710,
+          "sat_count": 4,
+          "unsat_count": 36,
+          "unknown_count": 0,
+          "timeout_count": 0,
+          "no_correspondence_count": 33670,
+          "fallback_enum_count": 0,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3,
+          "plan_count": 1,
+          "plan_key": "f1f255cb04f565aaae260818764548669e3d4a0c5798c952e1cf25d682320f2e",
+          "representative": "G20102",
+          "activated": true,
+          "matched": true,
+          "observed": {
+            "old": 1,
+            "new": 2
+          }
+        },
+        "fix": {
+          "paths_sha256": "15775f0de17955dba8c472962e46c0e7185786c73265e9d435218ddcc3a121b8",
+          "total_goal_pairs": 51203,
+          "sat_count": 4,
+          "unsat_count": 88,
+          "unknown_count": 0,
+          "timeout_count": 0,
+          "no_correspondence_count": 51111,
+          "fallback_enum_count": 0,
+          "sat_executed_count": 1,
+          "sat_unexecuted_count": 3,
+          "plan_count": 1,
+          "plan_key": "72fea4f157a246f4e73f97095737866963e256e7e2e8e9cca3e33c2774b085b6",
+          "representative": "G35292",
+          "activated": true,
+          "matched": true,
+          "observed": {
+            "old": 2,
+            "new": 1
+          }
+        }
+      }
+    }
+  },
+  "trajectory_delta": {
+    "introduce": {
+      "feasible_traces_b5_b8": [
+        8,
+        10
+      ],
+      "unknown_traces_b5_b8": [
+        351,
+        344
+      ],
+      "preserved_feasible_records": 17,
+      "lost_feasible_records": 0,
+      "added_guarded_cause_paths": [
+        "new-5625-3",
+        "new-5625-4",
+        "new-5629-2",
+        "new-5632-2",
+        "new-5641-2"
+      ],
+      "unconfirmed_retry_paths": [],
+      "unconfirmed_retry_traces": 0
+    },
+    "fix": {
+      "feasible_traces_b5_b8": [
+        10,
+        14
+      ],
+      "unknown_traces_b5_b8": [
+        245,
+        237
+      ],
+      "preserved_feasible_records": 19,
+      "lost_feasible_records": 0,
+      "added_guarded_cause_paths": [
+        "old-4425-3",
+        "old-4425-4",
+        "old-4429-2",
+        "old-4432-2",
+        "old-4441-2",
+        "new-4427-3",
+        "new-4427-4",
+        "new-4431-2",
+        "new-4434-2",
+        "new-4443-2"
+      ],
+      "unconfirmed_retry_paths": [
+        "old-2780-2",
+        "old-2780-4",
+        "old-2780-6",
+        "old-2780-8",
+        "old-2793-2",
+        "old-2793-4",
+        "old-2793-6",
+        "old-2793-8",
+        "old-2794-2",
+        "old-2794-4",
+        "old-2794-6",
+        "old-2794-8",
+        "old-2808-1",
+        "old-2808-2",
+        "old-2808-3",
+        "old-2808-4",
+        "old-2808-5",
+        "new-2780-2",
+        "new-2780-4",
+        "new-2780-6",
+        "new-2780-8",
+        "new-2793-2",
+        "new-2793-4",
+        "new-2793-6",
+        "new-2793-8",
+        "new-2794-2",
+        "new-2794-4",
+        "new-2794-6",
+        "new-2794-8",
+        "new-2808-1",
+        "new-2808-2",
+        "new-2808-3",
+        "new-2808-4",
+        "new-2808-5"
+      ],
+      "unconfirmed_retry_traces": 10
+    }
+  },
+  "histories": {
+    "introduce": {
+      "versions": {
+        "old": "00c9db7859ed4edac380b25c3be61afd9ece0e5d",
+        "new": "3b44fa37675c1d68298283ae4b8b45cd5771888d"
+      },
+      "bounds": {
+        "max_sends": 3,
+        "max_call_depth": 4,
+        "max_paths_per_anchor": 8,
+        "smt_timeout_ms": 2000,
+        "max_visits": 4,
+        "max_path_steps": 160,
+        "max_steps_per_method": 3000,
+        "max_terminal_paths": 200
+      },
+      "model_sha256": "6f98160363522fe919087d9c8c7f0fc1125ff90c5ec9dff4a21bcace1fc0db0f",
+      "runtime_states_sha256": "d982bc51f4956a2746eb032fc21b1ba2e53bd48788f11cd6151423e94464bb15",
+      "m1_analysis_sha256": "a4e5a13a58d2184143c10113ab0e75c075320020c0b805fc7a7c3f6ef62d441a",
+      "paths_sha256": "529bfe462133082f5fc9e55af751d5ae9a387be50a28f53d9537a9ae04974eae",
+      "summary": {
+        "total_goal_pairs": 33710,
+        "sat_count": 4,
+        "unsat_count": 36,
+        "unknown_count": 0,
+        "timeout_count": 0,
+        "not_solved_count": 33670,
+        "no_correspondence_count": 33670,
+        "joint_smt_count": 33710,
+        "fallback_enum_count": 0,
+        "by_fault_category": {
+          "PROTOCOL_CHALLENGE": {
+            "total": 0,
+            "sat": 0,
+            "fallback_enum": 0
+          },
+          "NETWORK_FAULT": {
+            "total": 40,
+            "sat": 4,
+            "fallback_enum": 0
+          }
+        },
+        "sat_executed_count": 1,
+        "sat_unexecuted_count": 3,
+        "sat_execution_failed_count": 0,
+        "sat_execution_failed_rate": 0.0,
+        "executed_goal_ids": [
+          "G20102"
+        ],
+        "failure_attribution_counts": {},
+        "failure_attribution_goal_ids": {}
+      },
+      "plans": [
+        {
+          "key": "f1f255cb04f565aaae260818764548669e3d4a0c5798c952e1cf25d682320f2e",
+          "goals": [
+            "G20102",
+            "G20108",
+            "G20114",
+            "G20120"
+          ],
+          "representative": {
+            "goal_id": "G20102",
+            "old_path_id": "old-5640-2",
+            "new_path_id": "new-5625-6",
+            "observed_difference": {
+              "category": "RETRY_COUNT",
+              "target": "server_requests",
+              "logical": "L1",
+              "unit": "additional_sends",
+              "old_value": 0,
+              "new_value": 1,
+              "description": "SEND_REQUEST (additional_sends) differs: old=0 vs new=1"
+            },
+            "solver_status": "SAT",
+            "generation_source": "JOINT_SMT",
+            "fault_category": "NETWORK_FAULT",
+            "shared_inputs": {},
+            "setup_hints": [
+              "seed_keepalive_connection_pool"
+            ],
+            "injection_point": {
+              "logical": "L1",
+              "attempt": 1,
+              "boundary": "after_request_body_read"
+            },
+            "fault_plan": {
+              "fault_type": "withhold_response",
+              "max_activations": 1,
+              "subsequent_response": 200,
+              "delay_ms": 1000
+            },
+            "cutoffs": [
+              "DEPTH_CUTOFF_SUMMARY",
+              "HEAP_SCOPE_LIMIT",
+              "M1_DEPTH_CUTOFF",
+              "CALL_TARGET_INCOMPLETE",
+              "DEPTH_CUTOFF_SUMMARY",
+              "HEAP_SCOPE_LIMIT",
+              "M1_DEPTH_CUTOFF"
+            ],
+            "verification": {
+              "executed": true,
+              "injection_activated": true,
+              "old_injection_activated": true,
+              "new_injection_activated": true,
+              "observed_diff_matched": true,
+              "no_observable_diff": false,
+              "failure_reason": null,
+              "comparison": {
+                "category": "RETRY_COUNT",
+                "target": "server_requests",
+                "unit": "additional_sends",
+                "expected": {
+                  "old": 1,
+                  "new": 2
+                },
+                "actual": {
+                  "old": 1,
+                  "new": 2
+                },
+                "reason": "exact_match"
+              },
+              "replay_case": "C1CommitDriver",
+              "versions": {
+                "old": "00c9db7859ed4edac380b25c3be61afd9ece0e5d",
+                "new": "3b44fa37675c1d68298283ae4b8b45cd5771888d"
+              },
+              "old_observable": {
+                "server_request_count": 1,
+                "client_outcome": "PASS",
+                "client_reason": "read_timeout_surfaced_no_resend",
+                "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+                "recover_decisions": [
+                  "null"
+                ],
+                "followup_decisions": [],
+                "auth_called": []
+              },
+              "new_observable": {
+                "server_request_count": 2,
+                "client_outcome": "FAIL",
+                "client_reason": "request_resent_after_read_timeout",
+                "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+                "recover_decisions": [
+                  "non-null"
+                ],
+                "followup_decisions": [
+                  "null"
+                ],
+                "auth_called": []
+              }
+            }
+          },
+          "trace": {
+            "old": {
+              "jar_sha256": "3030b41161fa1d6e0dce4c716d48c9522da5903d0929eef0bf857b6c62dd2a19",
+              "fault_begin": {
+                "conn": 1,
+                "seq": 2,
+                "fault": "withhold",
+                "ms": 1000
+              },
+              "agent_events": [
+                {
+                  "src": "agent",
+                  "run": "m2jarver-00c9db7859-fault",
+                  "ver": "00c9db7859",
+                  "ev": "SEND_REQ",
+                  "logical": "L1",
+                  "attempt": 1
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-00c9db7859-fault",
+                  "ver": "00c9db7859",
+                  "ev": "READ_RESP",
+                  "logical": "L1",
+                  "attempt": 1
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-00c9db7859-fault",
+                  "ver": "00c9db7859",
+                  "ev": "RECOVER_EXCEPTION",
+                  "logical": "L1",
+                  "attempt": 1,
+                  "detail": "java.net.SocketTimeoutException"
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-00c9db7859-fault",
+                  "ver": "00c9db7859",
+                  "ev": "RECOVER_RESULT",
+                  "logical": "L1",
+                  "attempt": 1,
+                  "detail": "null"
+                }
+              ],
+              "requests": [
+                {
+                  "conn": 1,
+                  "seq": 2,
+                  "logical": "L1",
+                  "attempt": 1,
+                  "method": "POST",
+                  "request_body_read": true,
+                  "plan_action": "withhold(1000ms)"
+                }
+              ]
+            },
+            "new": {
+              "jar_sha256": "ededde630619cca7f00225f0efcd7130e8a3935c7aaed6ca2fed32d7aae3a174",
+              "fault_begin": {
+                "conn": 1,
+                "seq": 2,
+                "fault": "withhold",
+                "ms": 1000
+              },
+              "agent_events": [
+                {
+                  "src": "agent",
+                  "run": "m2jarver-3b44fa3767-fault",
+                  "ver": "3b44fa3767",
+                  "ev": "SEND_REQ",
+                  "logical": "L1",
+                  "attempt": 1
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-3b44fa3767-fault",
+                  "ver": "3b44fa3767",
+                  "ev": "READ_RESP",
+                  "logical": "L1",
+                  "attempt": 1
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-3b44fa3767-fault",
+                  "ver": "3b44fa3767",
+                  "ev": "RECOVER_EXCEPTION",
+                  "logical": "L1",
+                  "attempt": 1,
+                  "detail": "java.net.SocketTimeoutException"
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-3b44fa3767-fault",
+                  "ver": "3b44fa3767",
+                  "ev": "RECOVER_RESULT",
+                  "logical": "L1",
+                  "attempt": 1,
+                  "detail": "non-null"
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-3b44fa3767-fault",
+                  "ver": "3b44fa3767",
+                  "ev": "SEND_REQ",
+                  "logical": "L1",
+                  "attempt": 2
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-3b44fa3767-fault",
+                  "ver": "3b44fa3767",
+                  "ev": "READ_RESP",
+                  "logical": "L1",
+                  "attempt": 2
+                }
+              ],
+              "requests": [
+                {
+                  "conn": 1,
+                  "seq": 2,
+                  "logical": "L1",
+                  "attempt": 1,
+                  "method": "POST",
+                  "request_body_read": true,
+                  "plan_action": "withhold(1000ms)"
+                },
+                {
+                  "conn": 2,
+                  "seq": 3,
+                  "logical": "L1",
+                  "attempt": 2,
+                  "method": "POST",
+                  "request_body_read": true,
+                  "plan_action": "normal(200)"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "fix": {
+      "versions": {
+        "old": "c9ad163e92fe252f23b743d694f68967a29eae7c",
+        "new": "51e4e39842596ece3d0d2c327911a7702607cb3e"
+      },
+      "bounds": {
+        "max_sends": 3,
+        "max_call_depth": 4,
+        "max_paths_per_anchor": 8,
+        "smt_timeout_ms": 2000,
+        "max_visits": 4,
+        "max_path_steps": 160,
+        "max_steps_per_method": 3000,
+        "max_terminal_paths": 200
+      },
+      "model_sha256": "6f98160363522fe919087d9c8c7f0fc1125ff90c5ec9dff4a21bcace1fc0db0f",
+      "runtime_states_sha256": "6ba2a692ea2ab7e3c1098e8d118104d9328e3329b2e4f087062ce06e00c04fa8",
+      "m1_analysis_sha256": "205fef4bd2ac7a484e92fded458f79ab8750af10258439ec301242791b0cd65f",
+      "paths_sha256": "15775f0de17955dba8c472962e46c0e7185786c73265e9d435218ddcc3a121b8",
+      "summary": {
+        "total_goal_pairs": 51203,
+        "sat_count": 4,
+        "unsat_count": 88,
+        "unknown_count": 0,
+        "timeout_count": 0,
+        "not_solved_count": 51111,
+        "no_correspondence_count": 51111,
+        "joint_smt_count": 51203,
+        "fallback_enum_count": 0,
+        "by_fault_category": {
+          "PROTOCOL_CHALLENGE": {
+            "total": 0,
+            "sat": 0,
+            "fallback_enum": 0
+          },
+          "NETWORK_FAULT": {
+            "total": 92,
+            "sat": 4,
+            "fallback_enum": 0
+          }
+        },
+        "sat_executed_count": 1,
+        "sat_unexecuted_count": 3,
+        "sat_execution_failed_count": 0,
+        "sat_execution_failed_rate": 0.0,
+        "executed_goal_ids": [
+          "G35292"
+        ],
+        "failure_attribution_counts": {},
+        "failure_attribution_goal_ids": {}
+      },
+      "plans": [
+        {
+          "key": "72fea4f157a246f4e73f97095737866963e256e7e2e8e9cca3e33c2774b085b6",
+          "goals": [
+            "G35292",
+            "G36349",
+            "G37084",
+            "G37819"
+          ],
+          "representative": {
+            "goal_id": "G35292",
+            "old_path_id": "old-4425-6",
+            "new_path_id": "new-4427-6",
+            "observed_difference": {
+              "category": "RETRY_COUNT",
+              "target": "server_requests",
+              "logical": "L1",
+              "unit": "additional_sends",
+              "old_value": 1,
+              "new_value": 0,
+              "description": "SEND_REQUEST (additional_sends) differs: old=1 vs new=0"
+            },
+            "solver_status": "SAT",
+            "generation_source": "JOINT_SMT",
+            "fault_category": "NETWORK_FAULT",
+            "shared_inputs": {},
+            "setup_hints": [
+              "seed_keepalive_connection_pool"
+            ],
+            "injection_point": {
+              "logical": "L1",
+              "attempt": 1,
+              "boundary": "after_request_body_read"
+            },
+            "fault_plan": {
+              "fault_type": "withhold_response",
+              "max_activations": 1,
+              "subsequent_response": 200,
+              "delay_ms": 1000
+            },
+            "cutoffs": [
+              "CALL_TARGET_INCOMPLETE",
+              "DEPTH_CUTOFF_SUMMARY",
+              "HEAP_SCOPE_LIMIT",
+              "M1_DEPTH_CUTOFF",
+              "DEPTH_CUTOFF_SUMMARY",
+              "HEAP_SCOPE_LIMIT",
+              "M1_DEPTH_CUTOFF"
+            ],
+            "verification": {
+              "executed": true,
+              "injection_activated": true,
+              "old_injection_activated": true,
+              "new_injection_activated": true,
+              "observed_diff_matched": true,
+              "no_observable_diff": false,
+              "failure_reason": null,
+              "comparison": {
+                "category": "RETRY_COUNT",
+                "target": "server_requests",
+                "unit": "additional_sends",
+                "expected": {
+                  "old": 2,
+                  "new": 1
+                },
+                "actual": {
+                  "old": 2,
+                  "new": 1
+                },
+                "reason": "exact_match"
+              },
+              "replay_case": "C1CommitDriver",
+              "versions": {
+                "old": "c9ad163e92fe252f23b743d694f68967a29eae7c",
+                "new": "51e4e39842596ece3d0d2c327911a7702607cb3e"
+              },
+              "old_observable": {
+                "server_request_count": 2,
+                "client_outcome": "FAIL",
+                "client_reason": "request_resent_after_read_timeout",
+                "client_detail": "seed=seed connection pool|seed_ex=none|code=200|body=subsequent|ex=none",
+                "recover_decisions": [
+                  "non-null"
+                ],
+                "followup_decisions": [
+                  "null"
+                ],
+                "auth_called": []
+              },
+              "new_observable": {
+                "server_request_count": 1,
+                "client_outcome": "PASS",
+                "client_reason": "read_timeout_surfaced_no_resend",
+                "client_detail": "seed=seed connection pool|seed_ex=none|code=-1|body=|ex=java.net.SocketTimeoutException",
+                "recover_decisions": [
+                  "null"
+                ],
+                "followup_decisions": [],
+                "auth_called": []
+              }
+            }
+          },
+          "trace": {
+            "old": {
+              "jar_sha256": "37740e711d6b6a13300f9168619c2c5c39a774eb5c8ac57d3c5c6dde43565ed5",
+              "fault_begin": {
+                "conn": 1,
+                "seq": 2,
+                "fault": "withhold",
+                "ms": 1000
+              },
+              "agent_events": [
+                {
+                  "src": "agent",
+                  "run": "m2jarver-c9ad163e92-fault",
+                  "ver": "c9ad163e92",
+                  "ev": "SEND_REQ",
+                  "logical": "L1",
+                  "attempt": 1
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-c9ad163e92-fault",
+                  "ver": "c9ad163e92",
+                  "ev": "READ_RESP",
+                  "logical": "L1",
+                  "attempt": 1
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-c9ad163e92-fault",
+                  "ver": "c9ad163e92",
+                  "ev": "RECOVER_EXCEPTION",
+                  "logical": "L1",
+                  "attempt": 1,
+                  "detail": "java.net.SocketTimeoutException"
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-c9ad163e92-fault",
+                  "ver": "c9ad163e92",
+                  "ev": "RECOVER_RESULT",
+                  "logical": "L1",
+                  "attempt": 1,
+                  "detail": "non-null"
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-c9ad163e92-fault",
+                  "ver": "c9ad163e92",
+                  "ev": "SEND_REQ",
+                  "logical": "L1",
+                  "attempt": 2
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-c9ad163e92-fault",
+                  "ver": "c9ad163e92",
+                  "ev": "READ_RESP",
+                  "logical": "L1",
+                  "attempt": 2
+                }
+              ],
+              "requests": [
+                {
+                  "conn": 1,
+                  "seq": 2,
+                  "logical": "L1",
+                  "attempt": 1,
+                  "method": "POST",
+                  "request_body_read": true,
+                  "plan_action": "withhold(1000ms)"
+                },
+                {
+                  "conn": 2,
+                  "seq": 3,
+                  "logical": "L1",
+                  "attempt": 2,
+                  "method": "POST",
+                  "request_body_read": true,
+                  "plan_action": "normal(200)"
+                }
+              ]
+            },
+            "new": {
+              "jar_sha256": "5a56eaee9ddbaebfdbd057c1d12616522212992bce5d8bb9571ba496c32b76ea",
+              "fault_begin": {
+                "conn": 1,
+                "seq": 2,
+                "fault": "withhold",
+                "ms": 1000
+              },
+              "agent_events": [
+                {
+                  "src": "agent",
+                  "run": "m2jarver-51e4e39842-fault",
+                  "ver": "51e4e39842",
+                  "ev": "SEND_REQ",
+                  "logical": "L1",
+                  "attempt": 1
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-51e4e39842-fault",
+                  "ver": "51e4e39842",
+                  "ev": "READ_RESP",
+                  "logical": "L1",
+                  "attempt": 1
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-51e4e39842-fault",
+                  "ver": "51e4e39842",
+                  "ev": "RECOVER_EXCEPTION",
+                  "logical": "L1",
+                  "attempt": 1,
+                  "detail": "java.net.SocketTimeoutException"
+                },
+                {
+                  "src": "agent",
+                  "run": "m2jarver-51e4e39842-fault",
+                  "ver": "51e4e39842",
+                  "ev": "RECOVER_RESULT",
+                  "logical": "L1",
+                  "attempt": 1,
+                  "detail": "null"
+                }
+              ],
+              "requests": [
+                {
+                  "conn": 1,
+                  "seq": 2,
+                  "logical": "L1",
+                  "attempt": 1,
+                  "method": "POST",
+                  "request_body_read": true,
+                  "plan_action": "withhold(1000ms)"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "audit": {
+    "path_counts": {
+      "introduce": {
+        "UNKNOWN": 776,
+        "FEASIBLE": 22
+      },
+      "fix": {
+        "UNKNOWN": 510,
+        "FEASIBLE": 29
+      }
+    },
+    "primary": {
+      "UNBOUND_PARAMETER": 855,
+      "STATE_MISSING": 431
+    },
+    "unique_gaps": 417,
+    "unique_by_code": {
+      "STATE_MISSING": 155,
+      "UNBOUND_PARAMETER": 68,
+      "UNKNOWN_CALL": 194
+    },
+    "driver_inputs": [],
+    "hooks": {
+      "without_hook": 1286,
+      "sends_without_hook": 312,
+      "with_hook": 51,
+      "possible_retry_without_hook": 34,
+      "MISSING_GUARD_OR_TRACE": 34
+    },
+    "hook_errors": []
+  }
+}

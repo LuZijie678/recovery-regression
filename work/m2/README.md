@@ -20,7 +20,7 @@ B 侧符号执行模块位于 `work/m2/src/cn/wu/m2/sym/`、`work/m2/symexec/` �
 
 ## 常用命令（从仓库根目录执行）
 
-运行 M2 全部自动化测试。AB1 修订后共 95 项，包含 14 项[新增契约测试](tests/test_ab1_contract.py)。先按项目说明准备 JDK、依赖和 Z3，并构建 Harness，避免实机用例被跳过。
+运行 M2 全部自动化测试。AB1 的 95 项测试包含 14 项[契约测试](tests/test_ab1_contract.py)，B5–B8 增加 16 项[路径与异常测试](tests/test_b_phase2.py)，共 111 项。先按项目说明准备 JDK、依赖和 Z3，并构建 Harness，避免实机用例被跳过。两组历史提交的独立回放见 [B 侧复验说明](B-GUIDE.md#phase2)。
 
 ```powershell
 python -m unittest discover -s work/m2/tests -p 'test_*.py' -v

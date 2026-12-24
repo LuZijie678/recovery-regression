@@ -11,6 +11,7 @@ import sys
 import tempfile
 
 from symexec.machine import Machine
+from symexec.hooks import check_repeated_send, proven_retry
 from symexec.terms import check
 
 HERE = Path(__file__).resolve().parent
@@ -154,19 +155,17 @@ def stages_for(doc, side, anchor, model, diagnostics):
         if row["side"] != side.upper():
             raise ValueError("CROSS_SIDE_STAGE")
         stage = row["stage"]
-        if stage == "RETRY" and row.get("status") != "STATIC_MATCH":
+        if stage == "RETRY":
             # A loop in a handler does not prove a retry. Require a paired trace
             # and an explicit retry predicate in the backward slice.
             evidence = model.get("retry_evidence", {}).get(side, {}).get(str(anchor["anchor"]), {})
-            first, second = evidence.get("first", {}), evidence.get("second", {})
-            if not (first.get("logical") and first["logical"] == second.get("logical")
-                    and first.get("stage") == second.get("stage") == "SEND_REQ"
-                    and int(first.get("attempt", 0)) >= 1
-                    and second.get("attempt") == first["attempt"] + 1
-                    and evidence.get("guard") in anchor.get("guards", [])
-                    and evidence.get("guard_passed") is True and evidence.get("exception_between") is True):
+            if not proven_retry(evidence, anchor, doc.get(side+"_version", {})):
                 diagnostics.append(dict(code="RETRY_CANDIDATE_REJECTED", stage_index=idx))
                 continue
+            out.append(dict(stage=stage, method=row.get("method"), stage_index=idx,
+                            logical=evidence["logical"], attempt=evidence["attempt"] + 1,
+                            guard=evidence["guard"], boundary_candidates=[]))
+            continue
         out.append(dict(stage=stage, method=row.get("method"), stage_index=idx,
                         boundary_candidates=row.get("boundary_candidates", [])))
     return out
@@ -189,10 +188,16 @@ def make_path(state, graph, limits, status):
     elif status == "FEASIBLE" and local:
         status = "UNKNOWN"
     pc = list(state.conditions)
+    issues = [dict(code=code, method=m, unit_index=i, detail=detail,
+                   node=graph["methods"][m]["units"][i])
+              for code, m, i, detail in state.issues]
     if status in ("UNKNOWN", "TIMEOUT"):
         reason = "SMT_TIMEOUT" if status == "TIMEOUT" else local[0]
-        pc.append(dict(op="unknown", reason=reason, site=str(nodes[-1])))
+        site = next((d["node"] for d in issues if d["code"] == reason), nodes[-1])
+        pc.append(dict(op="unknown", reason=reason, site=str(site)))
     return dict(feasibility=status, symbols=list(state.symbols.values()), path_condition=pc,
+                path_issues=issues,
+                fault_updates=list(state.fault_updates),
                 observed_effects=list(state.effects), injection_hooks=list(state.hooks),
                 cutoffs=local + inherited, jimple_nodes=nodes)
 
@@ -247,8 +252,16 @@ def analyze_side(doc, side, bodies, bad, bounds, model, runtime):
             if bound_codes:
                 annotations.append(dict(code="BOUND_CUTOFF", reasons=bound_codes))
             paths = []
+            evidence = model.get("retry_evidence", {}).get(side, {}).get(str(aid), {})
             for i, path in enumerate(hits[:bounds["max_paths_per_anchor"]]):
-                paths.append(dict(path, path_id=f"{side}-{aid}-{i+1}"))
+                row = dict(path, path_id=f"{side}-{aid}-{i+1}")
+                retry = check_repeated_send(row, evidence, anchor, doc.get(side+"_version", {}))
+                if retry:
+                    row["retry_check"] = retry
+                    if retry != "TRACE_CONFIRMED":
+                        annotations.append(dict(code="RETRY_CANDIDATE_REJECTED",
+                                                path_id=row["path_id"], reason=retry))
+                paths.append(row)
             for path in paths:
                 if path["feasibility"] == "TIMEOUT":
                     annotations.append(dict(code="SMT_TIMEOUT", path_id=path["path_id"]))

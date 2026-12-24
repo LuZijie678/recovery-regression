@@ -3,6 +3,7 @@ from collections import Counter
 from dataclasses import dataclass, field, replace
 from hashlib import sha256
 
+from .hooks import hook_error
 from .terms import (PARENT, WIDTH, binary, boolean, check, const, instance, neg,
                     sort_of, subtype, typ)
 
@@ -31,6 +32,8 @@ class State:
     effects: tuple = ()
     hooks: tuple = ()
     limits: tuple = ()
+    issues: tuple = ()
+    fault_updates: tuple = ()
     trace: tuple = ()
     visits: dict = field(default_factory=dict)
     hits: frozenset = frozenset()
@@ -74,6 +77,10 @@ class Machine:
     def problem(self, state, code, detail=""):
         self.diag[code, state.method, state.pc, detail] += 1
         state.mark(code)
+        # Immutable per-path provenance survives forks and exceptional unwinding.
+        issue = (code, state.method, state.pc, detail)
+        if issue not in state.issues:
+            state.issues += (issue,)
 
     def unknown(self, s, why, t, origin=None):
         self.problem(s, why, origin or t)
@@ -82,6 +89,9 @@ class Machine:
 
     def state_field(self, s, origin, t, owner=None):
         if origin in s.heap:
+            if (s.fault_updates and any(u["field_path"] == origin for u in s.fault_updates)
+                    and typ(s.heap[origin], s.symbols) != sort_of(t)):
+                return self.unknown(s, "INVALID_FAULT_UPDATE", t, origin)
             return s.heap[origin]
         sort = sort_of(t)
         if not sort:
@@ -138,7 +148,12 @@ class Machine:
             self.problem(s, "UNBOUND_PARAMETER", origin)
         if role == "FAULT_OUTCOME":
             if "hook" in spec:
-                s.hooks += ({**spec["hook"], "fault_outcome_symbol": sym["name"]},)
+                kind = {"REF_NULLABLE": "exception", "BV32": "status"}.get(sort_of(t))
+                if s.hooks:
+                    self.problem(s, "MULTIPLE_FAULT_SITES")
+                    s.hooks = ()
+                elif self.check_hook(s, spec["hook"], kind):
+                    s.hooks += ({**spec["hook"], "fault_outcome_symbol": sym["name"]},)
             if t in PARENT:
                 s.constrain(instance(sym, t))
             elif sort_of(t) == "REF_NULLABLE":
@@ -242,9 +257,28 @@ class Machine:
         else:
             self.problem(s, "UNSUPPORTED_STORE")
 
+    def context(self, s):
+        root = s.stack[0][0] if s.stack else s.method
+        return self.model.get("contexts", {}).get(root, self.model.get("context"))
+
+    def check_hook(self, s, hook, kind):
+        last = next((e for e in reversed(s.effects) if e["kind"] == "SEND_REQUEST"), None)
+        context = self.context(s)
+        # Without a snapshot the entry attempt of a recovery root comes from
+        # its argument model. Never silently rebind an actual capture.
+        if context and not self.captures and not last and isinstance(hook, dict):
+            context = dict(context, attempt=hook.get("attempt"))
+        error = hook_error(hook, kind, self.bounds["max_sends"], context=context, last_send=last)
+        if error:
+            self.problem(s, "INVALID_INJECTION_HOOK", error)
+        return not error
+
     def effect(self, s, eff):
         eff = dict(eff)
         if eff["kind"] == "SEND_REQUEST":
+            logical = (self.context(s) or {}).get("logical")
+            if logical:
+                eff.setdefault("logical", logical)
             # A recovery root can begin after one or more sends by its caller.
             # Keep the number of local effects separate from the logical attempt.
             attempt = eff.get("attempt", s.last_attempt + 1)
@@ -331,13 +365,88 @@ class Machine:
         s.locals, s.stack = locals_.copy(), s.stack[:-1]
         return lhs
 
+    def apply_fault_updates(self, s, cfg, exc):
+        """Apply explicit, typed scalar writes to the exceptional branch only."""
+        table = cfg.get("exception_updates", {})
+        if not isinstance(table, dict) or not table.keys() <= set(cfg["exceptions"]):
+            return False
+        writes = table.get(exc, {})
+        if not isinstance(writes, dict):
+            return False
+        pending = {}
+        for field_path, spec in writes.items():
+            if not field_path or not isinstance(spec, dict):
+                return False
+            sort, value = spec.get("sort"), spec.get("value")
+            if sort == "BOOL":
+                if type(value) is not bool:
+                    return False
+            elif sort in WIDTH:
+                half = 1 << (WIDTH[sort] - 1)
+                if type(value) is not int or not -half <= value < half:
+                    return False
+            else:
+                return False
+            if field_path in s.heap and typ(s.heap[field_path], s.symbols) != sort:
+                return False
+            pending[field_path] = const(value, sort)
+        # Preserve pre-fault symbols and predicates, but direct future reads to
+        # the new values. The heap is shared across frames, not across forks.
+        for field_path, value in pending.items():
+            s.heap[field_path] = value
+            s.fault_updates += (dict(exception=exc, field_path=field_path, value=value),)
+        return True
+
+    def read_only_call(self, s, target, t, model, receiver, lhs):
+        """Model a zero-argument read. Split a nullable receiver before any heap read."""
+        if receiver["op"] == "null":
+            return self.escape(s, dict(op="object", type_name="java.lang.NullPointerException"))
+        if receiver["op"] != "var" or typ(receiver, s.symbols) != "REF_NULLABLE":
+            return None
+        entry = s.symbols[receiver["name"]]
+        if "receiver_field" in model:
+            # The field belongs to this receiver, not a global response/URL.
+            if not (entry["role"] == "STATE" or entry["origin"] == "this"
+                    or "@parameter" in entry["origin"] and entry["name"].startswith("p")):
+                return None
+            base = entry.get("field_path", entry["origin"])
+            field = ("" if base == "this" else base + ".") + model["receiver_field"]
+            owner = target.split("#")[0]
+        elif (target == "java.io.IOException#getCause()Ljava/lang/Throwable;"
+              and model.get("summary") == "ssl_handshake_cause" and not s.invalidated
+              and entry["role"] == "FAULT_OUTCOME"
+              and instance(receiver, "javax.net.ssl.SSLHandshakeException") in s.conditions):
+            # In the finite exception hierarchy this receiver inherits Throwable.getCause.
+            # Never bind its cause to a driver input or assume a certificate error.
+            value = s.symbol("cause_" + entry["name"], "INTERNAL", "REF_NULLABLE",
+                             entry["origin"] + ".cause")
+            self.write(s, lhs, value)
+            s.pc += 1
+            return [s]
+        else:
+            return None
+        null = dict(op="is_null", arg=receiver)
+        branches = []
+        if neg(null) not in s.conditions:
+            child = s.fork()
+            child.constrain(null)
+            branches = self.escape(child, dict(op="object", type_name="java.lang.NullPointerException"))
+            s.constrain(neg(null))
+        self.write(s, lhs, self.state_field(s, field, t, owner))
+        s.pc += 1
+        return [s] + branches
+
     def invoke(self, s, x, lhs):
         target, t = x["method"], x["type"]
         args = {i: self.read(s, a) for i, a in enumerate(x["args"])}
+        model = self.model.get("calls", {}).get(target, {})
         if "base" in x:
             args[-1] = self.read(s, x["base"])
+            if not x["args"] and ("receiver_field" in model or "summary" in model):
+                result = self.read_only_call(s, target, t, model, args[-1], lhs)
+                if result is not None:
+                    return result
             self.require_non_null(s, args[-1])
-        model = self.model.get("calls", {}).get(target, {})
         effect = model.get("effect")
         if not effect and "SEND_REQ" in self.stages.get(target, ()):
             effect = dict(kind="SEND_REQUEST")
@@ -348,6 +457,9 @@ class Machine:
             # A configured I/O primitive has a normal continuation and finite abnormal outcomes.
             cfg = model["fault"]
             status = cfg["kind"] == "status"
+            if not s.hooks and not self.check_hook(s, cfg.get("hook"), cfg["kind"]):
+                self.cut(s, "INVALID_INJECTION_HOOK")
+                return []
             source = self.status_source(s, target, cfg, args.get(-1)) if status else None
             if s.hooks:
                 if source is not None and source == s.status_read and len(s.hooks) == 1:
@@ -369,7 +481,18 @@ class Machine:
             for exc in cfg["exceptions"]:
                 b = s.fork()
                 b.hooks += (hook,)
+                if exc not in PARENT or not subtype(exc, "java.lang.Throwable"):
+                    self.cut(b, "UNKNOWN_EXCEPTION_TYPE")
+                    continue
                 b.constrain(instance(z, exc))
+                # The handler below dispatches a concrete exception, so a base
+                # class branch must not also admit its subclasses in the PC.
+                for child, parent in PARENT.items():
+                    if parent == exc:
+                        b.constrain(neg(instance(z, child)))
+                if not self.apply_fault_updates(b, cfg, exc):
+                    self.cut(b, "INVALID_FAULT_UPDATE")
+                    continue
                 branches.extend(self.escape(b, dict(op="object", type_name=exc)))
             s.constrain(dict(op="is_null", arg=z))
             if lhs:

@@ -57,6 +57,27 @@ python work/m2/extract_paths.py --program-analysis work/m1/out/b-history/fix/pro
 
 把 `fix` 改成 `introduce` 可单独导出另一组。`verify_b_history.py` 用同一套 B 代码执行两组并检查断言，默认生成 `work/m2/out/b-history.json`。本轮 JDK 17 构建的 JAR 与仓库里由 JDK 21 构建的冻结报告哈希不同。使用同批重建的图和 JAR，若不一致，程序以退出码 2 拒绝处理。
 
+<a id="phase2"></a>
+
+### B5–B8 实机复验
+
+先按上文构建 M1、Harness 和两组历史提交。在仓库根目录运行下列命令。正常模式会采集新快照、调用 A 入口、检查坐标及输入哈希，并对每组去重后的计划做实机回放。
+
+```powershell
+python -m unittest discover -s work/m2/tests -p 'test_b_phase2.py' -v
+python work/m2/tests/verify_b_phase2.py --out work/m2/out/phase2
+```
+
+输出的 `phase2.json` 包含两组实机记录，`gaps.json` 包含去重后的缺口及最短样例位置。各组的 `verified_goals.json` 仅回填实际执行的代表目标。需要比较改动时换一个 `--out` 目录，附加 `--snapshots work/m2/out/phase2` 复用原快照。已有同批求解产物时可用 `--reuse` 跳过采集和求解，仍会实际回放。复用外置快照时同时给出原 `--snapshots`。
+
+只分析已有的 B5 及以后路径文件，可运行以下命令。单侧统计无需重复执行 Harness。
+
+```powershell
+python work/m2/audit_paths.py --sample introduce work/m2/out/phase2/introduce/path_summaries.generated.json --sample fix work/m2/out/phase2/fix/path_summaries.generated.json --out work/m2/out/phase2/audit.json
+```
+
+对照结果及给 A 的采样建议见[阶段二 B 侧记录](../../docs/evidence/m2/b-phase2.md)。
+
 ## 3　接口与扩展
 
 | 参数 | 行为 |
@@ -76,7 +97,10 @@ python work/m2/extract_paths.py --program-analysis work/m1/out/b-history/fix/pro
 - `parameters` 使用 `类#方法名(JVM描述符)返回类型` 和从 0 开始的参数索引。`INPUT` 必须是驱动可设置的值，跨版本使用相同名字和单位。`STATE` 指向实际绑定，`FAULT_OUTCOME` 指向派生结果。字符串参数使用 `values` 限制范围，常量数组仅支持 `value` 给出的有限列表及常量下标。
 - `calls` 按完整签名描述受信任的调用摘要。`effect` 可给出 `SEND_REQUEST`、`CALL_AUTHENTICATOR`、`RESOURCE_OP` 的具体属性。`event_only` 仅用于已确认无其他相关副作用的 void 调用。已知 getter 可用 `state`，常量摘要可用 `constant`。不同资源动作要分别标注，不能见到 close 就断言关闭了 socket。
 - `fault.kind` 可取 `exception` 或 `status`。前者需要有限异常列表，后者产生 BV32 状态码。`hook` 显式给出逻辑请求、尝试序号、阶段和物理边界。静态候选与已执行路径上的注入点分别记录。没有驱动证据时，B 不把静态阶段猜成 L1 第一次请求。
-- 无 hook 的 RETRY 需要 `retry_evidence[old或new][锚点编号]` 中相同请求、相邻尝试的两次 SEND_REQ（`first` 和 `second`）、切片内的 `guard`、`guard_passed` 和 `exception_between`。调用方负责这些轨迹证据的真实性。缺少证据时记录 `RETRY_CANDIDATE_REJECTED`。
+- 只读零参方法可用 `receiver_field` 指定接收者字段。当前历史模型仅列出经字节码核对的四个 getter。专用摘要 `ssl_handshake_cause` 还要求故障接收者已通过类型守卫。外部输入、内部量和快照字段分开处理。
+- `fault.exception_updates` 按具体异常类、字段路径声明异常发生后要写入的值，仅支持 `BOOL`、有符号 `BV32` 和 `BV64` 常量。例如 `{"java.net.SocketTimeoutException":{"enabled":{"sort":"BOOL","value":false}}}`。更新在查找处理器前生效，正常分支及其他异常分支保留各自的堆。历史模型未添加推测性的字段写入。
+- 无 hook 的 RETRY 需要 `retry_evidence[old或new][锚点编号字符串]`。提供同侧 `jar_sha256`、锚点守卫节点 `guard`、`guard_passed=true`、`logical`、首次 `attempt` 和按发生顺序排列的 `agent_events`。同一 run、请求内须依次见到 SEND_REQ、RECOVER_EXCEPTION、返回 non-null 的 RECOVER_RESULT 和下一次 SEND_REQ。路径复核还要求守卫在该路径上且发送坐标一致。旧的两条发送记录与布尔标志不足以通过检查。调用方负责提供真实轨迹与守卫证据。
+- 路径的 `path_issues` 记录代码、方法、单元序号、节点与来源，`fault_updates` 列出实际执行的模型写入。无注入点的多次发送另有 `retry_check`。缺证时保留原始发送动作并记录 `RETRY_CANDIDATE_REJECTED`。通过检查也不会自动生成物理注入点。以上字段均为新增的诊断信息。
 
 ## 4　怎么看一条 UNKNOWN
 
