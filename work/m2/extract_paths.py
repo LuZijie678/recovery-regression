@@ -73,7 +73,8 @@ def capture_bindings(runtime, side, context):
             and all(row[k] == context[k] for k in ("logical", "attempt", "stage"))
             and ("capture_location" not in context or context["capture_location"] == row.get("capture_location"))
             for b in row["bindings"]
-            if not context.get("capture_location") or b.get("origin") == (
+            if not context.get("capture_location") or b.get("origin") == context.get("origins", {}).get(
+                b["field_name"],
                 "ARG_FIELD" if b["field_name"].startswith("@parameter") else "THIS_FIELD")]
 
 

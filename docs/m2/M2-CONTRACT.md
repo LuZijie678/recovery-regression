@@ -48,6 +48,12 @@ M2 包含三份契约文件：
 
 ---
 
+### AB2 的 HttpClient 5 采样
+
+每个 JVM 只发一条 L1 CONNECT。A 在 `ConnectExec.createTunnelToTarget` 的调用期间记录 `CONNECT / 1`。入口参数用 `ARG_FIELD`，字段用 `THIS_FIELD` 或 `STATIC_FIELD`，方法返回值用 `METHOD_RETURN`。每项通过 `source_event` 对应方法内的原始事件。重复读取的同一字段需要对象和标量一致。未调用的 `keepAlive` 记录为 `STATE_LOCATION_UNOBSERVED`，不能借用另一侧的值。
+
+独立的 403 采样只确定本场景的参数、引用类型和配置。B 将 `exchangeId` 视为库内部状态。故障状态码由本次响应的 `FAULT_OUTCOME` 表示。首读、再次读取和代理挑战判断都必须指向同一个响应，实体的消费状态只在当前路径内生效。没有证据支持第二次 CONNECT 时停止展开。
+
 ## 2. B 交给 A 的 `path_summaries.json`
 
 对应 v4 §5.2。B 消费 M1 冻结的 `program_analysis.json`、对应 JAR 及可选 `runtime_states.json`，在独立 Soot 模块中提取类型化 Jimple 语义并执行有界符号执行，按旧/新两侧产出锚点级局部路径摘要。
@@ -144,10 +150,16 @@ $$PC_0(u, s_0, z_0) \land PC_1(u, s_1, z_1) \land \text{DifferentObservedBehavio
 | `RETRY_COUNT` | `server_requests` | `additional_sends`（恢复路径新增发送数，总请求数按 `attempt + value` 换算）或 `total_sends`（整条逻辑请求总发送数） | `0` → `1`（换算总请求 `1 → 2`）或 `1` → `2` | 核对目标 `logical` 的服务端总请求数及变化方向；反向预测判 `DIRECTION_MISMATCH`，无差异判 `MODEL_MISMATCH`，缺服务端请求记录判 `INSUFFICIENT_OBSERVATION`。 |
 | `AUTHENTICATOR_CHOICE` | `authenticator` | `authenticator_sequence` | `["proxy"]` → `["origin"]` | 按顺序核对 `AUTH_CALLED`。预期认证的一侧缺少调用记录或调用详情时，判 `INSUFFICIENT_OBSERVATION`。请求次数不能代替认证证据。 |
 | `EXCEPTION_PROPAGATION` | `client_exception` | `exception_types` | `["java.net.SocketTimeoutException"]` → `[]` | 核对客户端异常逃逸方向；缺少客户端结果或异常观测判 `INSUFFICIENT_OBSERVATION`。 |
-| `RESOURCE_RELEASE` | `resource_op` | `resource_actions` | `["close_socket"]` → `["return_to_pool"]` | Harness 尚未采集对应底层资源事件时不得以其他事件替代，一律判 `INSUFFICIENT_OBSERVATION`。 |
+| `RESOURCE_RELEASE` | `resource_op` | `resource_actions` | `["consume_response_entity"]` → `["disconnect_endpoint"]` | AB2 逐侧核对完成的动作及顺序。缺少对应底层资源证据时判 `INSUFFICIENT_OBSERVATION`。 |
 | `RETURN_VALUE_DIFF` | `return_value` | `value` | `[{"status": 408}]` → `[{"status": 200}]` | 当前回放缺少与符号返回值对齐的观测，记 `INSUFFICIENT_OBSERVATION`。 |
 | `OBSERVED_EFFECT_DIFF` | `observed_effects` | `effect_count` | `1` → `2` | 自定义效果只供诊断。缺少对应实机事件时记 `INSUFFICIENT_OBSERVATION`。 |
 | `FALLBACK_SLICE_PROBE` | `observable_behavior` | `unpredicted_probe` | `null` → `null` | 降级枚举无预测方向，仅记录外部可观察行为（不含仅内部决策事件差异），且不计入 `SAT` 执行分母。 |
+
+### AB2 资源动作的观测范围
+
+只在 `HC5_CONNECT` 场景启用[资源事件检查](../../work/m2/hc5/trace.py)。将目标方法内已经完成的实体消费和显式断开依次写入 `resource_actions`，重复操作保留次数。若两侧都抛出异常且两侧的资源动作均显式标为 `instrumented`，动作序列存在差异时优先比较资源操作。其他模型沿用原有优先级。
+
+核对运行编号、请求、尝试、代理响应、响应对象、实体、底层流和端点。外层丢弃、连接管理器释放和代理端观察到的关闭独立记录，不能替代方法内操作。两侧顺序及方向完全相符才命中。反向记 `DIRECTION_MISMATCH`，已观测序列不符记 `MODEL_MISMATCH`，事件或身份链不完整记 `INSUFFICIENT_OBSERVATION`。详见[真实 407 样例](../evidence/m2/ab2-sample.json)。
 
 ### AB1 判定顺序与反例
 

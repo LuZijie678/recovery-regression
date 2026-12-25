@@ -143,6 +143,14 @@ def compare_observed_effects(
                     "description": f"CALL_AUTHENTICATOR differs: old={o_auth} vs new={n_auth}",
                 }
             if kind == "THROW_ESCAPE":
+                # Both paths escape. Prefer a specifically instrumented resource
+                # difference to internal exception types a client may wrap.
+                old_ops = old_raw_by_kind.get("RESOURCE_OP", [])
+                new_ops = new_raw_by_kind.get("RESOURCE_OP", [])
+                if (o_list and n_list and old_ops and new_ops
+                        and all(e.get("instrumented") for e in old_ops + new_ops)
+                        and [e.get("action") for e in old_ops] != [e.get("action") for e in new_ops]):
+                    continue
                 o_ex = [
                     str(e.get("exception") or dict(x[1]))
                     for e, x in zip(o_raw, o_list)

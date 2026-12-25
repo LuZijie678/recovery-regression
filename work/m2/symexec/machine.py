@@ -42,6 +42,7 @@ class State:
     last_attempt: int = 0
     status_read: tuple | None = None
     invalidated: bool = False
+    consumed: frozenset = frozenset()
 
     def fork(self):
         return replace(self, locals=self.locals.copy(), heap=self.heap.copy(),
@@ -465,6 +466,12 @@ class Machine:
                 if result is not None:
                     return result
             self.require_non_null(s, args[-1])
+        # Validate the receiver before either a first fault read or a repeated
+        # status read. The fault branch below returns without calling a getter.
+        if "receiver_state" in model and (s.invalidated or not args.get(-1)
+                                         or s.heap.get(model["receiver_state"]) != args[-1]):
+            self.cut(s, "UNRESOLVED_RESPONSE_IDENTITY")
+            return []
         effect = model.get("effect")
         if not effect and "SEND_REQ" in self.stages.get(target, ()):
             effect = dict(kind="SEND_REQUEST")
@@ -517,7 +524,38 @@ class Machine:
                 self.write(s, lhs, self.unknown(s, "UNMODELED_IO_RETURN", t))
             s.pc += 1
             return [s] + branches
-        if "state" in model:
+        if model.get("single_attempt") and s.sends != 1:
+            self.cut(s, "UNOBSERVED_RESPONSE_ATTEMPT")
+            return []
+        if "status_equals" in model:
+            # A challenge must refer to the exact response that supplied this status.
+            response = args.get(model["response_arg"], {})
+            if (s.invalidated or len(s.hooks) != 1 or not s.status_read
+                    or response.get("op") != "var" or s.status_read[0] != ("ref", response["name"])
+                    or s.last_attempt != s.hooks[0]["attempt"]):
+                self.cut(s, "UNRESOLVED_RESPONSE_IDENTITY")
+                return []
+            z = dict(op="var", name=s.hooks[0]["fault_outcome_symbol"])
+            value = binary("==", z, const(model["status_equals"]), s.symbols)
+        elif "stream_op" in model:
+            entity = args.get(0, {})
+            if (s.invalidated or entity.get("op") != "var"
+                    or s.symbols[entity["name"]].get("runtime_class") != model["stream_class"]):
+                self.cut(s, "UNRESOLVED_STREAM_IDENTITY")
+                return []
+            if model["stream_op"] == "consume":
+                s.consumed |= {entity["name"]}
+                value = None
+            elif model["stream_op"] == "read":
+                if entity["name"] in s.consumed:
+                    return self.escape(s, dict(op="object", type_name=model["closed_exception"]))
+                value = const(model["body"], "FINITE_STRING")
+            else:
+                self.cut(s, "UNSUPPORTED_STREAM_OP")
+                return []
+        elif model.get("returns_receiver"):
+            value = args[-1]
+        elif "state" in model:
             value = self.state_field(s, model["state"], t, model.get("owner_class"))
         elif "constant" in model:
             value = const(model["constant"], sort_of(t))

@@ -20,7 +20,7 @@ B 侧符号执行模块位于 `work/m2/src/cn/wu/m2/sym/`、`work/m2/symexec/` �
 
 ## 常用命令（从仓库根目录执行）
 
-运行 M2 全部自动化测试。AB1 的 95 项测试包含 14 项[契约测试](tests/test_ab1_contract.py)，B5–B8 增加 16 项[路径与异常测试](tests/test_b_phase2.py)，A4 增加 14 项[配对测试](tests/test_a4_pairing.py)，A5 增加 15 项[采样与状态绑定测试](tests/test_a5_capture.py)，共 140 项。先按项目说明准备 JDK、依赖和 Z3，并构建 Harness，避免实机用例被跳过。两组历史提交的独立回放见 [B 侧复验说明](B-GUIDE.md#phase2)。
+运行 M2 全部自动化测试。AB1 的 95 项测试包含 14 项[契约测试](tests/test_ab1_contract.py)，B5–B8 增加 16 项[路径与异常测试](tests/test_b_phase2.py)，A4 增加 14 项[配对测试](tests/test_a4_pairing.py)，A5 增加 15 项[采样与状态绑定测试](tests/test_a5_capture.py)，AB2 增加 18 项[响应与资源测试](tests/test_ab2.py)，共 158 项。先按项目说明准备 JDK、依赖和 Z3，并构建 Harness，避免实机用例被跳过。两组历史提交的独立回放见 [B 侧复验说明](B-GUIDE.md#phase2)。
 
 ```powershell
 python -m unittest discover -s work/m2/tests -p 'test_*.py' -v
@@ -34,6 +34,26 @@ python work/m2/solve_paths.py `
   --runtime-states work/m2/fixtures/runtime_states_min.json `
   --out work/m2/out/test_goals_fixture.json
 ```
+
+## AB2 Apache HttpClient 5
+
+[AB2 复验报告](../../docs/evidence/m2/ab2.md)记录 5.1.2 和 5.1.3 的四轮对照。常规测试复核已归档的 407 样例。重新构建客户端、采集状态并实测三种状态码，使用独立的 [verify_ab2.py](tests/verify_ab2.py)，它会调用现有的路径提取、联合求解和结果回填入口。
+
+先准备 JDK 17、Python、Z3 和 M1 / Harness 依赖，在仓库根目录执行。设置 `JAVA_HOME` 和 `RECOVERY_ASSETS`，后者指向含 `work/m1/tools/lib` 与 `work/harness/lib` 的资产根目录。
+
+```powershell
+pwsh -NoProfile -File tools/m1.ps1 -Action Build
+python work/m2/hc5/prepare.py --base work/m2/out/ab2-input --fetch
+python work/m2/tests/verify_ab2.py --base work/m2/out/ab2-input --out work/m2/out/ab2
+```
+
+如果已有 M1 的 `work/m1/out/b1213` 与 `.assets/work/jars/blind`，可用下面这条命令替换第二条。将变量设为保存 M1 产物的仓库根目录。工具只读取源目录，复制两版 JAR、清单、M1 图和依赖，并校验哈希。两种准备方式请选择不同的空输出目录，压缩文件可能有不同时间戳。
+
+```powershell
+python work/m2/hc5/prepare.py --base work/m2/out/ab2-input --from-m1 "$M1Repo"
+```
+
+核对 `ab2.json` 的 `live.cases` 和 `live.summary`。每轮目录中的 `events/`、`path_summaries.generated.json`、`verified_goals.json.gz` 分别保存原始回放、路径摘要及带判定的目标。独立的 403 仅用于采样，另有关闭连接和停用 Agent 的对照。代理只绑定本机回环地址，不连接外部服务器。
 
 ## A5 运行态采样
 

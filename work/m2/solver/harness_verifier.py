@@ -376,7 +376,20 @@ def _evaluate_predicted_difference(
             return True, None, {"category": category, "reason": "external_probe_diff"}
         return False, "MODEL_MISMATCH", {"category": category, "reason": "no_external_diff"}
 
-    # RESOURCE_RELEASE, RETURN_VALUE_DIFF, OBSERVED_EFFECT_DIFF, etc.
+    if category == "RESOURCE_RELEASE":
+        actual = [sig.get("resource_trace", {}).get("resource_actions") for sig in (old_sig, new_sig)]
+        if all(isinstance(v, list) for v in actual):
+            detail = dict(category=category, target=obs_diff["target"], unit=unit,
+                          expected=dict(old=old_val, new=new_val), actual=dict(old=actual[0], new=actual[1]))
+            if actual[0] == actual[1] or old_val == new_val:
+                return False, "MODEL_MISMATCH", dict(detail, reason="no_resource_difference")
+            if actual == [old_val, new_val]:
+                return True, None, dict(detail, reason="exact_match")
+            if actual == [new_val, old_val]:
+                return False, "DIRECTION_MISMATCH", dict(detail, reason="reversed_direction")
+            return False, "MODEL_MISMATCH", dict(detail, reason="different_resource_sequence")
+
+    # Uninstrumented resource actions and unsupported observables.
     return False, "INSUFFICIENT_OBSERVATION", {
         "category": category,
         "target": obs_diff.get("target"),
@@ -442,6 +455,15 @@ def evaluate_replay_verification(
     old_sig = _extract_side_observable_signature(old_run, logical)
     new_sig = _extract_side_observable_signature(new_run, logical)
     no_observable_diff = _external_observable_view(old_sig) == _external_observable_view(new_sig)
+    if activated and replay_case == "HC5_CONNECT" and goal["observed_difference"]["category"] == "RESOURCE_RELEASE":
+        from hc5.trace import observe
+        for sig, run in ((old_sig, old_run), (new_sig, new_run)):
+            try:
+                sig["resource_trace"] = observe(run, inj, fault_plan)
+            except (KeyError, IndexError, TypeError, ValueError) as exc:
+                sig["resource_trace_error"] = str(exc)
+        if "resource_trace" in old_sig and "resource_trace" in new_sig:
+            no_observable_diff = old_sig["resource_trace"]["resource_actions"] == new_sig["resource_trace"]["resource_actions"]
 
     if not activated:
         diff_matched = False

@@ -1,0 +1,1567 @@
+{
+  "versions": {
+    "old": {
+      "commit_sha": "67fe69e17e5a4aab8db51ed74cbe8b4c0656e64e",
+      "source_tree_sha256": "5a6aef1d90f4f691e7b0bd3da631525988b01fa4464b9b40f58d82205a1bbc9d",
+      "jar_sha256": "5cb220e6c76cacf730472a0fdfbc00d36f0302a1a8e0c281f96a96a001eb346c",
+      "jdk": "javac 17.0.21.1",
+      "dependency_sha256": {
+        "httpcore5-5.1.2.jar": "3d831582a233fba26c9c832add32f836f308bf28c9b49be6ff31bdddad1afe22",
+        "httpcore5-h2-5.1.2.jar": "bb38cbfb92b4d5d77da39d7997534493dc30d33d95ec1c02ab00e8e2155b290a",
+        "slf4j-api-1.7.36.jar": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+        "commons-codec-1.15.jar": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+        "conscrypt-openjdk-uber-2.5.2.jar": "eaf537d98e033d0f0451cd1b8cc74e02d7b55ec882da63c88060d806ba89c348",
+        "dec-0.1.2.jar": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52"
+      },
+      "build_source": "build_library_snapshot.py with javac --release 8 -g -proc:none; httpclient5 main Java sources",
+      "adaptation": [
+        "Compile httpclient5/src/main/java main Java sources.",
+        "Package class files from the selected main source roots for bytecode analysis."
+      ]
+    },
+    "new": {
+      "commit_sha": "64d662d831408a1c3f82707d97749b0e5bdfa00e",
+      "source_tree_sha256": "c5db409b5d804cb74ad6b90b883deda126dbf3e2e26655446b81dfbbf7eeb174",
+      "jar_sha256": "73b3534e782a6a4a7eb1064e08278a21b90d4a396d8c07212c634d14675d8bfe",
+      "jdk": "javac 17.0.21.1",
+      "dependency_sha256": {
+        "httpcore5-5.1.3.jar": "f2bf2f2c7772169c9e30699719667ad30f9b46c4e9d7841907deb2d12d9923fe",
+        "httpcore5-h2-5.1.3.jar": "d0e78ba15aa8ebe77982b660ac4b09a95d6e035dbdbea762577dc1c8e2935807",
+        "slf4j-api-1.7.36.jar": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+        "commons-codec-1.15.jar": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+        "conscrypt-openjdk-uber-2.5.2.jar": "eaf537d98e033d0f0451cd1b8cc74e02d7b55ec882da63c88060d806ba89c348",
+        "dec-0.1.2.jar": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52"
+      },
+      "build_source": "build_library_snapshot.py with javac --release 8 -g -proc:none; httpclient5 main Java sources",
+      "adaptation": [
+        "Compile httpclient5/src/main/java main Java sources.",
+        "Package class files from the selected main source roots for bytecode analysis."
+      ]
+    }
+  },
+  "m1_status": "PARTIAL",
+  "m1_sha256": "a44e9694e70de3957f2e85e61735561a2e42b4644a2fd223674a322c15c0f674",
+  "mock": {
+    "source": "MOCK_FIXTURE",
+    "snapshot_sha256": "d95826c3afc3b9cf10c83d65897e1a6abc8503ccae111fc12d63d72e8fb28ce5",
+    "model_sha256": "c015f6944d25e03da612fee489d62ac0f99e392e95dfcf21e3c49abf8a250390",
+    "without_agent": {},
+    "audit": {
+      "path_counts": {
+        "hc5": {
+          "FEASIBLE": 98,
+          "UNKNOWN": 729
+        }
+      },
+      "primary": {
+        "UNBOUND_PARAMETER": 705,
+        "UNKNOWN_CALL": 12,
+        "STATE_MISSING": 12
+      },
+      "unique_gaps": 101,
+      "unique_by_code": {
+        "UNBOUND_PARAMETER": 18,
+        "UNKNOWN_CALL": 66,
+        "STATE_MISSING": 17
+      },
+      "driver_inputs": [
+        "exchangeId"
+      ],
+      "hooks": {
+        "with_hook": 98,
+        "without_hook": 729
+      },
+      "hook_errors": [],
+      "tunnel_feasible": {
+        "old": 53,
+        "new": 45
+      }
+    },
+    "bounds": {
+      "max_sends": 3,
+      "max_call_depth": 4,
+      "max_paths_per_anchor": 8,
+      "smt_timeout_ms": 2000,
+      "max_visits": 4,
+      "max_path_steps": 160,
+      "max_steps_per_method": 3000,
+      "max_terminal_paths": 200
+    },
+    "summary": {
+      "total_goal_pairs": 58718,
+      "sat_count": 3150,
+      "unsat_count": 1664,
+      "unknown_count": 0,
+      "timeout_count": 0,
+      "not_solved_count": 53904,
+      "no_correspondence_count": 53904,
+      "no_correspondence_by_reason": {
+        "BOTH_NO_HOOK": 29600,
+        "OLD_NO_HOOK": 11160,
+        "NEW_NO_HOOK": 13144,
+        "INVALID_COORDINATE": 0,
+        "ATTEMPT_OUT_OF_BOUNDS": 0,
+        "LOGICAL_MISMATCH": 0,
+        "ATTEMPT_MISMATCH": 0,
+        "NO_BOUNDARY": 0,
+        "BOUNDARY_MISMATCH": 0
+      },
+      "joint_smt_count": 58718,
+      "fallback_enum_count": 0,
+      "by_fault_category": {
+        "PROTOCOL_CHALLENGE": {
+          "total": 2714,
+          "sat": 1050,
+          "fallback_enum": 0
+        },
+        "NETWORK_FAULT": {
+          "total": 2100,
+          "sat": 2100,
+          "fallback_enum": 0
+        }
+      },
+      "sat_executed_count": 6,
+      "sat_unexecuted_count": 3144,
+      "sat_execution_failed_count": 6,
+      "sat_execution_failed_rate": 1.0,
+      "executed_goal_ids": [
+        "G0005",
+        "G0006",
+        "G0007",
+        "G0008",
+        "G0009",
+        "G0010"
+      ],
+      "failure_attribution_counts": {
+        "MODEL_MISMATCH": 6
+      },
+      "failure_attribution_goal_ids": {
+        "MODEL_MISMATCH": [
+          "G0005",
+          "G0006",
+          "G0007",
+          "G0008",
+          "G0009",
+          "G0010"
+        ]
+      }
+    },
+    "cases": [
+      {
+        "goal": "G0008",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 407,
+        "category": "PROTOCOL_CHALLENGE",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0005",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "request_received",
+        "status": 407,
+        "category": "PROTOCOL_CHALLENGE",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0009",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 408,
+        "category": "NETWORK_FAULT",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0006",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "request_received",
+        "status": 408,
+        "category": "NETWORK_FAULT",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0010",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 503,
+        "category": "NETWORK_FAULT",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0007",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "request_received",
+        "status": 503,
+        "category": "NETWORK_FAULT",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      }
+    ],
+    "example": {
+      "old": {
+        "resource_actions": [
+          "consume_response_entity"
+        ],
+        "response_id": "obj-19",
+        "entity_id": "obj-20",
+        "stream_id": "obj-21",
+        "status_reads": [
+          407,
+          407
+        ],
+        "challenged": true,
+        "entity_read_completed": false,
+        "endpoint_id": "obj-22",
+        "pool_release_count": 1,
+        "peer_close": "RESET",
+        "client_exception": "org.apache.hc.core5.http.StreamClosedException"
+      },
+      "new": {
+        "resource_actions": [
+          "disconnect_endpoint"
+        ],
+        "response_id": "obj-19",
+        "entity_id": "obj-20",
+        "stream_id": "obj-21",
+        "status_reads": [
+          407,
+          407
+        ],
+        "challenged": true,
+        "entity_read_completed": true,
+        "endpoint_id": "obj-22",
+        "pool_release_count": 1,
+        "peer_close": "EOF",
+        "client_exception": "org.apache.hc.client5.http.ClientProtocolException"
+      }
+    }
+  },
+  "captured": {
+    "source": "AGENT_CAPTURE",
+    "snapshot_sha256": "a38b6840aa38b09a9a68ee60a43d0ec060f72724dab4317eda542d1706ac6983",
+    "model_sha256": "86b93c9920193b456475790860463ded70bddbc59207afcb1341eafb750aa6b5",
+    "without_agent": {},
+    "audit": {
+      "path_counts": {
+        "hc5": {
+          "FEASIBLE": 98,
+          "UNKNOWN": 763
+        }
+      },
+      "primary": {
+        "UNBOUND_PARAMETER": 739,
+        "UNKNOWN_CALL": 12,
+        "STATE_MISSING": 12
+      },
+      "unique_gaps": 104,
+      "unique_by_code": {
+        "UNBOUND_PARAMETER": 18,
+        "UNKNOWN_CALL": 69,
+        "STATE_MISSING": 17
+      },
+      "driver_inputs": [],
+      "hooks": {
+        "with_hook": 98,
+        "without_hook": 763
+      },
+      "hook_errors": [],
+      "tunnel_feasible": {
+        "old": 53,
+        "new": 45
+      }
+    },
+    "bounds": {
+      "max_sends": 3,
+      "max_call_depth": 4,
+      "max_paths_per_anchor": 8,
+      "smt_timeout_ms": 2000,
+      "max_visits": 4,
+      "max_path_steps": 160,
+      "max_steps_per_method": 3000,
+      "max_terminal_paths": 200
+    },
+    "summary": {
+      "total_goal_pairs": 75218,
+      "sat_count": 3150,
+      "unsat_count": 1664,
+      "unknown_count": 0,
+      "timeout_count": 0,
+      "not_solved_count": 70404,
+      "no_correspondence_count": 70404,
+      "no_correspondence_by_reason": {
+        "BOTH_NO_HOOK": 44532,
+        "OLD_NO_HOOK": 11880,
+        "NEW_NO_HOOK": 13992,
+        "INVALID_COORDINATE": 0,
+        "ATTEMPT_OUT_OF_BOUNDS": 0,
+        "LOGICAL_MISMATCH": 0,
+        "ATTEMPT_MISMATCH": 0,
+        "NO_BOUNDARY": 0,
+        "BOUNDARY_MISMATCH": 0
+      },
+      "joint_smt_count": 75218,
+      "fallback_enum_count": 0,
+      "by_fault_category": {
+        "PROTOCOL_CHALLENGE": {
+          "total": 2714,
+          "sat": 1050,
+          "fallback_enum": 0
+        },
+        "NETWORK_FAULT": {
+          "total": 2100,
+          "sat": 2100,
+          "fallback_enum": 0
+        }
+      },
+      "sat_executed_count": 6,
+      "sat_unexecuted_count": 3144,
+      "sat_execution_failed_count": 6,
+      "sat_execution_failed_rate": 1.0,
+      "executed_goal_ids": [
+        "G0005",
+        "G0006",
+        "G0007",
+        "G0008",
+        "G0009",
+        "G0010"
+      ],
+      "failure_attribution_counts": {
+        "MODEL_MISMATCH": 6
+      },
+      "failure_attribution_goal_ids": {
+        "MODEL_MISMATCH": [
+          "G0005",
+          "G0006",
+          "G0007",
+          "G0008",
+          "G0009",
+          "G0010"
+        ]
+      }
+    },
+    "cases": [
+      {
+        "goal": "G0008",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 407,
+        "category": "PROTOCOL_CHALLENGE",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0005",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "request_received",
+        "status": 407,
+        "category": "PROTOCOL_CHALLENGE",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0009",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 408,
+        "category": "NETWORK_FAULT",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0006",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "request_received",
+        "status": 408,
+        "category": "NETWORK_FAULT",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0010",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 503,
+        "category": "NETWORK_FAULT",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0007",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "request_received",
+        "status": 503,
+        "category": "NETWORK_FAULT",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      }
+    ],
+    "example": {
+      "old": {
+        "resource_actions": [
+          "consume_response_entity"
+        ],
+        "response_id": "obj-19",
+        "entity_id": "obj-20",
+        "stream_id": "obj-21",
+        "status_reads": [
+          407,
+          407
+        ],
+        "challenged": true,
+        "entity_read_completed": false,
+        "endpoint_id": "obj-22",
+        "pool_release_count": 1,
+        "peer_close": "RESET",
+        "client_exception": "org.apache.hc.core5.http.StreamClosedException"
+      },
+      "new": {
+        "resource_actions": [
+          "disconnect_endpoint"
+        ],
+        "response_id": "obj-19",
+        "entity_id": "obj-20",
+        "stream_id": "obj-21",
+        "status_reads": [
+          407,
+          407
+        ],
+        "challenged": true,
+        "entity_read_completed": true,
+        "endpoint_id": "obj-22",
+        "pool_release_count": 1,
+        "peer_close": "EOF",
+        "client_exception": "org.apache.hc.client5.http.ClientProtocolException"
+      }
+    }
+  },
+  "challenge": {
+    "source": "AGENT_CAPTURE",
+    "snapshot_sha256": "a38b6840aa38b09a9a68ee60a43d0ec060f72724dab4317eda542d1706ac6983",
+    "model_sha256": "493eeff5fb46079b58cf76da4f2911aacbd6b23ca90a98b28adb6e299a298ee6",
+    "without_agent": {},
+    "audit": {
+      "path_counts": {
+        "hc5": {
+          "FEASIBLE": 140,
+          "UNKNOWN": 763
+        }
+      },
+      "primary": {
+        "UNBOUND_PARAMETER": 739,
+        "UNKNOWN_CALL": 12,
+        "STATE_MISSING": 12
+      },
+      "unique_gaps": 104,
+      "unique_by_code": {
+        "UNBOUND_PARAMETER": 18,
+        "UNKNOWN_CALL": 69,
+        "STATE_MISSING": 17
+      },
+      "driver_inputs": [],
+      "hooks": {
+        "with_hook": 140,
+        "without_hook": 763
+      },
+      "hook_errors": [],
+      "tunnel_feasible": {
+        "old": 76,
+        "new": 64
+      }
+    },
+    "bounds": {
+      "max_sends": 3,
+      "max_call_depth": 4,
+      "max_paths_per_anchor": 8,
+      "smt_timeout_ms": 2000,
+      "max_visits": 4,
+      "max_path_steps": 160,
+      "max_steps_per_method": 3000,
+      "max_terminal_paths": 200
+    },
+    "summary": {
+      "total_goal_pairs": 88125,
+      "sat_count": 2970,
+      "unsat_count": 3663,
+      "unknown_count": 0,
+      "timeout_count": 0,
+      "not_solved_count": 81492,
+      "no_correspondence_count": 81492,
+      "no_correspondence_by_reason": {
+        "BOTH_NO_HOOK": 44532,
+        "OLD_NO_HOOK": 16896,
+        "NEW_NO_HOOK": 20064,
+        "INVALID_COORDINATE": 0,
+        "ATTEMPT_OUT_OF_BOUNDS": 0,
+        "LOGICAL_MISMATCH": 0,
+        "ATTEMPT_MISMATCH": 0,
+        "NO_BOUNDARY": 0,
+        "BOUNDARY_MISMATCH": 0
+      },
+      "joint_smt_count": 88125,
+      "fallback_enum_count": 0,
+      "by_fault_category": {
+        "PROTOCOL_CHALLENGE": {
+          "total": 4713,
+          "sat": 1050,
+          "fallback_enum": 0
+        },
+        "NETWORK_FAULT": {
+          "total": 1920,
+          "sat": 1920,
+          "fallback_enum": 0
+        }
+      },
+      "sat_executed_count": 6,
+      "sat_unexecuted_count": 2964,
+      "sat_execution_failed_count": 6,
+      "sat_execution_failed_rate": 1.0,
+      "executed_goal_ids": [
+        "G0006",
+        "G0007",
+        "G0008",
+        "G0009",
+        "G0014",
+        "G0015"
+      ],
+      "failure_attribution_counts": {
+        "MODEL_MISMATCH": 6
+      },
+      "failure_attribution_goal_ids": {
+        "MODEL_MISMATCH": [
+          "G0006",
+          "G0007",
+          "G0008",
+          "G0009",
+          "G0014",
+          "G0015"
+        ]
+      }
+    },
+    "cases": [
+      {
+        "goal": "G0015",
+        "paths": [
+          "old-2677-3",
+          "new-2691-3"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 407,
+        "category": "PROTOCOL_CHALLENGE",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0014",
+        "paths": [
+          "old-2677-3",
+          "new-2691-3"
+        ],
+        "boundary": "request_received",
+        "status": 407,
+        "category": "PROTOCOL_CHALLENGE",
+        "group_size": 525,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0008",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 408,
+        "category": "NETWORK_FAULT",
+        "group_size": 480,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0006",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "request_received",
+        "status": 408,
+        "category": "NETWORK_FAULT",
+        "group_size": 480,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0009",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 503,
+        "category": "NETWORK_FAULT",
+        "group_size": 480,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      },
+      {
+        "goal": "G0007",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "request_received",
+        "status": 503,
+        "category": "NETWORK_FAULT",
+        "group_size": 480,
+        "activated": true,
+        "matched": false,
+        "reason": "MODEL_MISMATCH",
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity",
+              "disconnect_endpoint"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "different_resource_sequence"
+        }
+      }
+    ],
+    "example": {
+      "old": {
+        "resource_actions": [
+          "consume_response_entity"
+        ],
+        "response_id": "obj-19",
+        "entity_id": "obj-20",
+        "stream_id": "obj-21",
+        "status_reads": [
+          408,
+          408
+        ],
+        "challenged": false,
+        "entity_read_completed": false,
+        "endpoint_id": "obj-22",
+        "pool_release_count": 1,
+        "peer_close": "RESET",
+        "client_exception": "org.apache.hc.core5.http.StreamClosedException"
+      },
+      "new": {
+        "resource_actions": [
+          "disconnect_endpoint"
+        ],
+        "response_id": "obj-19",
+        "entity_id": "obj-20",
+        "stream_id": "obj-21",
+        "status_reads": [
+          408,
+          408
+        ],
+        "challenged": false,
+        "entity_read_completed": true,
+        "endpoint_id": "obj-22",
+        "pool_release_count": 1,
+        "peer_close": "EOF",
+        "client_exception": "org.apache.hc.client5.http.ClientProtocolException"
+      }
+    }
+  },
+  "live": {
+    "source": "AGENT_CAPTURE",
+    "snapshot_sha256": "a38b6840aa38b09a9a68ee60a43d0ec060f72724dab4317eda542d1706ac6983",
+    "model_sha256": "aa3c3359d05f31e6312061d3685f51eebd868c5944557b994f35ff51812f9b81",
+    "without_agent": {
+      "408": {
+        "old": "org.apache.hc.core5.http.StreamClosedException",
+        "new": "org.apache.hc.client5.http.ClientProtocolException"
+      },
+      "503": {
+        "old": "org.apache.hc.core5.http.StreamClosedException",
+        "new": "org.apache.hc.client5.http.ClientProtocolException"
+      },
+      "407": {
+        "old": "org.apache.hc.core5.http.StreamClosedException",
+        "new": "org.apache.hc.client5.http.ClientProtocolException"
+      }
+    },
+    "audit": {
+      "path_counts": {
+        "hc5": {
+          "FEASIBLE": 124,
+          "UNKNOWN": 763
+        }
+      },
+      "primary": {
+        "UNBOUND_PARAMETER": 739,
+        "UNKNOWN_CALL": 12,
+        "STATE_MISSING": 12
+      },
+      "unique_gaps": 104,
+      "unique_by_code": {
+        "UNBOUND_PARAMETER": 18,
+        "UNKNOWN_CALL": 69,
+        "STATE_MISSING": 17
+      },
+      "driver_inputs": [],
+      "hooks": {
+        "with_hook": 124,
+        "without_hook": 763
+      },
+      "hook_errors": [],
+      "tunnel_feasible": {
+        "old": 60,
+        "new": 64
+      }
+    },
+    "bounds": {
+      "max_sends": 3,
+      "max_call_depth": 4,
+      "max_paths_per_anchor": 8,
+      "smt_timeout_ms": 2000,
+      "max_visits": 4,
+      "max_path_steps": 160,
+      "max_steps_per_method": 3000,
+      "max_terminal_paths": 200
+    },
+    "summary": {
+      "total_goal_pairs": 82229,
+      "sat_count": 1994,
+      "unsat_count": 2967,
+      "unknown_count": 0,
+      "timeout_count": 0,
+      "not_solved_count": 77268,
+      "no_correspondence_count": 77268,
+      "no_correspondence_by_reason": {
+        "BOTH_NO_HOOK": 44532,
+        "OLD_NO_HOOK": 16896,
+        "NEW_NO_HOOK": 15840,
+        "INVALID_COORDINATE": 0,
+        "ATTEMPT_OUT_OF_BOUNDS": 0,
+        "LOGICAL_MISMATCH": 0,
+        "ATTEMPT_MISMATCH": 0,
+        "NO_BOUNDARY": 0,
+        "BOUNDARY_MISMATCH": 0
+      },
+      "joint_smt_count": 82229,
+      "fallback_enum_count": 0,
+      "by_fault_category": {
+        "PROTOCOL_CHALLENGE": {
+          "total": 3681,
+          "sat": 714,
+          "fallback_enum": 0
+        },
+        "NETWORK_FAULT": {
+          "total": 1280,
+          "sat": 1280,
+          "fallback_enum": 0
+        }
+      },
+      "sat_executed_count": 6,
+      "sat_unexecuted_count": 1988,
+      "sat_execution_failed_count": 0,
+      "sat_execution_failed_rate": 0.0,
+      "executed_goal_ids": [
+        "G0006",
+        "G0007",
+        "G0008",
+        "G0009",
+        "G0014",
+        "G0015"
+      ],
+      "failure_attribution_counts": {},
+      "failure_attribution_goal_ids": {}
+    },
+    "cases": [
+      {
+        "goal": "G0015",
+        "paths": [
+          "old-2677-3",
+          "new-2691-3"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 407,
+        "category": "PROTOCOL_CHALLENGE",
+        "group_size": 357,
+        "activated": true,
+        "matched": true,
+        "reason": null,
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "exact_match"
+        }
+      },
+      {
+        "goal": "G0014",
+        "paths": [
+          "old-2677-3",
+          "new-2691-3"
+        ],
+        "boundary": "request_received",
+        "status": 407,
+        "category": "PROTOCOL_CHALLENGE",
+        "group_size": 357,
+        "activated": true,
+        "matched": true,
+        "reason": null,
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "exact_match"
+        }
+      },
+      {
+        "goal": "G0008",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 408,
+        "category": "NETWORK_FAULT",
+        "group_size": 320,
+        "activated": true,
+        "matched": true,
+        "reason": null,
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "exact_match"
+        }
+      },
+      {
+        "goal": "G0006",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "request_received",
+        "status": 408,
+        "category": "NETWORK_FAULT",
+        "group_size": 320,
+        "activated": true,
+        "matched": true,
+        "reason": null,
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "exact_match"
+        }
+      },
+      {
+        "goal": "G0009",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "after_request_body_read",
+        "status": 503,
+        "category": "NETWORK_FAULT",
+        "group_size": 320,
+        "activated": true,
+        "matched": true,
+        "reason": null,
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "exact_match"
+        }
+      },
+      {
+        "goal": "G0007",
+        "paths": [
+          "old-2677-2",
+          "new-2691-2"
+        ],
+        "boundary": "request_received",
+        "status": 503,
+        "category": "NETWORK_FAULT",
+        "group_size": 320,
+        "activated": true,
+        "matched": true,
+        "reason": null,
+        "comparison": {
+          "category": "RESOURCE_RELEASE",
+          "target": "resource_op",
+          "unit": "resource_actions",
+          "expected": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "actual": {
+            "old": [
+              "consume_response_entity"
+            ],
+            "new": [
+              "disconnect_endpoint"
+            ]
+          },
+          "reason": "exact_match"
+        }
+      }
+    ],
+    "example": {
+      "old": {
+        "resource_actions": [
+          "consume_response_entity"
+        ],
+        "response_id": "obj-19",
+        "entity_id": "obj-20",
+        "stream_id": "obj-21",
+        "status_reads": [
+          408,
+          408
+        ],
+        "challenged": false,
+        "entity_read_completed": false,
+        "endpoint_id": "obj-22",
+        "pool_release_count": 1,
+        "peer_close": "RESET",
+        "client_exception": "org.apache.hc.core5.http.StreamClosedException"
+      },
+      "new": {
+        "resource_actions": [
+          "disconnect_endpoint"
+        ],
+        "response_id": "obj-19",
+        "entity_id": "obj-20",
+        "stream_id": "obj-21",
+        "status_reads": [
+          408,
+          408
+        ],
+        "challenged": false,
+        "entity_read_completed": true,
+        "endpoint_id": "obj-22",
+        "pool_release_count": 1,
+        "peer_close": "EOF",
+        "client_exception": "org.apache.hc.client5.http.ClientProtocolException"
+      }
+    }
+  },
+  "sample_sha256": "ca0aadece565ac27a369302c29df4f2b6e20d2de1c072cb9c66cc820319242b2",
+  "bindings": {
+    "OLD": 21,
+    "NEW": 20
+  },
+  "diagnostics": [
+    {
+      "side": "NEW",
+      "logical": "L1",
+      "attempt": 1,
+      "stage": "CONNECT",
+      "capture_location": {
+        "class_name": "org.apache.hc.client5.http.impl.classic.ConnectExec",
+        "method_name": "createTunnelToTarget",
+        "descriptor": "(Ljava/lang/String;Lorg/apache/hc/client5/http/HttpRoute;Lorg/apache/hc/core5/http/HttpRequest;Lorg/apache/hc/client5/http/classic/ExecRuntime;Lorg/apache/hc/client5/http/protocol/HttpClientContext;)Z"
+      },
+      "field_name": "keepAlive",
+      "origin": "METHOD_RETURN",
+      "code": "STATE_LOCATION_UNOBSERVED",
+      "message": "No call to keepAlive"
+    }
+  ],
+  "close_control": {
+    "old": {
+      "resource_actions": [
+        "disconnect_endpoint",
+        "disconnect_endpoint"
+      ],
+      "response_id": "obj-19",
+      "entity_id": "obj-20",
+      "stream_id": "obj-22",
+      "status_reads": [
+        407,
+        407
+      ],
+      "challenged": true,
+      "entity_read_completed": true,
+      "endpoint_id": "obj-21",
+      "pool_release_count": 1,
+      "peer_close": "EOF",
+      "client_exception": "org.apache.hc.client5.http.ClientProtocolException"
+    },
+    "new": {
+      "resource_actions": [
+        "disconnect_endpoint"
+      ],
+      "response_id": "obj-19",
+      "entity_id": "obj-20",
+      "stream_id": "obj-21",
+      "status_reads": [
+        407,
+        407
+      ],
+      "challenged": true,
+      "entity_read_completed": true,
+      "endpoint_id": "obj-22",
+      "pool_release_count": 1,
+      "peer_close": "EOF",
+      "client_exception": "org.apache.hc.client5.http.ClientProtocolException"
+    }
+  }
+}

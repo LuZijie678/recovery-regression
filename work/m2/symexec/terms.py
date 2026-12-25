@@ -23,6 +23,7 @@ PARENT = {
     "java.security.GeneralSecurityException": "java.lang.Exception",
     "java.security.cert.CertificateException": "java.security.GeneralSecurityException",
     "org.apache.hc.core5.http.HttpException": "java.lang.Exception",
+    "org.apache.hc.core5.http.StreamClosedException": "java.io.IOException",
     "org.apache.hc.client5.http.impl.TunnelRefusedException": "org.apache.hc.core5.http.HttpException",
 }
 
